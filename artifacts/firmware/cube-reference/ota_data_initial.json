@@ -1,0 +1,9 @@
+{
+  "target": "Xingzhi Cube 1.54 ML307; NOT Stackchan or Motutu",
+  "version": "0.1.5",
+  "status": "Historical Wi-Fi experiment; voice quality/latency/stability not fully accepted",
+  "default_action": "Reference only",
+  "file": "ota_data_initial.bin",
+  "bytes": 8192,
+  "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+}

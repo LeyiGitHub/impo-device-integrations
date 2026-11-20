@@ -1,0 +1,10 @@
+{
+  "target": "StackChan official UserDemo",
+  "version": "1.5.1",
+  "status": "Historical local upstream reference file; flash layout unverified",
+  "flash_offset": null,
+  "default_action": "Do not flash until model, layout and backup are confirmed",
+  "file": "StackChan-UserDemo-V1.5.1-official.bin",
+  "bytes": 12783789,
+  "sha256": "411578a2ebca2cfe3541fdc32aeddbc4703cf912a5daa7e1253f69306d6e1d87"
+}

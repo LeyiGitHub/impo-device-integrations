@@ -1,0 +1,33 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "device-gateway",
+    "namespace": "test"
+  },
+  "spec": {
+    "template": {
+      "spec": {
+        "containers": [
+          {
+            "name": "gateway",
+            "env": [
+              {
+                "name": "DEVICE_GATEWAY_RESPONSE_DECISION_PROVIDER",
+                "value": "fastdecide"
+              },
+              {
+                "name": "DEVICE_GATEWAY_EASY_TURN_V2_URL",
+                "value": "ws://172.19.217.59:19621/easy-turn/v2/realtime"
+              },
+              {
+                "name": "DEVICE_GATEWAY_AUDIO_VAD_URL",
+                "$patch": "delete"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

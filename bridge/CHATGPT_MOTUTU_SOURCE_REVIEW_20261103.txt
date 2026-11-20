@@ -1,0 +1,103 @@
+摩突突源码重点审查与下一步规划依据
+核验日期：2026-11-03，Asia/Shanghai
+
+结论
+
+用户现已提供摩突突固件源码。此前“没有固件源码”的约束已更新；云端源码和运行权限仍未确认。已从私有 Gitea 选择下载并检查关键配置、协议、音频和动作文件，可以依据实际实现继续规划，暂不需要按纯黑盒设备推测接口。
+
+优先评估“现有 LSChat 服务侧增加独立 Motutu 适配器，复用设备自身 Wi-Fi、PCM、播放器和动作队列”。成立条件是实物固件与该分支匹配，且可以访问并扩展它实际连接的服务。当前没有新增 Motutu provider、注册产品、刷机、改云地址、发设备命令或进行实机验收；motutu 仍禁用。LS26、Reachy 和小智各自的实现继续保留。
+
+一、来源与下载范围
+
+仓库：https://git.databerrypi.com/hukeehong/smart-car
+用户指定分支：mtt1.1-itoy
+固定提交：48a611fe772db047d426b0b333bb4c9cbf49bd9e
+提交说明：feat(itoy): 切换聆思 LSChat 并接入自建 PCM 服务
+
+选择下载 61 个文本文件，共 827253 字节，约 808 KiB。每个文件均核对 contents API 的 Git blob SHA-1，另保存 SHA-256；没有完整 clone 约 1.2 GiB 的仓库。跳过 dist、history-bin、.worktrees、编译镜像、对象文件、完整 SDK 和工具链。原始文件保持私存：
+.impo-devices/source-audits/motutu-mtt1.1-itoy-20261103/files/
+下载清单与完整提交：同目录 download-manifest.json、branch.json。
+
+最值得继续查看的文件：
+- apps/arcs-mini/CMakeLists.txt、prj.conf、aec-software.conf、version
+- boards/arcs_mini_v2_1/README.md、overlay.conf、pinmux.c
+- doc/itoy-lschat接入说明.txt
+- src/server/lschat_server/voice_cloud.c、mcp/mcp.c
+- modules/lschat/src/sessions/sessions_core.c、session_voice.c
+- apps/arcs-mini/mcp-tools/mcp_tool_device_info.c、mcp_tool_volume.c、mcp_tool_dog_action.c
+- src/server/lschat_server/mcp_tool_audio_url.c、mcp_tool_play_ctrl.c
+- apps/arcs-mini/services/service_voice_action.c、service_volume.c、service_motutu_web.c
+- apps/arcs-mini/voice_player.c、src/category/comm/voice_player_comm.c
+- src/shell/cmd/id_cmd.c、kv.c
+
+仓库 device 技能已读取，按其路径和只读边界核查。本轮没有执行其中的绑定、构建、重启或烧录步骤。
+
+二、代码确认的接入条件
+
+1. 板型必须区分，不能由“摩突突 1.1”名称选择通用固件。
+
+apps/arcs-mini/CMakeLists.txt:7 默认且锁定 arcs_mini_v2_1，未显式解锁时拒绝其他板型；boards/arcs_mini_v2_1/README.md:3 描述 LS2684 QFN76 无屏设计。version 为 2.7.3。AGENTS 和根 README 的通用默认板型说明与当前 CMake 存在差异，规划应以代码及最终构建配置为准。
+
+这些只说明该提交的构建目标，尚未证明用户手上设备的 PCB、麦克风/AEC 装配和已安装固件匹配。aec-software.conf 是显式软件回采覆盖；不能只看 board overlay 的硬回采默认值。
+
+2. 现有语音采用 LSChat 协议与 PCM，上云路径已具备。
+
+prj.conf:361-376 选择 VOICE_LINK_LSCHAT 并关闭 Lingxin 语音入口。voice_cloud.c:728-766 按每帧 640 字节发送 16 kHz、16 bit、单声道 PCM，chat_start:1094 使用 aue=raw。
+
+接入说明记载了自建服务的 /v1/interaction 和 /v1/auth/tokens、4080 端口，以及 PID/SID 鉴权和设备配置优先级。已审查代码保留服务器配置参数、Token 请求与 MCP 收发，但未对实际云端发起鉴权、确认账号归属或验证在线会话。最终连接主机仍应由实机启动日志和服务端会话独立核实，不能只凭提交说明认定已连通。模块中的默认厂商域名也不能直接当作最终生效地址。
+
+3. 控制工具已有实现，但通过 LSChat 连接传输。
+
+已见注册与编译路径：
+- ls.get_device_info：支持 volume、version、device_code_suffix、battery 等字段。
+- ls.set_volume：设置或相对调节音量。
+- ls.dog_action：V2.1 下编译，复用现有 DOG_* 动作表及动作队列。
+- ls.built_in.play_audio_link：投递音频 URL 到设备播放流程。
+- ls.playback_control：播放、暂停、切歌、重播、STOP。
+
+voice_cloud.c:537-557、780-812 将 action=mcp 转入设备 MCP 分发并沿原连接返回。mcp/mcp.c:286-325 调用工具处理函数。这证明协议实现存在，不证明 Impo 现在可以调用，仍需服务侧授权入口、当前工具目录和真实设备响应。
+
+4. 8080 网页控制不是当前 V2.1 的即用入口。
+
+service_motutu_web.c:28、518-534 包含 GET /api/dog/status、GET /api/dog/meta、POST /api/dog/sequence。main.c:1318-1323 将其初始化置于 #ifndef CONFIG_BOARD_ARCS_MINI_V2_1 内，V2.1 默认启动不会执行。
+
+该 HTTP 实现也未见请求鉴权，状态主要返回命令姿态，缺少唯一硬件身份；不可直接发布到公网或当作实物到位回读。配网门户是另一套服务，/api/info 只返回 SSID，不是控制 API，也不能证明唯一设备身份。
+
+三、必须保留的能力和验收缺口
+
+音量独立查询：ls.get_device_info 的 volume 会调用 service_volume_get，继而返回 g_system_volume。setter 先更新此变量，再通知异步线程应用到播放器。因此，新的查询可证明设备软件设定值，不能证明 KV 持久值、底层增益已应用或实际响度。mcp_tool_volume.c 中虽有 volume_get_call 函数，文件末尾只注册 ls.set_volume；不能虚构一个可调用的 ls.get_volume。KV shell 已有读取实现，但当前审查未发现对应的网络 KV getter。
+
+动作结果：ls.dog_action 明确返回“请求已接受”，且忽略 MCP 调用 id；复用动作 FIFO、安全检查及时间窗去抖。去抖不等于按请求 ID 持久去重。DOG_STOP 取消整个动作队列，不是某次请求专属停止。板型文档明确普通 PWM 舵机没有位置反馈，软件姿态不是关节实测到位。
+
+播放结果：play_audio_link 在发布播放消息后即返回“播放成功”；这只是投递路径的响应。playback_control 的 STOP 在 voice_player.c:2438-2441 处理音乐意图，不能直接认定为精确 TTS 或某个播放任务的 stop。on_tts_event:2525-2546 有本地播放事件，但完成、停止、错误最终都可能发布无 payload 的 TTS_STOPED，缺少供 Impo 使用的请求关联及独立终态。
+
+最终 ASR：sessions_core.c:370-383 已解析 iat 的 result_id/text/is_last，is_last=true 会产生 IAT_END；voice_cloud.c:666-675 发布文本更新和无 payload 的结束事件。不能再说“没有 final 标志”，但仍需保留完整设备/会话/轮次关联，只有最终文本被正式接受后才提交 Impo，不能把中间文本或离线动作词当完整问答。
+
+唯一语音编排：现有固件仍有在线、离线动作和播放器归属逻辑。接 Impo 时需给这一台设备明确一个 owner，阻止原服务和 Impo 同时生成/播放回复，并让过期回复、取消和重连遵循同一轮次规则。不能把原服务回答转发一下就称为 Impo 语音闭环。
+
+四、建议给 ChatGPT 的下一步规划任务
+
+保持现有项目结构，只比较以下有证据的路线：
+
+A. 优先核实既有 LSChat 服务能否扩展。
+设备自身 Wi-Fi/PCM → 已有 LSChat 服务 → 独立 Motutu 适配器/设备专属 Impo 会话 → 原设备播放器及动作队列。
+适配器部署在常在线服务，不驻留 Mac。复用现有 impo_devices 的身份、请求账本、未知不重发及 turns 逻辑；Motutu 独立产品、身份和凭据。先取得服务归属、受保护入口、设备会话和工具目录，再决定最小实现。Git 仓库账号不等于该服务账号。
+
+B. 无法扩展原服务时，评估同协议的专用常在线接入服务。
+保留 LSChat 固件协议和原 BSP，只有具备服务地址配置、正式设备鉴权和恢复方案后才讨论小范围改动。需要实现/核实 Token、WebSocket、MCP、轮次和播放终态；不能仅把地址改成 Impo 官方域名就认为协议兼容。若转为原生 Impo 固件移植，应单独评估 ARCS SDK、资源和音频接口，不套用 ESP32 固件。
+
+8080 LAN 控制只列为“匹配旧板型且运行证据成立后的受限候选”，不作为当前 V2.1 主线。无需购买新设备、迁移 LS26 或先部署 HA。
+
+最小验证顺序：
+1. 只读确认唯一实物 ID、固件/板型、实际连接服务和当前会话；有临时维护连接时可从源码确认的 device get_device_id、version、kv get int user.volume 取证，不读取 SID，不重置配置。
+2. 从真实设备拉取 MCP tools/list，再独立查询 ls.get_device_info；核对版本、音量和设备号后缀。后五位不足以单独建立全局唯一身份，必须与服务端认证设备 ID 对齐。
+3. 明确音量持久读回路径后，由真实 Impo 发起一次小幅降低，记录原请求/响应，再发独立 getter；网络未知先查询原操作，不自动重发。设备软件值、KV值与人工听测分别记录。
+4. 取得设备对应的精确音频播放/停止和请求终态后，再做一次设备出声；最后做真实最终 ASR → Impo → 原设备回答。Mac 关机、手机退出前台后另行验收。
+
+现在可独立推进：关键源码已取回并校验；继续在这些文件上细化服务侧协议及最小补丁设计。源文件完整快照和能力边界足够下一轮规划使用。
+
+需要一次用户现场操作：待只读采集流程准备后，确认这台实物身份/版本；真正播放时做一次现场听测。此轮未要求拔插、刷机或重配网。
+
+需要账号或服务访问：确认“接入说明中的自建 LSChat/PCM 服务”由谁维护、后台/部署入口及能否增加这台设备的适配逻辑；取得目标设备的正式会话和能力查询权限。无需在聊天中发送密码、SID 或 token。
+
+验收分层：本轮是实际仓库访问、固定源码下载和静态审查；未运行固件构建或模拟器测试，未做 Impo 平台协议联调，未发实物命令，未完成设备读回、播放事件、人工听测或 Mac 关机验收。文档中的历史构建/测试记录属于原作者记录，不是本轮新验证。

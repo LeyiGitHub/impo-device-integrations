@@ -1,0 +1,38 @@
+{
+  "product": "a6a6c96d-f18d-4ab8-9fd5-6e43ea6cfc43",
+  "minFirmware": "0.1.0",
+  "systemPrompt": "This gadget controls the independently mapped LS26 USB voice box attached to its configured Mac. Health reads matched chip identity, firmware and device-side stored volume. Report device receipt and KV readback separately from observed sound. Physical audible effects require user observation. Preserve unknown outcomes and do not automatically retry them.",
+  "commands": [
+    {
+      "name": "device.health",
+      "parameters": {
+        "type": "object",
+        "required": [],
+        "properties": {},
+        "additionalProperties": false
+      },
+      "description": "Read the matched LS26 USB identity, firmware and volume stored on the device. Transport availability, KV readback and actual sound are separate evidence."
+    },
+    {
+      "name": "speaker.set_volume",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "volume"
+        ],
+        "properties": {
+          "volume": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 10,
+            "description": "Absolute volume percentage 10 through 100."
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "Set the configured physical device volume once. A device ACK is not proof of actual audible volume. Do not retry unknown outcomes."
+    }
+  ],
+  "events": [],
+  "scenarios": []
+}

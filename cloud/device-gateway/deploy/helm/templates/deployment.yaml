@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "device-gateway.fullname" . }}
+  labels:
+    {{- include "device-gateway.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.deviceGateway.replicaCount }}
+  {{- with .Values.deviceGateway.strategy }}
+  strategy:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "device-gateway.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "device-gateway.selectorLabels" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ .Values.deviceGateway.secret.checksum | quote }}
+        checksum/agent-tls-secret-name: {{ .Values.deviceGateway.agentTLS.existingSecret | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.deviceGateway.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: device-gateway
+          image: "{{ .Values.image.registry }}/{{ .Values.image.namespace }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.deviceGateway.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.deviceGateway.service.targetPort }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "device-gateway.fullname" . }}-config
+            - secretRef:
+                name: {{ include "device-gateway.secretName" . }}
+                optional: true
+          env:
+            - name: DEVICE_GATEWAY_PHASE6_GATEWAY_INSTANCE_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          {{- if .Values.deviceGateway.internalAuth.existingSecret }}
+            - name: DEVICE_GATEWAY_INTERNAL_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.deviceGateway.internalAuth.existingSecret | quote }}
+                  key: {{ .Values.deviceGateway.internalAuth.key | quote }}
+          {{- end }}
+          {{- if .Values.deviceGateway.agentTLS.enabled }}
+          volumeMounts:
+            - name: agent-tls
+              mountPath: {{ .Values.deviceGateway.agentTLS.mountPath | quote }}
+              readOnly: true
+          {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 18
+          resources:
+            {{- toYaml .Values.deviceGateway.resources | nindent 12 }}
+      {{- if .Values.deviceGateway.agentTLS.enabled }}
+      volumes:
+        - name: agent-tls
+          secret:
+            secretName: {{ .Values.deviceGateway.agentTLS.existingSecret | quote }}
+      {{- end }}

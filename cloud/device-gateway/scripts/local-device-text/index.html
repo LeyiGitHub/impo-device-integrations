@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>真机文字调试 · LifeLike</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><main>
+<header><span class="eyebrow">LIFELIKE · LOCAL DEVICE LAB</span><h1>打字，让设备回答。</h1><p>替代你说的话，回复仍由桌上的真机播出。</p></header>
+<section class="device"><div><span id="online" class="badge">正在检查连接</span><h2>LS26 真机</h2><code id="device">读取设备身份…</code></div><button id="refresh" class="secondary">刷新连接</button></section>
+<section class="volume-panel" aria-labelledby="volume-label">
+<div class="volume-heading"><label id="volume-label" for="volume">设备音量</label><span id="volume-value">未读取</span></div>
+<input id="volume" type="range" min="0" max="100" step="1" value="0" disabled aria-describedby="volume-status">
+<div class="volume-actions"><button id="volume-apply" disabled>应用音量</button><button id="mute" class="secondary" disabled>静音</button><button id="volume-read" class="secondary" disabled>读取音量</button></div>
+<p id="volume-status" role="status">连接设备后读取音量。0% 请求静音，是否生效以设备返回值为准。</p>
+</section>
+<section class="volume-panel" aria-labelledby="input-mode-label">
+<div class="volume-heading"><h2 id="input-mode-label">纯文字调试</h2><button id="input-mode" class="secondary" role="switch" aria-checked="false" disabled>读取状态中…</button></div>
+<p id="input-mode-status" role="status">正在读取开关状态。</p>
+<p class="input-mode-note">开启后暂停设备录音、语音唤醒及上传，保留文字回复、声音和动作。需要新版固件确认；状态未知不代表已停收音。重连请重新确认，设备重启后默认恢复录音。</p>
+</section>
+<section class="volume-panel">
+<button id="exit-dialogue" class="secondary" disabled>退出对话（一键 idle）</button>
+<p id="exit-status" role="status">停止当前回复并退出对话，不断开设备连接，也不改变纯文字开关。</p>
+</section>
+<section class="composer"><label for="text">你想对设备说什么？</label><textarea id="text" maxlength="1500" placeholder="例如：请开心地点头，再用三句话介绍你自己。" autofocus></textarea><div class="suggestions"><button type="button" data-prompt="请开心地点头，再用三句话介绍你自己。">填入点头测试</button><button type="button" data-prompt="你好，请用两句话介绍你自己。">填入语音测试</button></div><div class="send-row"><span id="count">0 / 1500 · Ctrl / ⌘ + Enter 发送</span><button id="send" disabled>发送给真机 <span aria-hidden="true">↗</span></button></div></section>
+<section><button id="interrupt-send" class="secondary" disabled>打断并发送</button><p>使用输入框中的文字替换当前问题，停止旧回复并继续对话；不退出到 idle，也不模拟语音识别。</p></section>
+<section class="result" aria-live="polite"><span class="eyebrow">提交结果</span><p id="result">等待输入。预设按钮只填入文字，不会自动发送。</p><code id="turn"></code></section>
+<section id="presentation-panel" class="trace-panel" aria-labelledby="presentation-title" hidden>
+<div class="trace-heading"><div><span class="eyebrow">当前连接 · 只读链路证据</span><h2 id="presentation-title">聊天记录与动作链路</h2></div><div class="trace-controls"><label for="presentation-target">查看设备</label><select id="presentation-target"><option value="main">文字调试设备</option></select><button id="presentation-all" class="secondary" type="button">只看最近发送</button></div></div>
+<p id="presentation-summary" role="status">等待当前会话的聊天记录、意图、调度和设备回执。</p>
+<p id="presentation-status" class="trace-note">仅展示当前设备连接中的最近记录，不含音频。</p>
+<ol id="presentation-events" class="trace-events" aria-label="聊天记录"></ol>
+<p class="trace-note">聊天正文来自 Agent 历史；“已下发”仅表示 Gateway 写入 Control，“设备执行”以设备回执为准，不代表肉眼一定看到动作或语音已播完。页面不持久保存聊天。</p>
+</section>
+<footer><p>只跳过唤醒、收音和语音识别；继续经过 Agent、TTS 和设备的表情/动作调度。</p><p>普通发送不会自动打断；播放中要替换问题，请使用“打断并发送”。提交成功不代表播放或动作完成。</p><p>仅本机可访问 · 页面不持久保存对话 · 不会自动重发</p></footer>
+</main></body></html>

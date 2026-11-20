@@ -1,0 +1,20 @@
+[Unit]
+Description=Restricted Impo device adapter (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Copy to ~/.config/systemd/user/impo-device@.service and replace paths.
+WorkingDirectory=/ABSOLUTE/PATH/TO/Impo
+ExecStart=/ABSOLUTE/PATH/TO/Impo/.venv-impo/bin/python -m impo_devices --config /ABSOLUTE/PATH/TO/Impo/impo-devices.local.json run %i
+EnvironmentFile=/ABSOLUTE/PRIVATE/PATH/impo-device-%i.env
+UMask=0077
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=10
+KillMode=control-group
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

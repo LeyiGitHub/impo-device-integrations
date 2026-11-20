@@ -1,0 +1,23 @@
+[
+    {"emote": "happy",       "src": "Happy.eaf",       "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "laughing",    "src": "laughing.eaf",    "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "funny",       "src": "Happy.eaf",       "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "loving",      "src": "loving.eaf",      "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "embarrassed", "src": "embarrassed.eaf", "loop": true,  "fps": 20, "eye_pair": "copy"},
+    {"emote": "confident",   "src": "Happy.eaf",       "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "delicious",   "src": "Happy.eaf",       "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "sad",         "src": "Sad.eaf",         "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "crying",      "src": "cry.eaf",         "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "sleepy",      "src": "sleep.eaf",       "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "silly",       "src": "Happy.eaf",       "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "angry",       "src": "angry.eaf",       "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "surprised",   "src": "surprised.eaf",   "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "shocked",     "src": "shocked.eaf",     "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "thinking",    "src": "thinking.eaf",    "loop": true,  "fps": 20, "eye_pair": "copy"},
+    {"emote": "curious",     "src": "curious.eaf",     "loop": true,  "fps": 20, "eye_pair": "copy"},
+    {"emote": "winking",     "src": "neutral.eaf",     "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "relaxed",     "src": "Happy.eaf",       "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "confused",    "src": "confused.eaf",    "loop": true,  "fps": 20, "eye_pair": "mirror"},
+    {"emote": "neutral",     "src": "winking.eaf",     "loop": false, "fps": 20, "eye_pair": "mirror"},
+    {"emote": "idle",        "src": "neutral.eaf",     "loop": false, "fps": 20, "eye_pair": "mirror"}
+]

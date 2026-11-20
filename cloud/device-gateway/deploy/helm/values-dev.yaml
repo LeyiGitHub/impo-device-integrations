@@ -1,0 +1,9 @@
+deviceGateway:
+  config:
+    # Temporary Dev compatibility while product IDs and device credentials are
+    # being normalized. A live platform deviceId lookup remains mandatory.
+    allowInsecureRegisteredDeviceAuth: "true"
+    # Gateway appends /audio/vad/ws and upgrades the scheme to WebSocket.
+    # Keep this in the dev overlay so a restart or standard dev deployment
+    # cannot silently disable Turn Detector admission.
+    audioVADUrl: http://turn-detector-service

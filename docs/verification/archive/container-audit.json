@@ -1,0 +1,8 @@
+{
+  "format": "Docker save",
+  "layers_checked": 16,
+  "layer_files_checked": 5895,
+  "known_runtime_values_checked": 1,
+  "findings": [],
+  "container_started": false
+}

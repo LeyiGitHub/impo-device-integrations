@@ -1,0 +1,7 @@
+# Build from a prepared context containing only this file and the authorized
+# vendor decoder. Never use a workspace containing credentials as the context.
+ARG GATEWAY_IMAGE
+FROM ${GATEWAY_IMAGE}
+COPY --chmod=0555 ico-decode /opt/device-gateway/bin/ico-decode
+RUN /opt/device-gateway/bin/ico-decode --self-test
+ENV DEVICE_GATEWAY_ICO_DECODE_CMD=persistent:/opt/device-gateway/bin/ico-decode

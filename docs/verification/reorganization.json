@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-20",
+  "core_tests": {
+    "total": 80,
+    "passed": 78,
+    "skipped": 2,
+    "failed": 0,
+    "reason": "Linux peer-credential APIs unavailable on macOS"
+  },
+  "guide_links": 84,
+  "guide_link_errors": [],
+  "vendored_sdk_git_blobs": "passed",
+  "offline_sdk_restore": {
+    "cube-wifi": "passed",
+    "cube-cellular": "passed"
+  },
+  "hardware_operations": false,
+  "full_firmware_build": false
+}

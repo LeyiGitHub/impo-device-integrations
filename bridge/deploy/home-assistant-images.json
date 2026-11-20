@@ -1,0 +1,16 @@
+{
+  "source": "https://ghcr.io/v2/home-assistant/home-assistant/manifests/2026.10.4",
+  "verified_at": "2026-11-02",
+  "version": "2026.10.4",
+  "index_digest": "sha256:23f4dfbb69ce76315dbc4de7915504f1c2dcecd7ca2648113a493a385972e133",
+  "platforms": {
+    "linux/amd64": "ghcr.io/home-assistant/home-assistant@sha256:21935614df6d9f24f680a1ef749f0570d2d6b7936c606c0a44253ae875865c04",
+    "linux/arm64": "ghcr.io/home-assistant/home-assistant@sha256:5881590fca108a6e6b5eb9fff1718baeddda9d6dd5b52d1594e3386fe33b4d66"
+  },
+  "remote_host_verified": false,
+  "deployment_verified": true,
+  "local_linux_vm_host_verified": true,
+  "local_linux_vm_deployment_verified": true,
+  "local_linux_vm": "impo-ha",
+  "deployment_scope": "impo-ha Linux arm64 VM on this Mac"
+}

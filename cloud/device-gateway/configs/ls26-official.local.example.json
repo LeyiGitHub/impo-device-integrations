@@ -1,0 +1,26 @@
+{
+  "addr": "0.0.0.0:18080",
+  "binding": {
+    "tenant_id": "tenant_dev",
+    "product_id": "REPLACE_WITH_FIRMWARE_PRODUCT_ID",
+    "device_id": "ls26-dev-001",
+    "robot_device_id": "REPLACE_WITH_FIRMWARE_DEVICE_ID"
+  },
+  "token_signing_key": "dev-local-token-signing-key",
+  "curtime_skew_seconds": 600,
+  "wake_word_resource_base_url": "https://api.listenai.com",
+  "wake_word_resource_timeout_seconds": 25,
+  "ico_decode_cmd": "",
+  "tts_delivery_mode": "single_url_stream",
+  "log_level": "debug",
+  "debug_token": "dev-debug-token",
+  "agent_runtime": {
+    "enabled": false,
+    "address": "127.0.0.1:19091",
+    "management_url": "http://127.0.0.1:18081",
+    "workload_id": "device-gateway",
+    "agent_id": "default",
+    "contract_version": "phoneclaw.agent.v1",
+    "dial_timeout_seconds": 5
+  }
+}

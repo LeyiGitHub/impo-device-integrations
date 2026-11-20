@@ -1,0 +1,7 @@
+{
+  "reference": "lifelikecloud-dev-acr-registry.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-wangdaozhang@sha256:1fad91cd594fc439819ab91e49b3957b825cabe65fa4c22865c93eb9d9d639eb",
+  "architecture": "linux/amd64",
+  "bridge_version": "0.3.6",
+  "runtime_state_included": false,
+  "export_format": "docker save archive; no service started by packaging"
+}

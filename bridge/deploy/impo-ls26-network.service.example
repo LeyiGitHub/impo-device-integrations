@@ -1,0 +1,39 @@
+[Unit]
+Description=Single existing LS26 Impo network adapter
+After=network-online.target
+Wants=network-online.target
+# Create only after old host/autostart is stopped, bundle verified, and new
+# Gateway scope is checked. This marker is operator approval, NOT a global lease.
+ConditionPathExists=/etc/impo-ls26/activation-approved
+RequiresMountsFor=/var/lib/impo-ls26
+
+[Service]
+Type=simple
+User=impo-ls26
+Group=impo-ls26
+WorkingDirectory=/opt/impo-ls26/app
+ExecStart=/opt/impo-ls26/venv/bin/python -m impo_devices --config /etc/impo-ls26/device.json run arcs-mini
+EnvironmentFile=/etc/impo-ls26/device.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+StateDirectory=impo-ls26
+StateDirectoryMode=0700
+RuntimeDirectory=impo-ls26
+RuntimeDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/impo-ls26 /run/impo-ls26
+Restart=on-failure
+RestartSec=10
+KillMode=control-group
+TimeoutStopSec=90
+# Runtime additionally holds state/arcs-mini/run.lock for its full service loop.
+# One dedicated unit + one shared state directory; never start another copy or
+# a second host with copied pairing. No Mac USB/ADB/SSH/hotspot dependency.
+
+[Install]
+WantedBy=multi-user.target

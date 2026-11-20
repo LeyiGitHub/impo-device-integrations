@@ -1,0 +1,1397 @@
+syntax = "proto3";
+
+package yxcj.agent.v1;
+
+option go_package = "yxcj/agent-service/api/gen/agent/v1;agentv1";
+
+import "google/protobuf/struct.proto";
+
+// AgentRuntimeDataPlane is the authenticated internal boundary from Device
+// Gateway to Agent Service. A stream can carry multiple Runs for one fixed
+// device_id/session_id pair.
+service AgentRuntimeDataPlane {
+  rpc Run(stream AgentRuntimeCommand) returns (stream AgentRuntimeEvent);
+  // StreamAudio is the authenticated raw-audio boundary used by Device
+  // Gateway. Agent Service injects the device-bound voiceprint policy and
+  // relays PCM to Speech Identity; callers never connect to the provider.
+  rpc StreamAudio(stream AudioStreamCommand) returns (stream AudioStreamEvent);
+  // StreamTtsAudio is the authenticated Agent-to-Gateway media plane. Agent
+  // invokes Speech Synthesis itself and returns synthesized PCM here; Gateway
+  // only buffers, plays and reports playback state back through Run.
+  rpc StreamTtsAudio(TtsAudioSubscription) returns (stream TtsAudioEvent);
+  // ListTtsVoices returns the bounded voice catalog published by Speech
+  // Synthesis. Gateway never receives the upstream URL or credentials.
+  rpc ListTtsVoices(ListTtsVoicesRequest) returns (ListTtsVoicesResponse);
+  // SynthesizePrompt renders a short, non-conversational recovery prompt in
+  // the device's selected voice. It does not create a user turn or invoke the
+  // model, and is bounded to small PCM responses for control-path recovery.
+  rpc SynthesizePrompt(SynthesizePromptRequest) returns (SynthesizePromptResponse);
+}
+
+// ConversationControl provides unary control and recovery after stream loss.
+// Deployment may expose these DTOs through Go Micro RPC.
+service ConversationControl {
+  rpc StartBackgroundTurn(StartBackgroundTurnRequest) returns (StartTurnAccepted);
+  rpc GetRun(GetRunRequest) returns (GetRunResponse);
+  rpc CancelRun(CancelRunRequest) returns (RunMutationResponse);
+  rpc PauseRun(PauseRunRequest) returns (RunMutationResponse);
+  rpc ResumeRun(ResumeRunRequest) returns (RunMutationResponse);
+  // ContinueActivity is an explicit, device-scoped Activity lifecycle command.
+  // It never treats arbitrary conversation text as Activity input and never
+  // selects the latest Activity session on behalf of the caller.
+  rpc ContinueActivity(ContinueActivityRequest) returns (ContinueActivityResponse);
+  rpc SubmitExternalResult(SubmitExternalResultRequest) returns (Ack);
+  // ReportInteractiveTaskEvent settles asynchronous work that continued after
+  // an MCP tool acknowledgement and the foreground Agent Run completed.
+  rpc ReportInteractiveTaskEvent(ReportInteractiveTaskEventRequest) returns (Ack);
+  rpc ListRunActions(ListRunActionsRequest) returns (ListRunActionsResponse);
+  rpc ListRunOutputs(ListRunOutputsRequest) returns (ListRunOutputsResponse);
+}
+
+// ConversationHistoryService owns the device/session-scoped immutable message
+// revision history. Callers must pass the currently active session_id; Agent
+// Service never selects an active session on behalf of Device Gateway.
+service ConversationHistoryService {
+  rpc GetMessage(GetHistoryMessageRequest) returns (GetHistoryMessageResponse);
+  rpc ListMessages(ListHistoryMessagesRequest) returns (ListHistoryMessagesResponse);
+  rpc EditUserMessage(EditUserMessageRequest) returns (HistoryMessageMutationResponse);
+  rpc PrepareRetry(PrepareHistoryRetryRequest) returns (PrepareHistoryRetryResponse);
+  rpc DeleteMessage(DeleteHistoryMessageRequest) returns (DeleteHistoryMessageResponse);
+}
+
+// RequestContext is required on every command and unary request. Transport
+// authentication overwrites caller; payload-supplied caller values are not
+// trusted. The first accepted stream command binds device_id and session_id.
+message RequestContext {
+  string request_id = 1;
+  string trace_id = 2;
+  string traceparent = 3;
+  reserved 4, 5;
+  reserved "tenant_id", "user_id";
+  string device_id = 6;
+  string session_id = 7;
+  string run_id = 8;
+  string turn_id = 9;
+  string idempotency_key = 10;
+  int64 deadline_unix_ms = 11;
+  string contract_version = 12;
+  string locale = 13;
+  map<string, string> baggage = 14;
+  CallerIdentity caller = 15;
+}
+
+message CallerIdentity {
+  string principal_id = 1;
+  string principal_type = 2;
+  string workload_id = 3;
+  repeated string roles = 4;
+  repeated string scopes = 5;
+  reserved 6;
+  reserved "delegated_user_id";
+  string auth_session_id = 7;
+  int64 authenticated_unix_ms = 8;
+}
+
+message AgentRuntimeCommand {
+  RequestContext context = 1;
+  // Strictly increasing within one gRPC stream.
+  uint64 gateway_seq = 2;
+  oneof body {
+    StartTurn start_turn = 10;
+    InputRevision input_revision = 11;
+    Cancel cancel = 12;
+    Pause pause = 13;
+    Resume resume = 14;
+    ExternalResult external_result = 15;
+    PresenceObservation presence = 16;
+    Playback playback = 17;
+    // Group observations are trusted final-ASR facts that participate in the
+    // group state machine only. In particular, participant speech must never
+    // be promoted into a normal user turn or model prompt.
+    GroupObservation group_observation = 18;
+  }
+}
+
+message AgentRuntimeEvent {
+  RequestContext context = 1;
+  // Strictly increasing within one Agent stream.
+  uint64 agent_seq = 2;
+  string event_id = 3;
+  // Strictly increasing within one Run and independent of agent_seq.
+  uint64 run_event_seq = 4;
+  int64 emitted_unix_ms = 5;
+  oneof body {
+    StartTurnAccepted turn_accepted = 10;
+    OutputDelta output_delta = 11;
+    QuickDecisionEvent quick_decision = 12;
+    ToolRequest tool_request = 13;
+    ActionState action_state = 14;
+    ChildRun child_run = 15;
+    TtsText tts_text = 16;
+    BodyIntent body_intent = 17;
+    RunState run_state = 18;
+    RunTerminal terminal = 19;
+    ErrorStatus error = 20;
+    PlaybackInterrupt playback_interrupt = 21;
+    PlaybackCue playback_cue = 22;
+    // Read-only diagnostic projection of group-mode Cue policy. It never
+    // changes Run admission or model execution.
+    GroupCueDecision group_cue_decision = 23;
+    // Transport-level recovery barrier. Agent emits this only after every
+    // retained Run event newer than Resume.checkpoint_id has been sent on the
+    // replacement stream.
+    ResumeAcknowledged resume_acknowledged = 24;
+    // Per-Turn speak-or-silence decision. This is diagnostic output only: the
+    // authoritative publication gate and terminal convergence live in Agent.
+    ResponseDecisionEvent response_decision = 25;
+  }
+}
+
+message StartTurn {
+  string client_turn_id = 1;
+  string agent_id = 2;
+  string channel = 3;
+  InputModality modality = 4;
+  // Raw media bytes are forbidden. Media input uses MediaRef only.
+  repeated ContentPart content = 5;
+  bool input_is_final = 6;
+  string parent_run_id = 7;
+  string parent_action_id = 8;
+  map<string, string> attributes = 9;
+  TranscriptRevisionRef transcript = 10;
+}
+
+message StartTurnAccepted {
+  string run_id = 1;
+  string turn_id = 2;
+  string client_turn_id = 3;
+  RunStatus status = 4;
+  uint64 state_version = 5;
+  // Deprecated compatibility field. Agent Service no longer writes or reads
+  // Agent Snapshots; it remains until the shared Gateway contract is revised.
+  string agent_snapshot_id = 6;
+  bool duplicate = 7;
+  ErrorStatus error = 8;
+  ExecutionRef execution = 9;
+}
+
+message InputRevision {
+  string client_turn_id = 1;
+  int64 audio_epoch = 2;
+  uint64 revision = 3;
+  uint64 supersedes_revision = 4;
+  string text = 5;
+  string content_sha256 = 6;
+  bool is_final = 7;
+  TranscriptEvidence evidence = 8;
+  // voice_activity is a non-textual, trusted Gateway signal. It means the
+  // user is still speaking in this existing voice turn, so Agent must refresh
+  // semantic EOU inactivity timing without changing the accumulated text.
+  bool voice_activity = 9;
+  // Frozen only on the accepted final voice revision. Absence preserves the
+  // legacy dialogue path without invoking Fast Decide or its context cache.
+  ResponseDecisionContext response_decision = 10;
+}
+
+message TranscriptRevisionRef {
+  string utterance_id = 1;
+  int64 audio_epoch = 2;
+  uint64 revision = 3;
+  uint64 supersedes_revision = 4;
+  bool is_final = 5;
+  string content_sha256 = 6;
+}
+
+// Transcript evidence is an input fact produced upstream. Defining this DTO
+// does not make Agent Service an ASR or voice-identity provider.
+message TranscriptEvidence {
+  string source = 1;
+  string utterance_id = 2;
+  double confidence = 3;
+  bool end_of_utterance = 4;
+  string speaker_profile_id = 5;
+  string emotion = 6;
+  VoiceIdentityEvidence voice_identity = 7;
+  repeated WordTiming words = 8;
+  repeated SpeakerWindow speaker_windows = 9;
+  map<string, string> attributes = 10;
+  repeated SpeakerIdentitySegment speaker_identity_segments = 11;
+  SpeakerRole speaker_summary = 12;
+  string speaker_identity_reason = 13;
+}
+
+message VoiceIdentityEvidence {
+  string voice_identity_id = 1;
+  double similarity = 2;
+  bool accepted = 3;
+  string policy_version = 4;
+  string reason_code = 5;
+}
+
+message WordTiming {
+  string text = 1;
+  int64 start_time_ms = 2;
+  int64 end_time_ms = 3;
+  string speaker_profile_id = 4;
+  uint32 sentence_id = 5;
+  double confidence = 6;
+}
+
+message SpeakerWindow {
+  string speaker_profile_id = 1;
+  int64 start_time_ms = 2;
+  int64 end_time_ms = 3;
+  double confidence = 4;
+  uint32 sentence_id = 5;
+}
+
+enum CancelScope {
+  CANCEL_SCOPE_UNSPECIFIED = 0;
+  CANCEL_CURRENT_ATTEMPT = 1;
+  CANCEL_CURRENT_TURN = 2;
+  CANCEL_RUN_TREE = 3;
+}
+
+message Cancel {
+  string run_id = 1;
+  CancelScope scope = 2;
+  string reason_code = 3;
+  uint64 expected_generation = 4;
+}
+
+message Pause {
+  string run_id = 1;
+  string reason_code = 2;
+  uint64 expected_generation = 3;
+  uint64 expected_state_version = 4;
+  string expected_execution_id = 5;
+}
+
+message Resume {
+  string run_id = 1;
+  string checkpoint_id = 2;
+  uint64 expected_generation = 3;
+  repeated ContentPart additional_input = 4;
+  uint64 expected_state_version = 5;
+  string expected_execution_id = 6;
+}
+
+message ExternalResult {
+  string run_id = 1;
+  string action_id = 2;
+  // execution_id identifies the dispatched external action execution.
+  string execution_id = 3;
+  ActionStatus status = 4;
+  google.protobuf.Struct result = 5;
+  string result_sha256 = 6;
+  ErrorStatus error = 7;
+  uint64 expected_state_version = 8;
+  string expected_execution_id = 9;
+  uint64 expected_generation = 10;
+}
+
+message PresenceObservation {
+  string type = 1;
+  google.protobuf.Struct data = 2;
+  int64 observed_unix_ms = 3;
+}
+
+enum GroupSpeakerRole {
+  GROUP_SPEAKER_ROLE_UNSPECIFIED = 0;
+  GROUP_SPEAKER_ROLE_OWNER = 1;
+  GROUP_SPEAKER_ROLE_PARTICIPANT = 2;
+}
+
+// GroupObservation is an authenticated, final ASR fact for the Agent-owned
+// group-mode state machine. It is intentionally not a StartTurn/InputRevision:
+// a participant observation must not create a normal dialogue Run.
+message GroupObservation {
+  string observation_id = 1;
+  int64 audio_epoch = 2;
+  uint64 revision = 3;
+  string text = 4;
+  GroupSpeakerRole speaker_role = 5;
+  TranscriptEvidence evidence = 6;
+  int64 occurred_unix_ms = 7;
+}
+
+enum PlaybackState {
+  PLAYBACK_STATE_UNSPECIFIED = 0;
+  // ACCEPTED means the Gateway has durably accepted one TtsText delivery. It
+  // does not mean synthesis or audible playback has succeeded.
+  PLAYBACK_ACCEPTED = 8;
+  // QUEUED is retained for older local clients. New Gateway implementations
+  // must emit PLAYBACK_ACCEPTED instead.
+  PLAYBACK_QUEUED = 1;
+  PLAYBACK_STARTED = 2;
+  PLAYBACK_SENTENCE_STARTED = 3;
+  PLAYBACK_SENTENCE_COMPLETED = 4;
+  PLAYBACK_COMPLETED = 5;
+  PLAYBACK_CANCELLED = 6;
+  PLAYBACK_FAILED = 7;
+}
+
+message Playback {
+  // Must exactly match the preceding TtsText.utterance_id. The Gateway cannot
+  // create an utterance or acknowledge a plan from another Run here.
+  string utterance_id = 1;
+  // Must exactly match TtsText.output_id and TtsText.sentence_seq.
+  string output_id = 2;
+  uint64 sentence_seq = 3;
+  // Must match the Agent-issued TtsText audio epoch and execution fence.
+  int64 audio_epoch = 4;
+  // State advances monotonically for one utterance/sentence. Exact retries are
+  // idempotent; a transition after a terminal state is rejected.
+  PlaybackState state = 5;
+  // Stable Gateway reason, required for PLAYBACK_FAILED. It is safe for
+  // operators and must not include raw provider/device error text.
+  string reason_code = 6;
+  // Gateway observation timestamp, in Unix milliseconds. It is required for
+  // every callback and is for audit/diagnostics, not Agent clock ordering.
+  int64 occurred_unix_ms = 7;
+  // Required only for PLAYBACK_FAILED. Other states must not carry a non-zero
+  // error code.
+  ErrorStatus error = 8;
+  // Required exact Run/execution/generation fence from TtsText.execution.
+  ExecutionRef execution = 9;
+  // Stable identity of exactly one TtsText sentence delivery. A Gateway must
+  // reuse it when it replays the same delivery after reconnecting.
+  string delivery_id = 10;
+  // Strictly increasing within delivery_id. Repeating the same sequence with
+  // the same state is idempotent; state regressions and sequence gaps are
+  // rejected by Agent Service.
+  uint64 delivery_seq = 11;
+}
+
+enum OutputLane {
+  OUTPUT_LANE_UNSPECIFIED = 0;
+  OUTPUT_QUICK_BRIDGE = 1;
+  OUTPUT_QUICK_FINAL = 2;
+  OUTPUT_MAIN = 3;
+  OUTPUT_STATUS = 4;
+}
+
+enum ReplacePolicy {
+  REPLACE_POLICY_UNSPECIFIED = 0;
+  REPLACE_APPEND = 1;
+  REPLACE_LANE = 2;
+  REPLACE_EPHEMERAL = 3;
+}
+
+message OutputDelta {
+  string output_id = 1;
+  OutputLane lane = 2;
+  ReplacePolicy replace_policy = 3;
+  uint64 delta_seq = 4;
+  string text = 5;
+  bool is_final = 6;
+  repeated Citation citations = 7;
+  ExecutionRef execution = 8;
+}
+
+enum QuickDecision {
+  QUICK_DECISION_UNSPECIFIED = 0;
+  QUICK_DECISION_MAIN = 1;
+  QUICK_DECISION_WAIT = 2;
+  QUICK_DECISION_DIRECT = 3;
+}
+
+enum QuickWaitMode {
+  QUICK_WAIT_MODE_UNSPECIFIED = 0;
+  QUICK_WAIT_PASSIVE = 1;
+  QUICK_WAIT_NUDGE = 2;
+}
+
+message QuickDecisionEvent {
+  QuickDecision decision = 1;
+  QuickWaitMode wait_mode = 2;
+  string quick_attempt_id = 3;
+  string main_attempt_id = 4;
+  string reason_code = 5;
+  bool main_cancelled = 6;
+  string protocol_text = 7;
+  ExecutionRef execution = 8;
+  uint64 transcript_revision = 9;
+}
+
+message ToolRequest {
+  string action_id = 1;
+  string call_id = 2;
+  string tool_name = 3;
+  string tool_version = 4;
+  google.protobuf.Struct arguments = 5;
+  ExecutionDomain execution_domain = 6;
+  SideEffect side_effect = 7;
+  bool approval_required = 8;
+  int64 deadline_unix_ms = 9;
+  ExecutionRef execution = 10;
+  // Exact state fence required when Gateway returns ExternalResult. Without
+  // this, an external action cannot be safely settled after a concurrent
+  // pause, cancel, or recovery mutation.
+  uint64 expected_state_version = 11;
+}
+
+message ActionState {
+  string action_id = 1;
+  ActionStatus status = 2;
+  google.protobuf.Struct progress = 3;
+  ErrorStatus error = 4;
+  ExecutionRef execution = 5;
+  uint64 sequence = 6;
+}
+
+message ChildRun {
+  string child_run_id = 1;
+  string parent_run_id = 2;
+  string agent_snapshot_id = 3;
+  RunStatus status = 4;
+  uint32 child_index = 5;
+  ExecutionRef parent_execution = 6;
+}
+
+// TtsText contains stable text only; Agent Service never emits synthesized
+// audio on this contract. utterance_id is deterministic: "<run_id>:<output_id>".
+// sentence_seq and utterance_seq are identical, one-based stable sequence
+// values within that output. Gateway may retry delivery but must return the
+// same values in Playback. final_sentence marks the final TTS sentence for an
+// output, not necessarily the final output of the whole Run. text is empty
+// only when final_sentence is true and the preceding delivery for this same
+// output/sentence already supplied text: it is a final marker, never audio to
+// synthesize and never a second playable sentence.
+message TtsText {
+  string utterance_id = 1;
+  uint64 utterance_seq = 2;
+  string text = 3;
+  bool final_sentence = 4;
+  int64 audio_epoch = 5;
+  ExecutionRef execution = 6;
+  string output_id = 7;
+  uint64 sentence_seq = 8;
+  // Stable, deterministic identity for this one stable sentence. Gateway must
+  // treat a replay of the same delivery_id as the same TTS submission.
+  string delivery_id = 9;
+  OutputLane lane = 10;
+  // Monotonic per authenticated device playback fence. Gateway must discard
+  // audio from an older generation after receiving PlaybackInterrupt.
+  uint64 playback_generation = 11;
+}
+
+message BodyIntent {
+  BodyIntentType intent = 1;
+  google.protobuf.Struct parameters = 2;
+  double confidence = 3;
+  int64 valid_until_unix_ms = 4;
+  ExecutionRef execution = 5;
+}
+
+message RunState {
+  string run_id = 1;
+  RunStatus status = 2;
+  uint64 state_version = 3;
+  string reason_code = 4;
+  ExecutionRef execution = 5;
+  string checkpoint_id = 6;
+}
+
+message RunTerminal {
+  // Exactly one terminal event is emitted for each execution generation.
+  string run_id = 1;
+  string turn_id = 2;
+  RunStatus status = 3;
+  string final_message_id = 4;
+  string agent_snapshot_id = 5;
+  uint32 steps = 6;
+  ErrorStatus error = 7;
+  ExecutionRef execution = 8;
+}
+
+enum InputModality {
+  INPUT_MODALITY_UNSPECIFIED = 0;
+  INPUT_TEXT = 1;
+  INPUT_VOICE = 2;
+  INPUT_IMAGE = 3;
+  INPUT_VIDEO = 4;
+  INPUT_EVENT = 5;
+}
+
+enum RunStatus {
+  RUN_STATUS_UNSPECIFIED = 0;
+  RUN_ACCEPTED = 1;
+  RUN_PREPARING = 2;
+  RUN_RUNNING = 3;
+  RUN_WAITING_TOOL = 4;
+  RUN_WAITING_CHILDREN = 5;
+  RUN_WAITING_APPROVAL = 6;
+  RUN_WAITING_CLIENT = 7;
+  RUN_PAUSED = 8;
+  RUN_COMPLETED = 9;
+  RUN_FAILED = 10;
+  RUN_CANCELLED = 11;
+}
+
+enum ActionStatus {
+  ACTION_STATUS_UNSPECIFIED = 0;
+  ACTION_PENDING = 1;
+  ACTION_DISPATCHED = 2;
+  ACTION_RUNNING = 3;
+  ACTION_WAITING_APPROVAL = 4;
+  ACTION_SUCCEEDED = 5;
+  ACTION_FAILED = 6;
+  ACTION_TIMED_OUT = 7;
+  ACTION_CANCELLED = 8;
+  ACTION_UNKNOWN = 9;
+}
+
+enum ExecutionDomain {
+  EXECUTION_DOMAIN_UNSPECIFIED = 0;
+  EXECUTION_CLOUD = 1;
+  EXECUTION_DEVICE = 2;
+  EXECUTION_MCP = 3;
+  EXECUTION_HUMAN = 4;
+}
+
+enum SideEffect {
+  SIDE_EFFECT_UNSPECIFIED = 0;
+  SIDE_EFFECT_READ_ONLY = 1;
+  SIDE_EFFECT_IDEMPOTENT_WRITE = 2;
+  SIDE_EFFECT_NON_IDEMPOTENT = 3;
+}
+
+enum BodyIntentType {
+  BODY_INTENT_TYPE_UNSPECIFIED = 0;
+  BODY_INTENT_NONE = 1;
+  BODY_INTENT_LOOK_AT_TARGET = 2;
+  BODY_INTENT_NOD = 3;
+  BODY_INTENT_SHAKE = 4;
+  BODY_INTENT_CELEBRATE = 5;
+  BODY_INTENT_SEARCH_PERSON = 6;
+  BODY_INTENT_IDLE_GESTURE = 7;
+}
+
+enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
+  ERROR_INVALID_ARGUMENT = 1;
+  ERROR_UNAUTHENTICATED = 2;
+  ERROR_AUTH_DENIED = 3;
+  ERROR_NOT_FOUND = 4;
+  ERROR_CONFLICT = 5;
+  ERROR_STALE_REVISION = 6;
+  ERROR_IDEMPOTENCY_CONFLICT = 7;
+  ERROR_SEQUENCE_GAP = 8;
+  ERROR_STREAM_SCOPE_CHANGED = 9;
+  ERROR_POLICY_DENIED = 10;
+  ERROR_PENDING_APPROVAL = 11;
+  ERROR_WAITING_EXTERNAL = 12;
+  ERROR_DEADLINE_EXCEEDED = 13;
+  ERROR_CANCELLED = 14;
+  ERROR_OVERLOADED = 15;
+  ERROR_DEPENDENCY_UNAVAILABLE = 16;
+  ERROR_CONTRACT_VERSION_UNSUPPORTED = 17;
+  ERROR_BUDGET_EXHAUSTED = 18;
+  ERROR_UNKNOWN_SIDE_EFFECT = 19;
+  ERROR_INTERNAL = 20;
+}
+
+message ErrorStatus {
+  ErrorCode code = 1;
+  // Safe operator-facing summary; raw internal/provider text is forbidden.
+  string message = 2;
+  bool retryable = 3;
+  bool fallbackable = 4;
+  string upstream = 5;
+  map<string, string> details = 6;
+  string reason_code = 7;
+  int64 retry_after_ms = 8;
+  string support_id = 9;
+}
+
+message ExecutionRef {
+  string run_id = 1;
+  string turn_id = 2;
+  string execution_id = 3;
+  string attempt_id = 4;
+  uint64 generation = 5;
+}
+
+message MediaRef {
+  string media_id = 1;
+  string content_type = 2;
+  int64 size_bytes = 3;
+  string content_sha256 = 4;
+  string purpose = 5;
+  int64 created_unix_ms = 6;
+  uint64 version = 7;
+  string access_grant_id = 8;
+}
+
+message ContentPart {
+  oneof value {
+    string text = 1;
+    MediaRef media = 2;
+    google.protobuf.Struct structured = 3;
+  }
+}
+
+message Citation {
+  string citation_id = 1;
+  string title = 2;
+  string uri = 3;
+  string source_type = 4;
+  int64 observed_unix_ms = 5;
+  string excerpt = 6;
+}
+
+message InteractiveTaskOperation {
+  // Stable across a retry of the same stage-complete event.
+  string operation_id = 1;
+  string stage_id = 2;
+  string tool_name = 3;
+  google.protobuf.Struct arguments = 4;
+  int64 ack_timeout_ms = 5;
+  uint64 plan_generation = 6;
+  uint64 state_revision = 7;
+  uint64 callback_state_revision = 8;
+}
+
+message Ack {
+  bool accepted = 1;
+  string resource_id = 2;
+  uint64 version = 3;
+  ErrorStatus error = 4;
+  bool duplicate = 5;
+  // Present only after a staged interactive-task checkpoint. The connected
+  // device executes it through its normal MCP dispatcher, then continues to
+  // report progress with the returned task fence.
+  InteractiveTaskOperation next_interactive_task_operation = 6;
+}
+
+message PageRequest {
+  uint32 page_size = 1;
+  string page_token = 2;
+}
+
+message PageInfo {
+  string next_page_token = 1;
+  bool has_more = 2;
+}
+
+message StartBackgroundTurnRequest {
+  RequestContext context = 1;
+  StartTurn turn = 2;
+  string trigger_event_id = 3;
+  int64 max_runtime_ms = 4;
+}
+
+message GetRunRequest {
+  RequestContext context = 1;
+  string run_id = 2;
+}
+
+message RunSnapshot {
+  string run_id = 1;
+  string parent_run_id = 2;
+  string turn_id = 3;
+  string agent_snapshot_id = 4;
+  RunStatus status = 5;
+  uint64 state_version = 6;
+  uint32 step = 7;
+  string checkpoint_id = 8;
+  ExecutionRef current_execution = 9;
+  string final_message_id = 10;
+  RunTerminal terminal = 11;
+}
+
+message GetRunResponse {
+  RunSnapshot run = 1;
+  ErrorStatus error = 2;
+}
+
+message CancelRunRequest {
+  RequestContext context = 1;
+  Cancel cancel = 2;
+}
+
+message PauseRunRequest {
+  RequestContext context = 1;
+  Pause pause = 2;
+}
+
+message ResumeRunRequest {
+  RequestContext context = 1;
+  Resume resume = 2;
+}
+
+message RunMutationResponse {
+  string run_id = 1;
+  RunStatus status = 2;
+  uint64 state_version = 3;
+  string checkpoint_id = 4;
+  ExecutionRef execution = 5;
+  bool duplicate = 6;
+  ErrorStatus error = 7;
+}
+
+enum ActivityControlAction {
+  ACTIVITY_CONTROL_ACTION_UNSPECIFIED = 0;
+  ACTIVITY_CONTROL_PAUSE = 1;
+  ACTIVITY_CONTROL_RESUME = 2;
+  ACTIVITY_CONTROL_CANCEL = 3;
+}
+
+message ActivityInput {
+  // Bounded user-visible input for the selected Activity session. It does not
+  // become a Main Agent prompt or a normal conversation turn.
+  string text = 1;
+}
+
+message ActivityControl {
+  ActivityControlAction action = 1;
+}
+
+message ActivityProjectionRequest {}
+
+message ActivityContinuation {
+  // Obtained from the Activity/UI integration. Agent Service will verify that
+  // it belongs to RequestContext.device_id and RequestContext.session_id.
+  string activity_session_id = 1;
+  // Required for input/control. Optional for a read projection, where zero
+  // means "read the latest known projection".
+  uint64 expected_state_revision = 2;
+  oneof action {
+    ActivityInput input = 10;
+    ActivityControl control = 11;
+    ActivityProjectionRequest projection = 12;
+  }
+}
+
+message ContinueActivityRequest {
+  RequestContext context = 1;
+  ActivityContinuation continuation = 2;
+}
+
+message ContinueActivityResponse {
+  bool accepted = 1;
+  bool duplicate = 2;
+  string activity_session_id = 3;
+  string activity_id = 4;
+  string stage = 5;
+  string attention = 6;
+  string public_summary = 7;
+  string suggested_user_message = 8;
+  uint64 state_revision = 9;
+  // True when fields originated from activity_projection instead of a
+  // mutating input/control ACK.
+  bool projection = 10;
+}
+
+message SubmitExternalResultRequest {
+  RequestContext context = 1;
+  ExternalResult external_result = 2;
+}
+
+enum InteractiveTaskEventType {
+  INTERACTIVE_TASK_EVENT_TYPE_UNSPECIFIED = 0;
+  INTERACTIVE_TASK_PROGRESS = 1;
+  INTERACTIVE_TASK_COMPLETED = 2;
+  INTERACTIVE_TASK_FAILED = 3;
+}
+
+message ReportInteractiveTaskEventRequest {
+  RequestContext context = 1;
+  string task_id = 2;
+  // Stable producer identity. Exact retries must reuse this value and payload.
+  string event_id = 3;
+  InteractiveTaskEventType event_type = 4;
+  uint64 expected_plan_generation = 5;
+  uint64 expected_state_revision = 6;
+  google.protobuf.Struct payload = 7;
+  string instruction = 8;
+  string failure_code = 9;
+  string failure_reason = 10;
+  int64 occurred_unix_ms = 11;
+}
+
+message ListRunActionsRequest {
+  RequestContext context = 1;
+  string run_id = 2;
+  PageRequest page = 3;
+}
+
+message ListRunActionsResponse {
+  repeated ActionState actions = 1;
+  PageInfo page = 2;
+  ErrorStatus error = 3;
+}
+
+message OutputSnapshot {
+  string output_id = 1;
+  OutputLane lane = 2;
+  ReplacePolicy replace_policy = 3;
+  string text = 4;
+  bool is_final = 5;
+  repeated Citation citations = 6;
+  ExecutionRef execution = 7;
+  uint64 last_delta_seq = 8;
+  int64 updated_unix_ms = 9;
+}
+
+message ListRunOutputsRequest {
+  RequestContext context = 1;
+  string run_id = 2;
+  PageRequest page = 3;
+}
+
+message ListRunOutputsResponse {
+  repeated OutputSnapshot outputs = 1;
+  PageInfo page = 2;
+  ErrorStatus error = 3;
+}
+
+enum HistoryMessageRole {
+  HISTORY_MESSAGE_ROLE_UNSPECIFIED = 0;
+  HISTORY_MESSAGE_USER = 1;
+  HISTORY_MESSAGE_ASSISTANT = 2;
+  HISTORY_MESSAGE_TOOL = 3;
+}
+
+enum HistoryMessageType {
+  HISTORY_MESSAGE_TYPE_UNSPECIFIED = 0;
+  HISTORY_MESSAGE_TEXT = 1;
+  HISTORY_MESSAGE_MULTIMODAL = 2;
+  HISTORY_MESSAGE_TOOL_CALL = 3;
+  HISTORY_MESSAGE_TOOL_RESULT = 4;
+  HISTORY_MESSAGE_EVENT = 5;
+}
+
+enum HistoryRevisionView {
+  HISTORY_REVISION_VIEW_UNSPECIFIED = 0;
+  // Returns the latest revision visible at the page cursor snapshot.
+  HISTORY_REVISION_LATEST = 1;
+  // Returns every immutable revision committed before the cursor snapshot.
+  HISTORY_REVISION_ALL = 2;
+}
+
+// HistoryMessage is one immutable revision. message_id identifies the logical
+// message; revision identifies this version. sequence is stable inside one
+// device/session history and session_revision is the frozen pagination waterline.
+message HistoryMessage {
+  string message_id = 1;
+  HistoryMessageRole role = 2;
+  HistoryMessageType message_type = 3;
+  repeated ContentPart content = 4;
+  string finish_reason = 5;
+  string run_id = 6;
+  string turn_id = 7;
+  string output_id = 8;
+  string client_turn_id = 9;
+  uint64 revision = 10;
+  uint64 session_revision = 11;
+  uint64 sequence = 12;
+  uint64 supersedes_revision = 13;
+  string source_message_id = 14;
+  bool is_partial = 15;
+  int64 interrupted_unix_ms = 16;
+  int64 deleted_unix_ms = 17;
+  int64 created_unix_ms = 18;
+  int64 revision_created_unix_ms = 19;
+  string content_sha256 = 20;
+  string tool_call_id = 21;
+  string tool_name = 22;
+  map<string, string> attributes = 23;
+}
+
+message GetHistoryMessageRequest {
+  RequestContext context = 1;
+  string message_id = 2;
+  // Zero selects the latest revision visible now.
+  uint64 revision = 3;
+  bool include_deleted = 4;
+}
+
+message GetHistoryMessageResponse {
+  HistoryMessage message = 1;
+  ErrorStatus error = 2;
+}
+
+message ListHistoryMessagesRequest {
+  RequestContext context = 1;
+  PageRequest page = 2;
+  HistoryRevisionView revision_view = 3;
+  bool include_deleted = 4;
+}
+
+message ListHistoryMessagesResponse {
+  repeated HistoryMessage messages = 1;
+  PageInfo page = 2;
+  // Revision frozen by the first page and encoded into next_page_token.
+  uint64 snapshot_revision = 3;
+  ErrorStatus error = 4;
+}
+
+message EditUserMessageRequest {
+  RequestContext context = 1;
+  string message_id = 2;
+  uint64 expected_revision = 3;
+  repeated ContentPart content = 4;
+  string edit_reason = 5;
+}
+
+message HistoryMessageMutationResponse {
+  HistoryMessage message = 1;
+  uint64 previous_revision = 2;
+  bool duplicate = 3;
+  ErrorStatus error = 4;
+}
+
+message PrepareHistoryRetryRequest {
+  RequestContext context = 1;
+  string source_message_id = 2;
+  uint64 expected_revision = 3;
+}
+
+message HistoryRetryPreparation {
+  string retry_request_id = 1;
+  string source_message_id = 2;
+  uint64 source_revision = 3;
+  string source_content_sha256 = 4;
+  string new_client_turn_id = 5;
+  int64 created_unix_ms = 6;
+}
+
+message PrepareHistoryRetryResponse {
+  HistoryRetryPreparation preparation = 1;
+  HistoryMessage frozen_source = 2;
+  bool duplicate = 3;
+  ErrorStatus error = 4;
+}
+
+message DeleteHistoryMessageRequest {
+  RequestContext context = 1;
+  string message_id = 2;
+  uint64 expected_revision = 3;
+  string reason_code = 4;
+}
+
+message HistoryDeleteReceipt {
+  string deletion_id = 1;
+  string message_id = 2;
+  uint64 previous_revision = 3;
+  uint64 deleted_revision = 4;
+  int64 deleted_unix_ms = 5;
+}
+
+message DeleteHistoryMessageResponse {
+  HistoryDeleteReceipt receipt = 1;
+  HistoryMessage tombstone = 2;
+  bool duplicate = 3;
+  ErrorStatus error = 4;
+}
+
+// AudioStreamCommand is deliberately separate from Run. High-frequency PCM
+// frames do not consume Run command sequence numbers and can never be mistaken
+// for conversation content before Speech Identity returns final evidence.
+message AudioStreamCommand {
+  RequestContext context = 1;
+  // Strictly increasing within one StreamAudio gRPC stream.
+  uint64 stream_seq = 2;
+  oneof body {
+    StartAudioStream start = 10;
+    AudioFrame audio = 11;
+    StopAudioStream stop = 12;
+  }
+}
+
+message StartAudioStream {
+  // Gateway-generated stable ID for this capture epoch.
+  string stream_id = 1;
+  int64 audio_epoch = 2;
+  string encoding = 3;
+  uint32 sample_rate_hz = 4;
+  uint32 channel_count = 5;
+  // Gateway freezes this session policy before the device connects. When set,
+  // Agent must not use the device's persisted voiceprint profile or dynamic
+  // speaker pool for this audio stream. It is a session override only and
+  // never changes the persisted profile.
+  bool disable_voiceprint = 6;
+  // Physical Device Gateway sessions opt in to automatic first-wake owner
+  // audio enrollment. Browser/dev-console streams leave this false so a
+  // synthetic device without an owner WAV keeps its existing ASR-only path.
+  bool allow_owner_audio_enrollment = 7;
+}
+
+message AudioFrame {
+  string stream_id = 1;
+  // Strictly increasing within stream_id. Exact replay is not accepted because
+  // Speech Identity audio transport is live and non-replayable.
+  uint64 frame_seq = 2;
+  // PCM bytes are allowed only on StreamAudio. Run/StartTurn still forbids raw
+  // media. The initial contract accepts PCM S16LE, 16 kHz, mono only.
+  bytes pcm = 3;
+}
+
+message StopAudioStream {
+  string stream_id = 1;
+  string reason_code = 2;
+}
+
+message AudioStreamEvent {
+  RequestContext context = 1;
+  // Strictly increasing within one StreamAudio response stream.
+  uint64 event_seq = 2;
+  string event_id = 3;
+  int64 emitted_unix_ms = 4;
+  oneof body {
+    ASRResult asr = 10;
+    ErrorStatus error = 11;
+    // owner_audio_enrollment is emitted before ASR is opened when speaker
+    // identity is enabled and this device has no cached owner reference WAV.
+    // The current capture epoch is consumed by enrollment and must never be
+    // promoted into a conversational Turn.
+    OwnerAudioEnrollmentDirective owner_audio_enrollment = 12;
+  }
+}
+
+message OwnerAudioEnrollmentDirective {
+  string enrollment_session_id = 1;
+  string reason_code = 2;
+  string prompt_text = 3;
+  uint32 capture_duration_ms = 4;
+  int64 audio_epoch = 5;
+}
+
+// ASRResult is provider-normalized evidence returned through Agent Service to
+// Device Gateway. Gateway may display partials, but only an accepted committed
+// result may be converted into Run.start_turn + Run.input_revision.
+message ASRResult {
+  string stream_id = 1;
+  string type = 2;
+  string provider = 3;
+  string utterance_id = 4;
+  string text = 5;
+  uint64 revision = 6;
+  string identity = 7;
+  bool should_submit = 8;
+  string voiceprint_id = 9;
+  double voiceprint_score = 10;
+  double effective_threshold = 11;
+  string owner_text = 12;
+  double owner_score = 13;
+  string participant_text = 14;
+  double participant_score = 15;
+  string quality_status = 16;
+  string quality_reason = 17;
+  string decision_reason = 18;
+  string message = 19;
+  int64 observed_unix_ms = 20;
+  repeated WordTiming words = 21;
+  repeated SpeakerWindow speaker_windows = 22;
+  string identity_evidence_mode = 23;
+  repeated SpeakerIdentitySegment speaker_identity_segments = 24;
+  SpeakerRole speaker_summary = 25;
+  string speaker_identity_reason = 26;
+}
+
+// TtsAudioSubscription opens one live, device/session-scoped Agent-to-Gateway
+// PCM stream. It must be established before a Gateway submits voice turns so
+// Agent can deliver synthesized audio without exposing a TTS endpoint or
+// provider credentials to the Gateway.
+message TtsAudioSubscription {
+  RequestContext context = 1;
+  uint64 gateway_seq = 2;
+}
+
+message ListTtsVoicesRequest {
+  RequestContext context = 1;
+  bool refresh = 2;
+}
+
+message SynthesizePromptRequest {
+  RequestContext context = 1;
+  string text = 2;
+  string voice_id = 3;
+  string emotion = 4;
+}
+
+message SynthesizePromptResponse {
+  bytes pcm = 1;
+  string encoding = 2;
+  uint32 sample_rate_hz = 3;
+  uint32 channel_count = 4;
+}
+
+message ListTtsVoicesResponse {
+  repeated TtsVoice voices = 1;
+  string provider = 2;
+  string resource_id = 3;
+  string source = 4;
+  uint32 total = 5;
+  uint32 available_total = 6;
+  uint32 catalog_total = 7;
+  uint32 provider_catalog_total = 8;
+  string language_scope = 9;
+  string updated_at = 10;
+  string warning = 11;
+  string default_voice_id = 12;
+}
+
+message TtsVoice {
+  string id = 1;
+  string name = 2;
+  string language = 3;
+  string gender = 4;
+  string description = 5;
+  string resource_id = 6;
+  repeated string categories = 7;
+  repeated string emotions = 8;
+  repeated TtsVoiceEmotionOption emotion_options = 9;
+  bool available = 10;
+  string unavailable_reason = 11;
+  string avatar_url = 12;
+  string trial_url = 13;
+  string preview_text = 14;
+}
+
+message TtsVoiceEmotionOption {
+  string label = 1;
+  string value = 2;
+}
+
+message TtsAudioEvent {
+  RequestContext context = 1;
+  uint64 event_seq = 2;
+  string event_id = 3;
+  int64 emitted_unix_ms = 4;
+  oneof body {
+    TtsAudioReady ready = 10;
+    TtsAudioStarted started = 11;
+    TtsAudioChunk audio = 12;
+    TtsAudioTerminal terminal = 13;
+    ErrorStatus error = 14;
+  }
+}
+
+// Ready is sent only after Agent has authenticated and registered the
+// subscription. Gateway may begin submitting turns after this event.
+message TtsAudioReady {
+  // Current per-device speaker fence. A fresh Agent process may restart this
+  // value; Gateway then treats the subscription as a new playback epoch.
+  uint64 playback_generation = 1;
+}
+
+// TtsAudioStarted binds a PCM delivery to the TtsText event previously emitted
+// on Run. All following TtsAudioChunk values for delivery_id use this format
+// and are strictly ordered by chunk_seq.
+message TtsAudioStarted {
+  string delivery_id = 1;
+  string utterance_id = 2;
+  string output_id = 3;
+  uint64 sentence_seq = 4;
+  int64 audio_epoch = 5;
+  ExecutionRef execution = 6;
+  string encoding = 7;
+  uint32 sample_rate_hz = 8;
+  uint32 channel_count = 9;
+  uint64 playback_generation = 10;
+}
+
+message TtsAudioChunk {
+  string delivery_id = 1;
+  uint64 chunk_seq = 2;
+  bytes pcm = 3;
+  uint64 playback_generation = 4;
+}
+
+enum TtsAudioTerminalState {
+  TTS_AUDIO_TERMINAL_STATE_UNSPECIFIED = 0;
+  TTS_AUDIO_COMPLETED = 1;
+  TTS_AUDIO_FAILED = 2;
+  TTS_AUDIO_CANCELLED = 3;
+}
+
+// Terminal reflects Agent's synthesis/delivery result only. It is not a
+// playback receipt: Gateway must still send Playback after hardware/browser
+// playback drains or fails.
+message TtsAudioTerminal {
+  string delivery_id = 1;
+  TtsAudioTerminalState state = 2;
+  uint64 total_chunks = 3;
+  string reason_code = 4;
+}
+
+// PlaybackInterrupt fences physical speaker output for one device. Agent may
+// send it before semantic end-of-utterance admission so an authenticated
+// barge-in can silence old TTS immediately. It does not admit the superseding
+// turn; only TurnAccepted binds that turn to a Run. Gateway must stop all
+// non-terminal device deliveries immediately, report CANCELLED for each one,
+// and ignore all later TTS frames from older generations.
+message PlaybackInterrupt {
+  string interrupt_id = 1;
+  string reason_code = 2;
+  uint64 playback_generation = 3;
+  string superseding_client_turn_id = 4;
+  int64 audio_epoch = 5;
+}
+
+// PlaybackCue is a short, client-local acknowledgement sent after a matching
+// PlaybackInterrupt. It carries no synthesized speech: Gateway/client must
+// generate the cue locally and must not route it through the TTS service.
+enum PlaybackCueKind {
+  PLAYBACK_CUE_KIND_UNSPECIFIED = 0;
+  PLAYBACK_CUE_GROUP_MODE_OPENED = 1;
+  PLAYBACK_CUE_GROUP_MODE_CLOSED = 2;
+}
+
+message PlaybackCue {
+  string cue_id = 1;
+  PlaybackCueKind kind = 2;
+  uint64 playback_generation = 3;
+  string reason_code = 4;
+  string related_client_turn_id = 5;
+  int64 audio_epoch = 6;
+}
+
+// GroupCueDecision reports the policy decision for an admitted owner turn or
+// trusted participant group observation while group mode is active. Gateway
+// forwards it only to debugging surfaces; it must not duplicate this policy
+// or infer a Run from the event.
+message GroupCueDecision {
+  string client_turn_id = 1;
+  string utterance_id = 2;
+  string group_state = 3;
+  string speaker = 4;
+  string action = 5;
+  string reason_code = 6;
+  string matched_wake_word = 7;
+  bool start_normal_run = 8;
+  repeated string wake_words = 9;
+  string text = 10;
+  // Request-to-speak fields are present only when the Cue created, accepted,
+  // rejected, superseded, or expired a pending request. They make the
+  // diagnostic state explicit instead of asking Gateway/H5 to infer it.
+  string request_id = 11;
+  string request_reason = 12;
+  int64 request_expires_unix_ms = 13;
+  string request_status = 14;
+}
+
+message ResumeAcknowledged {
+  string run_id = 1;
+  string checkpoint_id = 2;
+  uint64 generation = 3;
+}
+
+// Response decision declarations are appended to preserve the descriptor
+// indexes of all existing runtime types.
+enum ResponseDecisionPolicy {
+  RESPONSE_DECISION_POLICY_UNSPECIFIED = 0;
+  RESPONSE_DECISION_FAST_DECIDE_V1 = 1;
+  RESPONSE_DECISION_FORCE_SPEAK = 2;
+  // Normal-turn admission runs alongside Quick/Main and gates TTS publication.
+  // Unlike FAST_DECIDE_V1, it does not require playback interruption evidence.
+  RESPONSE_DECISION_TURN_ADMISSION_V2 = 3;
+}
+
+enum ResponseDecisionMode {
+  RESPONSE_DECISION_MODE_UNSPECIFIED = 0;
+  RESPONSE_DECISION_SHADOW = 1;
+  RESPONSE_DECISION_ENFORCE = 2;
+}
+
+enum ResponseDisposition {
+  RESPONSE_DISPOSITION_UNSPECIFIED = 0;
+  RESPONSE_DISPOSITION_SPEAK = 1;
+  RESPONSE_DISPOSITION_SILENT = 2;
+}
+
+// ResponseFeedbackCode is a semantic acknowledgement selected by Agent. It
+// deliberately does not prescribe one device presentation: Gateway intersects
+// the preferred modalities with the connected firmware's MCP capabilities.
+enum ResponseFeedbackCode {
+  RESPONSE_FEEDBACK_CODE_UNSPECIFIED = 0;
+  RESPONSE_FEEDBACK_ACKNOWLEDGED_SILENCE = 1;
+}
+
+enum ResponseFeedbackTrigger {
+  RESPONSE_FEEDBACK_TRIGGER_UNSPECIFIED = 0;
+  RESPONSE_FEEDBACK_PLAYBACK_INTERRUPTED_AND_SILENT = 1;
+  // The completed semantic turn was intentionally suppressed by Fast Decide.
+  // This applies whether or not the turn interrupted active playback.
+  RESPONSE_FEEDBACK_TURN_SILENT = 2;
+}
+
+enum ResponseFeedbackModality {
+  RESPONSE_FEEDBACK_MODALITY_UNSPECIFIED = 0;
+  RESPONSE_FEEDBACK_TEXT = 1;
+  RESPONSE_FEEDBACK_EXPRESSION = 2;
+  RESPONSE_FEEDBACK_MOTION = 3;
+}
+
+message ResponseFeedback {
+  // Stable for one Run/generation so reconnect/replay is idempotent.
+  string feedback_id = 1;
+  ResponseFeedbackCode code = 2;
+  ResponseFeedbackTrigger trigger = 3;
+  string presentation_profile = 4;
+  repeated ResponseFeedbackModality preferred_modalities = 5;
+  uint32 duration_ms = 6;
+  // Gateway must skip expired feedback. Device presentation is best effort
+  // and never holds Run settlement or TTS publication open.
+  int64 valid_until_unix_ms = 7;
+  string policy_version = 8;
+}
+
+message ResponseDecisionContext {
+  ResponseDecisionPolicy policy = 1;
+  int32 conversation_phase = 2;
+  string target_speaker = 3;
+  repeated string target_aliases = 4;
+  string force_speak_reason = 5;
+  uint64 config_revision = 6;
+  uint64 persona_revision = 7;
+  ResponseDecisionMode mode = 8;
+  // Stable only for one wake/follow-up dialogue window. It keeps transient
+  // nearby conversation out of another wake cycle on the same WebSocket.
+  string conversation_context_id = 9;
+}
+
+message ResponseDecisionEvent {
+  string client_turn_id = 1;
+  string run_id = 2;
+  ResponseDisposition predicted_disposition = 3;
+  ResponseDisposition applied_disposition = 4;
+  ResponseDecisionMode mode = 5;
+  string source = 6;
+  string reason_code = 7;
+  int64 decision_latency_ms = 8;
+  string decision_api_version = 9;
+  ExecutionRef execution = 10;
+  // Present only for the strict real-interruption + ENFORCE + applied SILENT
+  // path. Older Gateways safely ignore this appended field.
+  ResponseFeedback feedback = 11;
+  // Echoes the trusted input policy so Gateway can distinguish normal dialogue
+  // admission from the playback-interruption sidecar.
+  ResponseDecisionPolicy policy = 12;
+}
+
+// SpeakerRole is a model input, never an admission decision. UNKNOWN includes
+// missing owner audio, 3D Speaker timeout/failure, and ambiguous alignment.
+enum SpeakerRole {
+  SPEAKER_ROLE_UNSPECIFIED = 0;
+  SPEAKER_ROLE_OWNER = 1;
+  SPEAKER_ROLE_NON_OWNER = 2;
+  SPEAKER_ROLE_UNKNOWN = 3;
+}
+
+message SpeakerIdentitySegment {
+  int64 start_time_ms = 1;
+  int64 end_time_ms = 2;
+  string cluster_id = 3;
+  SpeakerRole role = 4;
+  double score = 5;
+  string reason = 6;
+  // Text aligned by 3D Speaker/ASR for this diarized segment. Keeping it in
+  // the shared evidence contract lets Fast Decide see mixed OWNER/NON_OWNER
+  // utterances as ordered turns instead of flattening the whole utterance to
+  // UNKNOWN.
+  string text = 7;
+}

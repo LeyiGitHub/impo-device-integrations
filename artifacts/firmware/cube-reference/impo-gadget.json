@@ -1,0 +1,9 @@
+{
+  "target": "Xingzhi Cube 1.54 ML307; NOT Stackchan or Motutu",
+  "version": "0.1.5",
+  "status": "Historical Wi-Fi experiment; voice quality/latency/stability not fully accepted",
+  "default_action": "Reference only",
+  "file": "impo-gadget.bin",
+  "bytes": 2953216,
+  "sha256": "d7c538ab520bd80670708441225bd7b05ed777aba1ad17f4c7f142f75ef9fad9"
+}

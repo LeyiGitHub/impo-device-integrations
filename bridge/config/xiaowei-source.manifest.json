@@ -1,0 +1,185 @@
+{
+  "product": "6cd9539c-f74d-4306-a860-50117c4d9534",
+  "minFirmware": "0.8.0",
+  "systemPrompt": "这是保留小微语音主对话的通用 Impo 设备任务入口。转交的是本轮真实用户语音原话，不限定预先列举的设备和任务类型。请通过 Impo 当前设备列表和详情动态发现本账户已授权的 Gadgets、在线情况及其真实已注册能力，再按用户意图选择目标和原生命令。新增设备只需在 Impo 接入，不需要在语音入口登记第二份设备清单。目标不明确时向用户澄清，不猜测设备ID；允许结合上一轮澄清理解本轮补充，但不重放已结束、失败或结果未知的旧任务。只执行用户明确要求的设备行为，不自行追加拍照、动作、唤醒或监控。设备离线、没有权限或未实现能力时如实说明，不通过电脑命令、USB或本地HTTP绕过。此委托不授权发邮件、给他人发消息、读取其他连接的私人资料或更改账户权限。拿到图片并实际打开后再描述画面，不用旧图或记忆替代，未见人仅表示当前镜头画面。未知结果不自动重试，区分提交、设备回执和实际完成。源 device.health 只反映语音任务桥状态，不能代替目标设备查询。最后返回适合盒子播报的简短中文结果或澄清问题。 本盒子还支持轻量故事发布：用户在 Impo 确认并明确要求发布故事后，用这只源盒子的 story.publish 保存标题及正文或大纲；发布不触发播放。不要把草稿或普通聊天自动发布。story.status 只查询已发布内容的版本信息，不是播放进度。用户唤醒盒子要求讲准备好的故事时，由小微通过本地故事工具读取，再在小微同一会话内讲述、情节问答、概括进度及续讲；允许自然重述，不保证逐字或精确时间续播，断线后不保证恢复位置。 已明确请求时，还可通过本盒子原生命令 story.play 从待机唤醒并从头讲当前发布故事；story.pause 暂停当前播报但保留会话，story.resume 依赖同一会话的上下文续讲；story.stop 结束会话，停止后不保证恢复原位置。story.playback_status 查询连接、设备状态和操作回执。待机唤醒依赖这台 Mac 与固定目标盒子的 USB 连接，这是本盒子适配器内部已实现的能力，不授权通过电脑工具绕过其他 Gadget。cloud_tts_started 仅指小微开始下发音频，不能当成人已听到或全部播完。 speaker.say 可用于用户明确要求的打招呼或短句播报，最多80字符，直接使用小微欢迎语TTS；它会结束当前会话并打开新会话，之前故事的续讲上下文会丢失，但不会改动已发布故事。speaker.stop 结束播报会话，speaker.status 只读查询。 短句通知默认不得打断活跃对话或故事。speaker.say只有用户明确要求替换当前会话时才设置interrupt=true；否则忙碌就反馈，不能自动重试。",
+  "commands": [
+    {
+      "name": "device.health",
+      "description": "查询小微任务桥状态；不能据此推断盒子或目标设备在线、发声或动作完成。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "story.publish",
+      "description": "Publish a confirmed story to this box for later voice retrieval. Replaces the current publication; does not start audio or change an already loaded session. Publish only on the user's explicit publication request. Same normalized content is idempotent. Readback is content evidence, never playback progress.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000
+          },
+          "content_kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "outline"
+            ],
+            "default": "text"
+          }
+        },
+        "required": [
+          "title",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "story.status",
+      "description": "Read the current published story title, version and digest. Does not report playback position, physical online status or what the child has heard.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "story.play",
+      "description": "Start the currently published story from the beginning, including from standby. Uses the configured USB wakeup channel and existing Xiaowei cloud audio. Does not queue or retry; use only when explicitly requested. Cloud TTS start is not proof the person heard it.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "story.pause",
+      "description": "Interrupt current Xiaowei narration while preserving the current cloud conversation for questions or story.resume. Requires an active session. Not sample-accurate pause.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "story.resume",
+      "description": "Ask Xiaowei to continue the loaded story using the SAME active conversation. Allows natural repetition. Fails if that context was lost; never silently restarts from the beginning.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "story.stop",
+      "description": "Stop Xiaowei audio and end this box's active conversation through its verified USB channel. Following story.resume will fail after context is closed; use story.play for a new start.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "story.playback_status",
+      "description": "Read the box's current USB state and relay/cloud output state, or an operation receipt. Cloud stream completion does not prove physical playback completion. No precise story cursor.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "speaker.say",
+      "description": "Speak one unchanged plain-text phrase, up to80 characters, through Xiaowei welcome TTS. Default refuses an active conversation/story without disturbing it. Only set interrupt=true when the user explicitly requests replacing the current conversation; this loses its story resume context. Does not change the published story. Cloud TTS start is not proof of physical playback; never replay unknown outcomes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "interrupt": {
+            "type": "boolean",
+            "description": "Explicit permission to replace an active conversation; default false, prior resume context is lost."
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "speaker.stop",
+      "description": "Stop Xiaowei audio and end this box's active conversation through its verified USB channel. Following story.resume will fail after context is closed; use story.play for a new start.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "speaker.status",
+      "description": "Read the box's current USB state and relay/cloud output state, or an operation receipt. Cloud stream completion does not prove physical playback completion. No precise story cursor.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "events": [],
+  "scenarios": [
+    {
+      "name": "跨设备状态查询",
+      "when": "用户查询瑞奇等已授权设备状态或能力。",
+      "instructions": "无需让用户念IMPO英文。调用正式平台目录动态发现目标，再调用目标真实健康/只读状态。源盒子health不代替目标。只读请求不附带唤醒、拍照或动作。目标范围受限、离线与忙碌分别如实说明；未知结果不重发。简短结果优先回当前语音轮次，旧轮被新语音取消后不把迟到结果强塞新轮。"
+    },
+    {
+      "name": "办公室画面有没有人",
+      "when": "用户明确让盒子通过其他设备查看办公室当前有没有人，不区分身份。",
+      "instructions": "按已确认地点和授权目录选相机，模糊目标才澄清。仅当前查看先取一张新照片，不自动环视或守望；实际打开本次图片后回答有人、画面未见人或无法判断，保留photo_id和captured_at。未见人不代表整个办公室无人，不识别身份，不用旧图。需要展示时将选定图片从observations复制到outputs。"
+    },
+    {
+      "name": "确认故事与播放控制",
+      "when": "用户确认发布稿、要求小微讲已发布故事、暂停、继续或结束。",
+      "instructions": "发布与播放分开：明确发布才story.publish，再story.status核对。双端各自回读content_sha256，不比较本地version；部分失败如实说明。story.play从头读最新稿，当前会话固定稿可能不同；明确换稿再替换。pause保留会话，resume依赖同一会话，stop结束会话；丢失上下文不自动从头。普通情节问答留在小微原生对话。cloud_tts_started不是实际听完；自然讲述不保证逐字照读。"
+    },
+    {
+      "name": "通知保护正在进行的故事",
+      "when": "用户让小微播报短句或任务通知，盒子可能正在对话或讲故事。",
+      "instructions": "speaker.say最多80字符，默认interrupt=false，活跃会话时返回忙碌并保护当前故事。只有用户明确要求打断并替换当前会话才interrupt=true；说明原续讲上下文会丢失。失败或未知不自动重试，不先speaker.stop绕过保护。没有指定其他播报目标时任务结果回来源，避免两端重复说话。"
+    }
+  ]
+}

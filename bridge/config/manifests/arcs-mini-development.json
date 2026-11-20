@@ -1,0 +1,46 @@
+{
+  "minFirmware": "0.1.0",
+  "systemPrompt": "This gadget controls only its explicitly configured target. Report submitted, device receipt, execution and unknown separately. Never claim sound or physical completion without actual evidence. Do not retry uncertain physical effects. Location freshness depends on sampling evidence, never query time.",
+  "commands": [
+    {
+      "name": "device.health",
+      "description": "Read current gateway device evidence. Service connectivity, reported online status and status freshness are separate; never infer physical execution from this query.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "speaker.set_volume",
+      "description": "Set the configured physical device volume once. A device ACK is not proof of actual audible volume. Do not retry unknown outcomes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "volume": {
+            "type": "integer",
+            "description": "Absolute volume percentage 10 through 100.",
+            "minimum": 10,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "volume"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "speaker.stop",
+      "description": "Request stop on the configured device once. Device acceptance is not evidence playback actually stopped.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "events": []
+}

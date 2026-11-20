@@ -1,0 +1,12 @@
+.git
+.idea
+.cache
+bin/*
+!bin/device-gateway-linux-amd64
+!bin/ca-certificates.crt
+logs
+web/dev-console/node_modules
+tmp
+coverage.out
+*.test
+.DS_Store

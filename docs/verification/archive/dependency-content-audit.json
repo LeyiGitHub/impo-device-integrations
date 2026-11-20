@@ -1,0 +1,21 @@
+[
+  {
+    "archive": "ARCS-SDK-motutu-48a611fe.zip",
+    "files_checked": 25791,
+    "credential_findings": [],
+    "changed_from_git_blob": []
+  },
+  {
+    "archive": "ESP-IDF-v6.0.1-local-source-cache.tar.gz",
+    "files_checked": 18559,
+    "credential_findings": []
+  },
+  {
+    "archive": "ARCS-SDK-ls26-76ce8f9b.zip",
+    "files_checked": 27334,
+    "hash_mismatches": [],
+    "credential_findings": [],
+    "changed_from_git_blob": [],
+    "required_labs_adapter_present": true
+  }
+]

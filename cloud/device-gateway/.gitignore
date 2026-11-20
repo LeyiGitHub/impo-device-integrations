@@ -1,0 +1,14 @@
+.env
+.idea/
+.understand-anything/
+.cache/
+.local-run/
+.local-certs/
+.pnpm-store/
+node_modules/
+bin/
+logs/
+*.log
+configs/config.json
+configs/*.local.json
+deploy/.env.ack.local

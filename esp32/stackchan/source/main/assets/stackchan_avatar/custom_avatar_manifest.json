@@ -1,0 +1,130 @@
+{
+  "base_center": [
+    160,
+    144
+  ],
+  "hair_center": [
+    165,
+    104
+  ],
+  "hair_offsets": {
+    "hair_1": [
+      0,
+      0
+    ],
+    "hair_2": [
+      1,
+      0
+    ],
+    "hair_3": [
+      0,
+      0
+    ]
+  },
+  "eye_offsets": {
+    "eyes_neutral": [
+      0,
+      0
+    ],
+    "eyes_happy": [
+      0,
+      0
+    ],
+    "eyes_angry": [
+      0,
+      0
+    ],
+    "eyes_sad": [
+      0,
+      0
+    ],
+    "eyes_thinking": [
+      0,
+      0
+    ],
+    "eyes_sleepy": [
+      0,
+      0
+    ],
+    "eyes_laughing": [
+      0,
+      0
+    ],
+    "eyes_loving": [
+      0,
+      0
+    ],
+    "eyes_embarrassed": [
+      0,
+      0
+    ],
+    "eyes_surprised": [
+      0,
+      0
+    ],
+    "eyes_shocked": [
+      0,
+      0
+    ],
+    "eyes_closed": [
+      0,
+      0
+    ]
+  },
+  "mouth_offsets": {
+    "mouth_closed": [
+      0,
+      0
+    ],
+    "mouth_small_open": [
+      0,
+      0
+    ],
+    "mouth_half_open": [
+      0,
+      0
+    ]
+  },
+  "eyes_center": [
+    158,
+    142
+  ],
+  "mouth_center": [
+    159,
+    181
+  ],
+  "base_scale": 0.88,
+  "hair_scale": 1,
+  "eyes_scale": 0.59,
+  "mouth_scale": 0.85,
+  "screen_size": [
+    320,
+    240
+  ],
+  "grid": {
+    "columns": 5,
+    "rows": 4
+  },
+  "sourceHistoryId": "fee22de5-a989-4a1a-9a0a-a0b3ee41b3ea",
+  "sourceTitle": "小爪 · 原创",
+  "assets": {
+    "body_1": "custom_body_1.rgb565",
+    "body_2": "custom_body_2.rgb565",
+    "body_3": "custom_body_3.rgb565",
+    "mouth_closed": "custom_mouth_closed.png",
+    "mouth_small_open": "custom_mouth_small_open.png",
+    "mouth_half_open": "custom_mouth_half_open.png",
+    "eyes_neutral": "custom_eyes_neutral.png",
+    "eyes_happy": "custom_eyes_happy.png",
+    "eyes_angry": "custom_eyes_angry.png",
+    "eyes_sad": "custom_eyes_sad.png",
+    "eyes_thinking": "custom_eyes_thinking.png",
+    "eyes_sleepy": "custom_eyes_sleepy.png",
+    "eyes_laughing": "custom_eyes_laughing.png",
+    "eyes_loving": "custom_eyes_loving.png",
+    "eyes_embarrassed": "custom_eyes_embarrassed.png",
+    "eyes_surprised": "custom_eyes_surprised.png",
+    "eyes_shocked": "custom_eyes_shocked.png",
+    "eyes_closed": "custom_eyes_closed.png"
+  }
+}

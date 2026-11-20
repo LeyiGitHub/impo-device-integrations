@@ -1,0 +1,49 @@
+mtt1.1-itoy：自建 LSChat 服务接入
+
+分支与范围
+从 mtt1.0-half-talking 的 06cfa44878d754959defbb79723cccc326678a91 创建。
+参考 1b6f449ea32486428832e671575f58669dfbb70d（mini-v2.5.0）。该提交已在祖先链中，原 LSChat 协议栈仍在；本次切回现有协议实现，保留后续机械狗产品功能。
+本次接入的是聆思 LSChat /v1/interaction，不是 Lingxin 的 /gw/ws/open/api/v2/agentChat，也不是 Agnes 工作台协议。
+
+服务器与音频
+按用户提供的《WS地址修改步骤.md》固定到以下服务：
+  WS：ws://39.108.110.91:4080
+  路径：/v1/interaction?param=<代码自动生成的 base64 参数>
+  Token：http://39.108.110.91:4080/v1/auth/tokens
+保留原 Token 请求格式及 Authorization: Bearer 鉴权。生产、staging、integration 三种模式均使用同一目标；旧 ROMFS 云地址不再覆盖这些连接参数。
+上行音频为 16 kHz、16 bit、单声道 PCM，每帧 640 字节（20 ms），不经过 ICO 编码。
+正常对话与单独语音识别的 aue 均为 raw；不能只替换上传字节而保留 ico 声明。
+PID/SID 仍沿用现有设备配置加载顺序，实际账号是否由目标后台接受，需要实板鉴权验证。
+音乐 HTTP 接口未迁移；若自建后台需要音乐能力，应另行提供对应接口与验证。
+
+配置
+apps/arcs-mini/prj.conf 选择 VOICE_LINK_LSCHAT，关闭 ARCS_USE_LINGXIN_SDK、VOICE_LINK_LINGXIN、LINGXIN_CLOUD_VAD_HALF_DUPLEX。
+Lingxin 引擎暂保留编译，因为现有公共动作队列仍复用其中的 action_hold 函数；实际语音连接由 VOICE_LINK_LSCHAT 选择。
+保留 V2.1 的软件 AEC 回采、动作队列和产品限制，不覆盖旧版本业务文件。
+
+机械狗业务接入
+新增 service_voice_backend，离线接管、空闲动作、待机和低电量提醒都查询当前选中的云端后端；LSChat 会话或音频上传活跃时不按 Lingxin 空闲状态放行动作/待机。
+V2.1 按键只在手势确认后启动/退出完整 VAD 对话，保留按下时的意图与代次校验；双击、三击、五击不提前触发旧式 PTT。其它板型的 LSChat PTT 保持原行为。
+关键词与按键启动失败反馈给原离线回退策略，携带启动时的会话代次，避免旧失败干扰新任务。手动配网先关闭当前后端上行并请求停止会话。
+LSChat MCP 新增 ls.dog_action，参数复用现有 action_list 的 action、params/parameters，例如 {"action":"DOG_STOP"}。
+工具的动作枚举来自设备现有动作表，提交后进入原动作 FIFO、去重和安全检查，不直接绕过步态服务。
+工具成功响应表示已接受请求，不表示物理动作已经完成；错误状态返回 isError 和 errorCode。
+
+构建与回归（仓库根目录，Windows PowerShell）
+  python -B -m unittest tools.test_itoy_lschat_transport -v
+  python -B -m unittest tools.test_voice_backend tools.test_lschat_dog_action -v
+  python -B -m unittest tools.test_itoy_lschat_wakeup tools.test_lschat_button_runtime -v
+  .\build.ps1 -S .\apps\arcs-mini -B build-itoy-lschat '-DBOARD=arcs_mini_v2_1' '-DCONFIG_FILES=aec-software.conf'
+构建目录为全新目录，避免复用其他路径的旧 CMakeCache；不需要删除原构建目录。
+产物：build-itoy-lschat/arcs-mini.bin。
+
+本次验证结果
+106 项相关主机/RISC-V 模拟器回归全部通过；V2.1 软件 AEC 完整构建与最终增量构建均成功。
+已核对最终 .config：VOICE_LINK_LSCHAT=y、软件回采=y、Lingxin 半双工未启用；实际构建包含 voice_cloud.c，上传路径没有 ICO 编码引用。
+最终构建主固件 3,112,904 字节。测试日志：tmp/itoy-final-tests.log；构建日志：tmp/build-itoy-lschat.log 与 tmp/build-itoy-lschat-incremental.log。
+独立代码审查后已修复发现的问题，未遗留已知 P1/P2 阻塞；测试与构建产物不提交仓库。
+
+实板验收
+本次代码交付不自动烧录设备，构建与模拟器测试不代表已完成实板或云端联调。
+烧录主固件后检查：Token 成功、WS 正确路径连接成功、唤醒后能识别与播报、打断能恢复下一轮；随后验证动作、STOP、重复请求、离线接管、待机以及充电/低电量限制。
+不要把 Token、SID 或完整鉴权请求体写入日志。

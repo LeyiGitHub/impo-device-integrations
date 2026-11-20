@@ -1,0 +1,18 @@
+# Agent wire snapshots are generated from read-only canonical proto contracts.
+# Go import paths are mapped to this module by scripts/sync-phase6-contracts.sh;
+# protobuf descriptors and wire field numbers are unchanged.
+agent-contracts-revision fddd22a9bbcbe54c14bf135ce2d3169c60a59084
+speech-identity-revision 165e6a06038d621a618ddc736d58972d19b30c97
+speech-synthesis-revision 9c78873595802d42c3b392c5e722bc97c5450a65
+e639ca0c8b2abdb1786b0ac461adba5c65438a98354465f4a156da28b7462d66 api/gen/canonical/affective/v1/affective.pb.go
+7b2a5d446e3c6fda1e0f6bfa4599bda9ab12005408d88cb44e41b0c0dbbbafd5 api/gen/canonical/common/v1/common.pb.go
+1c7ec5ab96d6a546b752b8177ce658e50bfd80a85ebd2a2acffec7454e6d7e2a api/gen/canonical/gateway/v1/gateway_runtime.pb.go
+84bf1cff8f0a80a865d1b552338a2be154bbf78c61f6b67ea571d04ca85856dc api/gen/canonical/gateway/v1/gateway_runtime_grpc.pb.go
+1ae7a6b44349542bf73cbfd33a7ecec75e97ab4b087ed724588a619b18d9ee0d api/gen/canonical/gateway/v1/application_event.pb.go
+c84b61b30bd6e129ee72b0870953c90e2cce7baefe641d8b658d626f311df027 api/gen/canonical/gateway/v1/device_resource.pb.go
+6a483becc9c21f522bde6e1ef6e0bcfa29c321f07eb3bd0df7b378d46b9fd2d3 api/gen/canonical/gateway/v1/device_state.pb.go
+7777cb599e08359ea32cf0a6023db61a8eec7f738e5a6f44cb57d5a225f2137f api/gen/canonical/gateway/v1/task_feedback.pb.go
+1cf4c9d4ef386fe14f3368e3ecc48751c0d352afc1766c187c18750ef435c11f api/gen/speechidentity/v1/realtime.pb.go
+3312628c94e9f296db69e167e2077b90ebf78f77873e7b8cce76f2ccc70b49de api/gen/speechidentity/v1/realtime_grpc.pb.go
+b19c10ef5cf044bab410b6871ee4456fa23aca35fffb6e352f954007d0d56e5d api/gen/speechsynthesis/v1/realtime.pb.go
+9d1558a119663f7b94e1c0deca736afbbd5ea86d571c90b75b1bb50fc23a1eda api/gen/speechsynthesis/v1/realtime_grpc.pb.go

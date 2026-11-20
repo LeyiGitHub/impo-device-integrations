@@ -1,0 +1,50 @@
+// Emoji vocabulary, not an actuator/intent mapping. Keep in sync with emoji-direct.v1.
+package robot
+
+const DirectEmojiMappingVersion = "emoji-direct.v1"
+
+// Only conversational entries are permitted in Main. State/event/standalone
+// performances are deliberately not model-triggerable by sentence markers.
+var DirectEmojiMeanings = map[string]string{
+	"👋":   "问候、欢迎",
+	"🙏":   "感谢",
+	"🤝":   "乐意帮助",
+	"🤗":   "安慰、安抚",
+	"🥰":   "喜爱、亲近",
+	"😳":   "害羞",
+	"🫴":   "邀请靠近",
+	"😊":   "轻松开心",
+	"😄":   "开心、开怀微笑",
+	"😂":   "发笑",
+	"🎉":   "庆祝好消息",
+	"🤩":   "惊叹、赞赏",
+	"🏆":   "做到了、任务成功",
+	"😎":   "自豪、满意",
+	"😮‍💨": "松一口气",
+	"😌":   "恢复平静",
+	"👍":   "肯定、赞同",
+	"👌":   "听懂了",
+	"👎":   "不同意、不接受",
+	"🙅":   "活泼地拒绝",
+	"😞":   "难过地拒绝",
+	"😓":   "无奈接受",
+	"🤔":   "思考、找思路",
+	"🧐":   "询问、追问",
+	"😕":   "困惑、不知怎么办",
+	"🤨":   "没理解对方",
+	"🫤":   "没有明确判断",
+	"🤷":   "淡然、随缘",
+	"👀":   "环顾、关注周围",
+	"😮":   "惊讶",
+	"😅":   "哎呀，出错了",
+	"🫢":   "突然想起、发现遗漏",
+	"😢":   "悲伤、难过",
+	"😔":   "泄气、沮丧",
+	"🥺":   "孤独、缺少陪伴",
+	"😰":   "焦虑、担忧",
+	"😨":   "害怕、受惊",
+	"😤":   "受挫、懊恼",
+	"😠":   "恼火、烦躁",
+	"🙁":   "不满意",
+	"😬":   "尴尬、不自在",
+}

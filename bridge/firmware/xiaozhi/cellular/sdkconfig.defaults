@@ -1,0 +1,7 @@
+CONFIG_CUBE_CELLULAR=y
+CONFIG_UART_ISR_IN_IRAM=y
+CONFIG_LWIP_NETIF_LOOPBACK=y
+
+# Errors only: fatal TLS alert numbers, never plaintext/keys/packet dumps.
+CONFIG_MBEDTLS_DEBUG=y
+CONFIG_MBEDTLS_DEBUG_LEVEL_WARN=y

@@ -1,0 +1,29 @@
+{
+  "addr": "0.0.0.0:18080",
+  "public_base_url": "",
+  "device_registry": {
+    "lookup_timeout_seconds": 3
+  },
+  "token_signing_key": "dev-local-token-signing-key",
+  "token_ttl_seconds": 1800,
+  "accept_expired_robot_tokens": true,
+  "curtime_skew_seconds": 600,
+  "wake_word_resource_base_url": "https://api.listenai.com",
+  "wake_word_resource_timeout_seconds": 25,
+  "websocket_ping_interval_seconds": 30,
+  "websocket_pong_timeout_seconds": 90,
+  "ico_decode_cmd": "",
+  "ico_decode_timeout_seconds": 2,
+  "log_level": "debug",
+  "tts_delivery_mode": "single_url_stream",
+  "easy_turn_v2_url": "ws://8.163.55.65:19621/easy-turn/v2/realtime",
+  "agent_runtime": {
+    "enabled": true,
+    "address": "127.0.0.1:19091",
+    "management_url": "http://127.0.0.1:18085",
+    "workload_id": "device-gateway",
+    "agent_id": "default",
+    "contract_version": "phoneclaw.agent.v1",
+    "dial_timeout_seconds": 5
+  }
+}

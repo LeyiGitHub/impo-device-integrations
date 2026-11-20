@@ -1,0 +1,284 @@
+[
+  {
+    "path": "02_motutu/source/apps/arcs-mini/prj.conf",
+    "original_sha256": "9be635c408ea89b13530f376017880f9a5c6d11eee4c736b6c8e6434414eae0d",
+    "delivered_sha256": "76f1a717271c564667ad328797bac9ce30707c691766607e25b8401603f1cf46",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/boards/arcs_mini_doll_v2/overlay.conf",
+    "original_sha256": "40c5a9d655fab7e6e11b4c057c09f6d1448da2e326e20cc1e1637ffe87857954",
+    "delivered_sha256": "6eed6f8c57bf8ec36d8070b98464f3b93f0cb816ed0e051684f6575c6a10f5f1",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/doc/chatgpt.md",
+    "original_sha256": "3871da0e2c58b47da443c462201d9c63d1fdbabe1409954f2f81edd77f0c06de",
+    "delivered_sha256": "433072612455dee901b6ba50b03e7ad75e7ec5a86a6436c8e1010680c0532677",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/samples/lsc_connect/main.c",
+    "original_sha256": "90c867b1d0199519a9b7330b427d3d8de9e76506f856a259a0b0f6bb7047e5f8",
+    "delivered_sha256": "959936e0fb958225844f4fadf1fd6e4acffe9c31fa0aafb135bcd70c64ee3991",
+    "redaction_passes": 2
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/samples/session_objrec/main.c",
+    "original_sha256": "56f00b43b6ebd9d1be6b75d09ad1d3e036e1895839407aeaa432938fca0495fa",
+    "delivered_sha256": "3d6c5a72087c4c1a5b01315b023ab70013db495ee84d7aeb767f5bd2a1a2f970",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/samples/session_request/main.c",
+    "original_sha256": "531ec61d4f44d35f89743f8b7d935c328c5d6c7de06cc3ffa540313ebcbb9347",
+    "delivered_sha256": "1331e733e7f42ff0b036bc0808bcd9c2b96253b8fdb12cbee22feec73f4ff36f",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/samples/session_text/main.c",
+    "original_sha256": "e9439d1e361080dd94b19ae03174a9d682fa4a2a5338b8aec37d7fb81e5a6e09",
+    "delivered_sha256": "bdacb932a0e9d1645d8f9da862ad9bf282f5cf5adbf9a8256359927d06be03fa",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/samples/session_voice/chat_draw/main.c",
+    "original_sha256": "dc853b7548429a93a9ce54fd4fa85a848195fdf81a61505d722c3e0c88f2c5be",
+    "delivered_sha256": "66af0784d010e5bd9a639ca9f12801799f97d644dbf38e887a84e93cc9e2ee63",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/samples/session_voice/chat_music/main.c",
+    "original_sha256": "f0287e9e60a8aa5db7207d34d7c93549758c1b45c8a300503e8378e259b5ed5e",
+    "delivered_sha256": "7b1ab695628550a058f69f6a74b7600bb9e2a1a555a095fd5e8b7597ae804df4",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/samples/session_voice/chat_vlume/main.c",
+    "original_sha256": "2872cdeb1b25e44d58fc26931d82ac2b2740c3dcb48bed19f2885cf9cf413507",
+    "delivered_sha256": "bc0685cbe47463f33f1c207bfe6b0effa6e8baf2b4c3bd89c3e94be15e44e1be",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/samples/session_voice/chat_weather/main.c",
+    "original_sha256": "29bedb00d657a9627c3dd3ed2b607473033ede71ae0c761b10f176c910162439",
+    "delivered_sha256": "edb1163afa51b993be70e455b50a33de0bd965f970fb94a08202abab69875978",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/samples/session_voice_encode/ico_encode/main.c",
+    "original_sha256": "fff5bd428a1bff2c39eb83827595676828ec1977da0ef5e6de5aece89c0a98e7",
+    "delivered_sha256": "60b116f3e00585e71f3507eec2bf32379a405d4c85e1393d983da0456b1d178a",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/samples/session_voice_encode/speex-nb_encode/main.c",
+    "original_sha256": "531444da56734a2b182eae01aa8063c21299d5181c080d2d1d9ad304c333cb6e",
+    "delivered_sha256": "fb187446054c6ec6949f0c587e14a5a3a5485c34c02b7a7cce17039967297405",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/samples/session_voice_encode/speex-wb_encode/main.c",
+    "original_sha256": "72fe09eddbdb5592a5255f927241c7cabf66cb343c1c2ffdde158939fb482c3e",
+    "delivered_sha256": "bfa74122b5190ec1402d1cbaf35efddcaecba7041e49e106ba5c8a303fde37a4",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/tests/lsc_conn_tests/main.c",
+    "original_sha256": "aa272bc2e568d511ed69b28917d986ac7e282a5fc4fec9113e6a341162010e55",
+    "delivered_sha256": "040b052e3b9322dcc50bafbde1057fdcd5460f3829866dd6410fd54bcea73b07",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/tests/lsc_tests/main.c",
+    "original_sha256": "737da4aebb9476cde683d6e531d9930f60268f42e2ad8f9aab3667417f0b8593",
+    "delivered_sha256": "69ebf2c0c08623ca2a996fa151f619047df3d00740c611bdb59a54c611e2afc9",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/tests/multi_session_tests/main.c",
+    "original_sha256": "6e8f2734584583defe5c9e451f70697b5a22595c1c059375529b767088c46e48",
+    "delivered_sha256": "8d58ceb3cf2d26173ae20837abacf53c07a2354f30daa1b98a6c5d41dfd6a0d3",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/tests/session_request_tests/main.c",
+    "original_sha256": "2811c466e0d578c3300b49a8ff796c9d392dc2c42eb487e1db932a50bb10ff2f",
+    "delivered_sha256": "c6e74997bfd619b0588f7b965c43b7c50e010d1c3fcb323ac40c6d701a307389",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/tests/session_text_tests/main.c",
+    "original_sha256": "4232ca94bf75ae463052fa1c9813492aa5298593514b526ed20ecba51b9bbc5b",
+    "delivered_sha256": "f7e52435ba062181ca45b52fa81762e32dc1642278df2ed9e707e03280cf293a",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/tests/session_voice_encode_tests/main.c",
+    "original_sha256": "7bb25430a453fc1945e38a8a738700ba14b2e50dc65770e395f287bb582ffe26",
+    "delivered_sha256": "3b2a1f7bd1e9813610d307fe79b7c535faf9ecfc6731712739508959f58fae75",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/tests/session_voice_tests/main.c",
+    "original_sha256": "973c07e821c1cb7483ef79b6f268cc3173f038821de4f99128b80f8ac8ca9b16",
+    "delivered_sha256": "41b5286c86cb28265b2140115260cccfef98331f32404ddf90eea138e991e2ce",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/res/小球圈圈.json",
+    "original_sha256": "12d4e562d91990b627ec7c2a5ac3d3e5561f32432f1903bb8d6d467a30a83ae5",
+    "delivered_sha256": "b2b854730695fe797fc5ad3e494ef6870b48b9c7712b4efb8204f79d8accf147",
+    "redaction_passes": 2
+  },
+  {
+    "path": "02_motutu/source/src/middleware/ble/app_net_cfg.c",
+    "original_sha256": "2cef2b0d389dc15ef68484780bcb5199713ca4f07b196cab4d795ab46b4a90ec",
+    "delivered_sha256": "05dacb87a4dc2b4084eea6a86f6373d6664b9de613086bb5f4dff74acd1bfa8f",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/apps/arcs-mini/arcs_mini3.conf",
+    "original_sha256": "f796e14b138e7797c05de57f8d7bc954d9ac55663035521269cf7d664fad952f",
+    "delivered_sha256": "2e60b76cd7f137ade8d3b076af444bdb985dae129eedb1dbbaa87cc038c2052a",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/apps/arcs-mini/prj.conf",
+    "original_sha256": "bac095e3cff86fe5b802f74e8c27948d77f7d9af1db1a0897738869d3be4cd0d",
+    "delivered_sha256": "a3e12e6343966e7c4375cb7981c17136be3a27e324ec2628c766c4a0e8e174ae",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/boards/arcs_mini_doll_v2/overlay.conf",
+    "original_sha256": "404327ffc7662df8d741d6708525869890b9bfec5ad33d91fecdc6478aa92087",
+    "delivered_sha256": "d4c5921c92de00bb86e5790085135b48eff9e7475efb23c26fb4e1b365ebf322",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/docs/source/getting_started.rst",
+    "original_sha256": "e261b7d5e6a205410e1ea715145b3a055c7f94ce3220e2f0247c7c1303f70f4c",
+    "delivered_sha256": "2ce1c6fa65d475a4bd567a1ec46df2808d0c4a658ed0f91c4e3b0af457ff2b49",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/samples/lsc_connect/main.c",
+    "original_sha256": "90c867b1d0199519a9b7330b427d3d8de9e76506f856a259a0b0f6bb7047e5f8",
+    "delivered_sha256": "aec5e0b6a413cb9f4785dd4d40b204fd527abc747129940c736edb69cd6b1789",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/samples/session_objrec/main.c",
+    "original_sha256": "56f00b43b6ebd9d1be6b75d09ad1d3e036e1895839407aeaa432938fca0495fa",
+    "delivered_sha256": "de43965c52dbc6d16c12a5b3349bff574b116df0f6ee541c1a4979b4261d7101",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/samples/session_request/main.c",
+    "original_sha256": "531ec61d4f44d35f89743f8b7d935c328c5d6c7de06cc3ffa540313ebcbb9347",
+    "delivered_sha256": "1331e733e7f42ff0b036bc0808bcd9c2b96253b8fdb12cbee22feec73f4ff36f",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/samples/session_text/main.c",
+    "original_sha256": "e9439d1e361080dd94b19ae03174a9d682fa4a2a5338b8aec37d7fb81e5a6e09",
+    "delivered_sha256": "bdacb932a0e9d1645d8f9da862ad9bf282f5cf5adbf9a8256359927d06be03fa",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/samples/session_voice/chat_draw/main.c",
+    "original_sha256": "dc853b7548429a93a9ce54fd4fa85a848195fdf81a61505d722c3e0c88f2c5be",
+    "delivered_sha256": "66af0784d010e5bd9a639ca9f12801799f97d644dbf38e887a84e93cc9e2ee63",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/samples/session_voice/chat_music/main.c",
+    "original_sha256": "f0287e9e60a8aa5db7207d34d7c93549758c1b45c8a300503e8378e259b5ed5e",
+    "delivered_sha256": "7b1ab695628550a058f69f6a74b7600bb9e2a1a555a095fd5e8b7597ae804df4",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/samples/session_voice/chat_vlume/main.c",
+    "original_sha256": "2872cdeb1b25e44d58fc26931d82ac2b2740c3dcb48bed19f2885cf9cf413507",
+    "delivered_sha256": "bc0685cbe47463f33f1c207bfe6b0effa6e8baf2b4c3bd89c3e94be15e44e1be",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/samples/session_voice/chat_weather/main.c",
+    "original_sha256": "29bedb00d657a9627c3dd3ed2b607473033ede71ae0c761b10f176c910162439",
+    "delivered_sha256": "edb1163afa51b993be70e455b50a33de0bd965f970fb94a08202abab69875978",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/samples/session_voice_encode/ico_encode/main.c",
+    "original_sha256": "fff5bd428a1bff2c39eb83827595676828ec1977da0ef5e6de5aece89c0a98e7",
+    "delivered_sha256": "60b116f3e00585e71f3507eec2bf32379a405d4c85e1393d983da0456b1d178a",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/samples/session_voice_encode/speex-nb_encode/main.c",
+    "original_sha256": "531444da56734a2b182eae01aa8063c21299d5181c080d2d1d9ad304c333cb6e",
+    "delivered_sha256": "fb187446054c6ec6949f0c587e14a5a3a5485c34c02b7a7cce17039967297405",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/samples/session_voice_encode/speex-wb_encode/main.c",
+    "original_sha256": "72fe09eddbdb5592a5255f927241c7cabf66cb343c1c2ffdde158939fb482c3e",
+    "delivered_sha256": "bfa74122b5190ec1402d1cbaf35efddcaecba7041e49e106ba5c8a303fde37a4",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/tests/lsc_conn_tests/main.c",
+    "original_sha256": "aa272bc2e568d511ed69b28917d986ac7e282a5fc4fec9113e6a341162010e55",
+    "delivered_sha256": "040b052e3b9322dcc50bafbde1057fdcd5460f3829866dd6410fd54bcea73b07",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/tests/lsc_tests/main.c",
+    "original_sha256": "737da4aebb9476cde683d6e531d9930f60268f42e2ad8f9aab3667417f0b8593",
+    "delivered_sha256": "69ebf2c0c08623ca2a996fa151f619047df3d00740c611bdb59a54c611e2afc9",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/tests/multi_session_tests/main.c",
+    "original_sha256": "6e8f2734584583defe5c9e451f70697b5a22595c1c059375529b767088c46e48",
+    "delivered_sha256": "8d58ceb3cf2d26173ae20837abacf53c07a2354f30daa1b98a6c5d41dfd6a0d3",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/tests/session_request_tests/main.c",
+    "original_sha256": "2811c466e0d578c3300b49a8ff796c9d392dc2c42eb487e1db932a50bb10ff2f",
+    "delivered_sha256": "c6e74997bfd619b0588f7b965c43b7c50e010d1c3fcb323ac40c6d701a307389",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/tests/session_text_tests/main.c",
+    "original_sha256": "4232ca94bf75ae463052fa1c9813492aa5298593514b526ed20ecba51b9bbc5b",
+    "delivered_sha256": "f7e52435ba062181ca45b52fa81762e32dc1642278df2ed9e707e03280cf293a",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/tests/session_voice_encode_tests/main.c",
+    "original_sha256": "7bb25430a453fc1945e38a8a738700ba14b2e50dc65770e395f287bb582ffe26",
+    "delivered_sha256": "3b2a1f7bd1e9813610d307fe79b7c535faf9ecfc6731712739508959f58fae75",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/modules/lschat/tests/session_voice_tests/main.c",
+    "original_sha256": "973c07e821c1cb7483ef79b6f268cc3173f038821de4f99128b80f8ac8ca9b16",
+    "delivered_sha256": "41b5286c86cb28265b2140115260cccfef98331f32404ddf90eea138e991e2ce",
+    "redaction_passes": 1
+  },
+  {
+    "path": "05_ls26_reference/source/src/middleware/ble/app_net_cfg.c",
+    "original_sha256": "a53dcb90651926e9e963c43629c020408987c05bc3d1d226e0e9fa3abe87cac8",
+    "delivered_sha256": "cbc8929f731a0cbfe7cb504e65aff41c68ea8401c8f65ed90e01377a83697e55",
+    "redaction_passes": 1
+  },
+  {
+    "path": "02_motutu/source/modules/lschat/docs/source/getting_started.rst",
+    "original_sha256": "e261b7d5e6a205410e1ea715145b3a055c7f94ce3220e2f0247c7c1303f70f4c",
+    "delivered_sha256": "2ce1c6fa65d475a4bd567a1ec46df2808d0c4a658ed0f91c4e3b0af457ff2b49",
+    "redaction_passes": 1
+  }
+]

@@ -1,0 +1,20 @@
+apiVersion: log.alibabacloud.com/v1alpha1
+kind: AliyunLogConfig
+metadata:
+  name: dev-device-gateway
+  namespace: kube-system
+spec:
+  logstore: dev-device-gateway
+  logtailConfig:
+    configName: dev-device-gateway
+    inputType: plugin
+    inputDetail:
+      plugin:
+        inputs:
+          - type: service_docker_stdout
+            detail:
+              K8sNamespaceRegex: ^dev$
+              K8sPodRegex: ^device-gateway-.*
+              K8sContainerRegex: ^device-gateway$
+              Stdout: true
+              Stderr: true

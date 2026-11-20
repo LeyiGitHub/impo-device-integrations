@@ -1,0 +1,9 @@
+{
+  "target": "Matching LS26 upstream AP reference; NOT Motutu",
+  "partition": "AP",
+  "documented_offset": "0x040000",
+  "default_action": "Reference only",
+  "file": "ap-mini-v3.1.0-r2.bin",
+  "bytes": 438380,
+  "sha256": "6bbff9a0a728c1f6b6c9b52e33df74cd5af6447597bb5db8a302cfd02df1740a"
+}

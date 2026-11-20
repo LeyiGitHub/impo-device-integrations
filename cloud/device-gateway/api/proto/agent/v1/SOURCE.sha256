@@ -1,0 +1,3 @@
+6f9fff45d1a407885e6450e740065b131cb0baac8501e7b1b671aba2bf88277b  api/proto/agent/v1/agent_runtime.proto
+b65c24310c5ad02ca88c7ed5bf22e5cde4d729eeb16e0b2bcc686ff3097726f8  api/gen/agent/v1/agent_runtime.pb.go
+13b6675c1b351356ba2a4c89a7d1b98f9bc048810bd076282941d3e2d0332109  api/gen/agent/v1/agent_runtime_grpc.pb.go

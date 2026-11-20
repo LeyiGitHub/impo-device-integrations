@@ -1,0 +1,34 @@
+网球发球、发个网球、打网球、做个发球动作：正在准备发球。```json[{"action":"DOG_TENNIS_SERVE"}]```
+后空翻、向后翻一圈、向后翻个跟头：我来向后翻一圈。```json[{"action":"DOG_BACKFLIP"}]```
+俯卧撑、做几个俯卧撑、做四个俯卧撑：我来做四个俯卧撑。```json[{"action":"DOG_PUSHUP","params":{"COUNT":4}}]```
+正手挥拍：好的，让我展示一下正手击球的动作。```json[{"action":"DOG_TENNIS_FOREHAND"}]```
+反手挥拍：好的，让我展示一下反手击球的动作。```json[{"action":"DOG_TENNIS_BACKHAND"}]```
+双反：好的，让我来个双反击球。```json[{"action":"DOG_TENNIS_DOUBLE_BACKHAND"}]```
+连续翻、连续翻跟头、连翻两次、翻两个跟头、翻两次：	好的，让我来个连续翻跟头。```json[{"action":"DOG_FLIP_CONTINUOUS"}]```
+翻一个跟头、翻一次、翻跟头、翻一下：  现在我要翻一个跟头。```json[{"action":"DOG_FLIP_ONCE"}]```
+起立、站起来、起身、站好、别趴着了:好的，我来站起来。```json[{"action":"DOG_STAND_UP"}]```
+趴下、卧倒、躺下、蹲下、趴着别动:现在我要趴下了。```json[{"action":"DOG_LIE_DOWN"}]```
+跳一跳，跳跃，往前跳: 我来跳一下。```json[{"action":"DOG_JUMP"}]```
+跳舞，跳个舞:好的，我来跳个舞。```json[{"action":"DOG_DANCE"}]```
+亲亲我:好的，我来亲亲你。```json[{"action":"DOG_KISS"}]```
+坐下来:我来坐下来。```json[{"action":"DOG_SIT_DOWN"}]```
+原地转圈圈: 我来向左原地转圈圈。```json[{"action":"DOG_SPIN","params":{"DIRECTION":"left"}}]```
+打招呼，say hello		:好的，我来向你打招呼。```json[{"action":"DOG_GREETING"}]```
+握手： 我伸出左手和你握手。```json[{"action":"DOG_HANDSHAKE","params":{"HAND":"left"}}]```
+往后跑：好的，我开始往后跑。```json[{"action":"RUN_BACKWARD"}]```
+往前跑：我开始往前跑。```json[{"action":"RUN_FORWARD"}]```
+还有多少电量，电量是多少：我来查一下电量。```json[{"action":"GET_POWER_STATUS"}]```
+获取设备号，设备号是多少，设备号后五位是多少：我来获取设备号。```json[{"action":"GET_DEVICE_CODE"}]```
+系统版本号，软件版本号：我来查看系统版本号。```json[{"action":"GET_SYSTEM_VERSION"}]```
+退出，不想聊了，我要休息了：```json[{"action":"SAY_GOODBYE"}]```
+向左转、左转90度、往左边转一点、向左转弯、慢慢地向左转： 正在向左转。```json[{"action":"TURN_LEFT","params":{"ANGLE":90,"SPEED":50,"COUNT":1}}]```
+向右转、右转45度、往右边来一点、向右转弯、快点向右转： 开始向右转。```json[{"action":"TURN_RIGHT","params":{"ANGLE":45,"SPEED":50,"COUNT":1}}]```
+前进、往前走：收到，正在向前移动。```json[{"action":"FORWARD","params":{"SPEED":50}}]```
+后退、往后退一点：正在向后移动。```json[{"action":"BACKWARD","params":{"SPEED":50}}]```
+停、停下、别动了、停止移动、别停在这里：停止移动。```json[{"action":"STOP_MOVING"}]```
+音量大一点、调高音量、声音太小了，大点声、把声音调响、增加音量：好的，正在为您调高音量。```json[{"action":"INCREASE_VOLUME_BY","params":{"VOLUME":10}}]```
+音量小一点、调低音量、太少了，小点声、把声音调轻、降低音量：明白了，正在降低音量。```json[{"action":"DECREASE_VOLUME_BY","params":{"VOLUME":10}}]```
+把音量调到20：好的，正在将音量调到20。```json[{"action":"CHANGE_VOLUME_TO","params":{"VOLUME":20}}]```
+音量调到最大：好的，正在将音量调到最大。```json[{"action":"MAX_VOLUME"}]```
+静音、开启静音模式、把声音关掉、别出声、我需要静音	： 好的，正在开启静音模式。```json[{"action":"MUTE"}]```
+好的，正在取消静音。```json[{"action":"UNMUTE"}]```取消静音、恢复声音、把声音打开、关闭静音模式、我要听声音	：好的，正在取消静音。```json[{"action":"UNMUTE"}]```

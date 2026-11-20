@@ -1,0 +1,9 @@
+{
+  "target": "Xingzhi Cube 1.54 ML307; NOT Stackchan or Motutu",
+  "version": "0.1.5",
+  "status": "Historical Wi-Fi experiment; voice quality/latency/stability not fully accepted",
+  "default_action": "Reference only",
+  "file": "bootloader.bin",
+  "bytes": 21200,
+  "sha256": "4a3ec1bf94712b0ddfcde01bc52add1444c5b29338958de491c6680dd8f90bac"
+}

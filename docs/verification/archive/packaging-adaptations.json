@@ -1,0 +1,14 @@
+{
+  "files": [
+    {
+      "path": "05_ls26_reference/extension/install.py",
+      "change": "Accept verified archive provenance when .git is absent; retain pinned revision and interface checks"
+    },
+    {
+      "path": "05_ls26_reference/extension/CMakeLists.txt",
+      "change": "Include the module build description required by installer"
+    }
+  ],
+  "source_workspaces_edited": false,
+  "automatic_device_execution_added": false
+}

@@ -1,0 +1,17 @@
+# Build ONLY from an extracted, verified impo_devices.release source archive.
+# Never use the live project directory (it contains private state) as context.
+# Cached official Python index, independently verified linux/amd64 = 3.12.14.
+FROM python:3.12-slim@sha256:97490e383c4cffb12825431fa24e3d2b70e39fd691a8e33c46bf4c18edca3998
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN python -m venv /opt/impo-ls26/venv
+COPY deploy/ls26-linux.requirements.txt /tmp/ls26-linux.requirements.txt
+RUN /opt/impo-ls26/venv/bin/python -m pip install --no-cache-dir --only-binary=:all: \
+    --report /opt/impo-ls26/dependencies.json -r /tmp/ls26-linux.requirements.txt
+WORKDIR /opt/impo-ls26/app
+COPY impo_devices ./impo_devices
+COPY vendor/impo_gadget_sdk ./vendor/impo_gadget_sdk
+RUN chmod -R a+rX /opt/impo-ls26/app && \
+    /opt/impo-ls26/venv/bin/python -c "import cryptography, websockets; from impo_devices.runtime import sdk_imports; sdk_imports()"
+USER 10001:10001
+ENTRYPOINT ["/opt/impo-ls26/venv/bin/python", "-m", "impo_devices.container_entrypoint"]
+CMD ["--config", "/etc/impo-ls26/device.json", "run", "arcs-mini"]

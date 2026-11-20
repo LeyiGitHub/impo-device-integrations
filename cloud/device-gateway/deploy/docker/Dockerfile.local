@@ -1,0 +1,12 @@
+FROM scratch
+
+COPY bin/device-gateway-linux-amd64 /device-gateway
+COPY bin/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+
+ENV DEVICE_GATEWAY_ADDR=0.0.0.0:18080
+ENV DEVICE_GATEWAY_ENV=test
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+
+EXPOSE 18080
+USER 65532:65532
+ENTRYPOINT ["/device-gateway"]

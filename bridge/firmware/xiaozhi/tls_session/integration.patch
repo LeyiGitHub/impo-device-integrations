@@ -1,0 +1,2530 @@
+--- a/main/boards/common/modem_tls_network.cc
++++ b/main/boards/common/modem_tls_network.cc
+@@ -12,11 +12,13 @@
+ #include <mutex>
+ #include <new>
+ #include <utility>
++#include <vector>
+ 
+ #include <esp_crt_bundle.h>
+ #include <esp_log.h>
+ #ifdef ESP_PLATFORM
+ #include <esp_pthread.h>
++#include "sdkconfig.h"
+ #endif
+ #include <mbedtls/net_sockets.h>
+ #include <mbedtls/ssl.h>
+@@ -37,10 +39,95 @@
+ using Clock = std::chrono::steady_clock;
+ using namespace std::chrono_literals;
+ 
++// Sessions never leave RAM or cross network decorators, hostnames or ports.
++// Saving a TLS session does not preserve an application/WebSocket conversation.
++struct SavedSession {
++    mbedtls_ssl_session value;
++    SavedSession() { mbedtls_ssl_session_init(&value); }
++    ~SavedSession() { mbedtls_ssl_session_free(&value); }
++};
++class SessionCache {
++    struct Entry {
++        std::string host;
++        int port;
++        Clock::time_point saved;
++        std::shared_ptr<SavedSession> session;
++    };
++    std::mutex mutex_;
++    std::deque<Entry> entries_;
++
++public:
++    std::shared_ptr<SavedSession> Offer(mbedtls_ssl_context& ssl, const std::string& host,
++                                        int port) {
++#if CONFIG_ESP_TLS_CLIENT_SESSION_TICKETS
++        std::lock_guard lock(mutex_);
++        const auto now = Clock::now();
++        for (auto it = entries_.begin(); it != entries_.end();) {
++            if (now - it->saved >= 10min) {
++                it = entries_.erase(it);
++                continue;
++            }
++            if (it->host == host && it->port == port) {
++                auto session = it->session;
++                if (mbedtls_ssl_set_session(&ssl, &session->value) == 0)
++                    return session;
++                entries_.erase(it);
++                return {};
++            }
++            ++it;
++        }
++#endif
++        return {};
++    }
++
++    bool Save(mbedtls_ssl_context& ssl, const std::string& host, int port,
++              const std::shared_ptr<SavedSession>& offered = {},
++              std::shared_ptr<SavedSession>* latest = nullptr) {
++#if CONFIG_ESP_TLS_CLIENT_SESSION_TICKETS
++        auto fresh = std::make_shared<SavedSession>();
++        if (mbedtls_ssl_get_session(&ssl, &fresh->value) != 0)
++            return false;  // TLS 1.3 may not have received a ticket yet.
++        bool id_resumed = false;
++        if (offered && mbedtls_ssl_get_version_number(&ssl) == MBEDTLS_SSL_VERSION_TLS1_2) {
++            const auto n = mbedtls_ssl_session_get_id_len(&offered->value);
++            id_resumed = n && n == mbedtls_ssl_session_get_id_len(&fresh->value) &&
++                         std::memcmp(*mbedtls_ssl_session_get_id(&offered->value),
++                                     *mbedtls_ssl_session_get_id(&fresh->value), n) == 0;
++        }
++        std::lock_guard lock(mutex_);
++        for (auto it = entries_.begin(); it != entries_.end();)
++            if (it->host == host && it->port == port)
++                it = entries_.erase(it);
++            else
++                ++it;
++        if (entries_.size() >= 4)
++            entries_.pop_front();
++        if (latest)
++            *latest = fresh;
++        entries_.push_back({host, port, Clock::now(), std::move(fresh)});
++        return id_resumed;
++#else
++        return false;
++#endif
++    }
++
++    void Invalidate(const std::shared_ptr<SavedSession>& offered) {
++        if (!offered)
++            return;
++        std::lock_guard lock(mutex_);
++        for (auto it = entries_.begin(); it != entries_.end();)
++            if (it->session == offered)
++                it = entries_.erase(it);
++            else
++                ++it;
++    }
++};
++
+ // Raw callbacks own only a weak reference. Neither the AT receive task nor its
+ // URC lock can become dependent on TLS, an AT command, or an application callback.
+ struct TlsState {
+     NetworkInterface* network;
++    std::shared_ptr<SessionCache> sessions;
+     int connect_id;
+     std::mutex mutex;
+     std::condition_variable cv;
+@@ -69,7 +156,8 @@
+     Clock::duration handshake_send_time{};
+     unsigned int handshake_send_calls = 0;
+ 
+-    TlsState(NetworkInterface& raw_network, int id) : network(&raw_network), connect_id(id) {}
++    TlsState(NetworkInterface& raw_network, int id, std::shared_ptr<SessionCache> cache)
++        : network(&raw_network), sessions(std::move(cache)), connect_id(id) {}
+ 
+     void SetConnected(bool value) {
+         ready = value;
+@@ -162,6 +250,7 @@
+     mbedtls_ssl_init(&ssl);
+     mbedtls_ssl_config_init(&config);
+ 
++    std::shared_ptr<SavedSession> offered, cached;
+     auto run = [&] {
+         auto result =
+             mbedtls_ssl_config_defaults(&config, MBEDTLS_SSL_IS_CLIENT,
+@@ -184,6 +273,9 @@
+             Stop(state, NetworkError::TlsFailed(result));
+             return;
+         }
++
++        offered = state->sessions->Offer(ssl, state->host, state->port);
++        cached = offered;
+ 
+         state->raw = state->network->CreateTcp(state->connect_id);
+         if (!state->raw) {
+@@ -258,6 +350,8 @@
+             Stop(state, NetworkError::TlsFailed());
+             return;
+         }
++        const bool session_id_resumed =
++            state->sessions->Save(ssl, state->host, state->port, offered, &cached);
+         state->collect_handshake_metrics = false;
+         const auto elapsed_ms = [](Clock::duration elapsed) {
+             return static_cast<unsigned long long>(
+@@ -265,11 +359,11 @@
+         };
+         ESP_LOGI(kTag,
+                  "TLS ready: tcp_ms=%llu handshake_ms=%llu wait_ms=%llu bio_send_ms=%llu "
+-                 "bio_calls=%u id=%d",
++                 "bio_calls=%u id=%d resume_offered=%d session_id_resumed=%d",
+                  elapsed_ms(handshake_started - tcp_started),
+                  elapsed_ms(Clock::now() - handshake_started), elapsed_ms(handshake_wait_time),
+                  elapsed_ms(state->handshake_send_time), state->handshake_send_calls,
+-                 state->connect_id);
++                 state->connect_id, bool(offered), session_id_resumed);
+         {
+             std::lock_guard lock(state->mutex);
+             if (state->stopping)
+@@ -315,6 +409,7 @@
+                         current.clear();
+                     }
+                 } else if (result == MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET) {
++                    state->sessions->Save(ssl, state->host, state->port, {}, &cached);
+                     progress = true;
+                 } else if (result != MBEDTLS_ERR_SSL_WANT_READ &&
+                            result != MBEDTLS_ERR_SSL_WANT_WRITE) {
+@@ -332,6 +427,7 @@
+                 } else if (result == MBEDTLS_ERR_SSL_RECEIVED_NEW_SESSION_TICKET) {
+                     // mbedTLS 4 reports TLS 1.3 post-handshake tickets as a
+                     // control result. They are neither plaintext nor EOF.
++                    state->sessions->Save(ssl, state->host, state->port, {}, &cached);
+                     progress = true;
+                 } else if (result == 0 || result == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY) {
+                     Stop(state, NetworkError::ServerDisconnected());
+@@ -362,6 +458,11 @@
+         }
+     };
+     run();
++    if (cached && Stopping(state)) {
++        std::lock_guard lock(state->mutex);
++        if (state->error.code != NetworkErrc::ServerDisconnected)
++            state->sessions->Invalidate(cached);
++    }
+     {
+         std::lock_guard lock(state->mutex);
+         if (state->stopping && state->error.code != NetworkErrc::ServerDisconnected)
+@@ -393,8 +494,8 @@
+ 
+ class VerifiedTlsTcp final : public Tcp {
+ public:
+-    VerifiedTlsTcp(NetworkInterface& network, int id)
+-        : state_(std::make_shared<TlsState>(network, id)) {
++    VerifiedTlsTcp(NetworkInterface& network, int id, std::shared_ptr<SessionCache> cache)
++        : state_(std::make_shared<TlsState>(network, id, std::move(cache))) {
+         state_->owner_connected = &connected_;
+     }
+ 
+@@ -566,7 +667,7 @@
+     }
+     std::unique_ptr<Tcp> CreateTcp(int id) override { return raw_.CreateTcp(id); }
+     std::unique_ptr<Tcp> CreateSsl(int id) override {
+-        return std::make_unique<VerifiedTlsTcp>(raw_, id);
++        return std::make_unique<VerifiedTlsTcp>(raw_, id, sessions_);
+     }
+     std::unique_ptr<Udp> CreateUdp(int id) override { return raw_.CreateUdp(id); }
+     std::unique_ptr<Mqtt> CreateMqtt(int id) override { return raw_.CreateMqtt(id); }
+@@ -576,6 +677,7 @@
+ 
+ private:
+     NetworkInterface& raw_;
++    std::shared_ptr<SessionCache> sessions_ = std::make_shared<SessionCache>();
+ };
+ 
+ }  // namespace
+--- a/scripts/tests/test_modem_tls_network.py
++++ b/scripts/tests/test_modem_tls_network.py
+@@ -11,6 +11,7 @@
+ import shutil
+ import socket
+ import ssl
++import sys
+ import subprocess
+ import tempfile
+ import threading
+@@ -84,6 +85,8 @@
+ };
+ class WebSocket {public:NetworkInterface* network;int id;WebSocket(NetworkInterface* n,int i):network(n),id(i){} virtual ~WebSocket()=default;};
+ ''')
++        cls.sessions_enabled = os.environ.get("TLS_SESSION_TEST_DISABLE") != "1"
++        (build / "sdkconfig.h").write_text("#define CONFIG_ESP_TLS_CLIENT_SESSION_TICKETS " + str(int(cls.sessions_enabled)) + "\n")
+         (build / "http_client.h").write_text('#pragma once\n#include "network_interface.h"\nclass HttpClient:public Http {public:NetworkInterface* network;int id;HttpClient(NetworkInterface* n,int i):network(n),id(i){}};\n')
+         (build / "web_socket.h").write_text('#pragma once\n#include "network_interface.h"\n')
+         (build / "esp_log.h").write_text('#pragma once\n#include <cstdio>\n#define ESP_LOGW(tag,fmt,...) std::fprintf(stderr,fmt "\\n" __VA_OPT__(,) __VA_ARGS__)\n#define ESP_LOGE(...) ESP_LOGW(__VA_ARGS__)\n#define ESP_LOGI(...) ESP_LOGW(__VA_ARGS__)\n')
+@@ -95,11 +98,11 @@
+         ca = build / "ca.pem"
+         key = build / "key.pem"
+         cert = build / "cert.pem"
+-        subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-keyout", str(key), "-out", str(ca), "-subj", "/CN=TLS Host Test CA", "-days", "2", "-addext", "basicConstraints=critical,CA:TRUE"], check=True, capture_output=True)
+-        subprocess.run(["openssl", "req", "-new", "-key", str(key), "-out", str(build / "server.csr"), "-subj", "/CN=localhost"], check=True, capture_output=True)
++        subprocess.run(["openssl", "req", "-sha256", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-pkeyopt", "ec_param_enc:named_curve", "-nodes", "-keyout", str(key), "-out", str(ca), "-subj", "/CN=TLS Host Test CA", "-days", "2", "-addext", "basicConstraints=critical,CA:TRUE"], check=True, capture_output=True)
++        subprocess.run(["openssl", "req", "-sha256", "-new", "-key", str(key), "-out", str(build / "server.csr"), "-subj", "/CN=localhost"], check=True, capture_output=True)
+         (build / "server.ext").write_text("subjectAltName=DNS:localhost\nbasicConstraints=critical,CA:FALSE\nkeyUsage=digitalSignature\nextendedKeyUsage=serverAuth\n")
+-        subprocess.run(["openssl", "x509", "-req", "-in", str(build / "server.csr"), "-CA", str(ca), "-CAkey", str(key), "-CAcreateserial", "-out", str(cert), "-days", "2", "-extfile", str(build / "server.ext")], check=True, capture_output=True)
+-        subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-keyout", str(build / "other.key"), "-out", str(build / "other-ca.pem"), "-subj", "/CN=Unrelated Test CA", "-days", "2"], check=True, capture_output=True)
++        subprocess.run(["openssl", "x509", "-sha256", "-req", "-in", str(build / "server.csr"), "-CA", str(ca), "-CAkey", str(key), "-CAcreateserial", "-out", str(cert), "-days", "2", "-extfile", str(build / "server.ext")], check=True, capture_output=True)
++        subprocess.run(["openssl", "req", "-sha256", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-pkeyopt", "ec_param_enc:named_curve", "-nodes", "-keyout", str(build / "other.key"), "-out", str(build / "other-ca.pem"), "-subj", "/CN=Unrelated Test CA", "-days", "2"], check=True, capture_output=True)
+         cls.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+         cls.context.load_cert_chain(cert, key)
+         cls.tls12_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+@@ -113,8 +116,39 @@
+         # must follow these explicit 4.x headers, never silently change the ABI.
+         command = compiler[:1] + [f"-I{p}" for p in includes] + compiler[1:]
+         command += ["-std=c++23", "-O1", "-g", "-pthread", "-DESP_PLATFORM"]
+-        command += ["-Wl,--wrap=time", "-Wl,--wrap=pthread_self", "-Wl,--wrap=pthread_create"]
+-        command += [str(COMMON / "modem_tls_network.cc"), str(ROOT / "scripts/tests/fixtures/modem_tls_network_host.cc")]
++        production = COMMON / "modem_tls_network.cc"
++        if sys.platform == "darwin":
++            # GNU --wrap is unavailable on Mach-O. Redirect only production
++            # references; system-library internals keep their native symbols.
++            redirects = build / "test_redirects.h"
++            redirects.write_text("""
++#include <ctime>
++#include <pthread.h>
++extern "C" time_t __wrap_time(time_t*);
++extern "C" pthread_t __wrap_pthread_self();
++extern "C" int __wrap_pthread_create(pthread_t*, const pthread_attr_t*, void*(*)(void*), void*);
++namespace std { using ::__wrap_time; }
++#define time __wrap_time
++#define pthread_self __wrap_pthread_self
++#define pthread_create __wrap_pthread_create
++""")
++            forwards = build / "test_forwards.cc"
++            forwards.write_text("""
++#include <ctime>
++#include <pthread.h>
++extern "C" time_t __real_time(time_t* p) { return ::time(p); }
++extern "C" pthread_t __real_pthread_self() { return ::pthread_self(); }
++extern "C" int __real_pthread_create(pthread_t* t, const pthread_attr_t* a, void*(*f)(void*), void* p) {
++ return ::pthread_create(t,a,f,p);
++}
++""")
++            obj = build / "production.o"
++            subprocess.run(command + ["-include", str(redirects), "-c", str(production), "-o", str(obj)],
++                           check=True, capture_output=True, text=True)
++            command += ["-DMSG_NOSIGNAL=0", str(obj), str(forwards)]
++        else:
++            command += ["-Wl,--wrap=time", "-Wl,--wrap=pthread_self", "-Wl,--wrap=pthread_create", str(production)]
++        command += [str(ROOT / "scripts/tests/fixtures/modem_tls_network_host.cc")]
+         command += [str(p) for p in libraries] + ["-o", str(cls.executable)]
+         env = os.environ.copy()
+         for name in ("CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH"):
+@@ -122,6 +156,41 @@
+         result = subprocess.run(command, text=True, capture_output=True, env=env)
+         if result.returncode:
+             raise AssertionError("production adapter host compile failed:\n" + result.stderr[-12000:])
++
++    def test_session_resumption_and_isolation(self):
++        for scenario in ["session-resume", "session-host-isolation", "session-network-isolation", "session-rejected"]:
++            with self.subTest(scenario=scenario):
++                listener = socket.socket()
++                listener.bind(("127.0.0.1", 0))
++                listener.listen(2)
++                listener.settimeout(10)
++                observed, failures = [], []
++                def serve():
++                    try:
++                        for i in range(2):
++                            context = self.tls12_context
++                            if i and scenario == "session-rejected":
++                                context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
++                                context.maximum_version = ssl.TLSVersion.TLSv1_2
++                                context.load_cert_chain(self.build / "cert.pem", self.build / "key.pem")
++                            connection, _ = listener.accept()
++                            with context.wrap_socket(connection, server_side=True) as tls:
++                                observed.append(tls.session_reused)
++                                while data := tls.recv(4096): tls.sendall(data)
++                    except Exception as e: failures.append(repr(e))
++                    finally: listener.close()
++                thread = threading.Thread(target=serve, daemon=True)
++                thread.start()
++                env = os.environ.copy()
++                env.update(TLS_TEST_CA=str(self.build / "ca.pem"), TLS_TEST_OTHER_CA=str(self.build / "other-ca.pem"))
++                result = subprocess.run([str(self.executable), scenario, str(listener.getsockname()[1])],
++                                        env=env, capture_output=True, text=True, timeout=20)
++                thread.join(3)
++                self.assertEqual(result.returncode, 0, result.stderr)
++                self.assertEqual(failures, [])
++                self.assertEqual(observed, [False, scenario == "session-resume" and self.sessions_enabled])
++                self.assertIn("resume_offered=" + ("0" if "isolation" in scenario or not self.sessions_enabled else "1"), result.stderr)
++                if scenario == "session-rejected": self.assertNotIn("session_id_resumed=1", result.stderr)
+ 
+     def run_case(self, scenario):
+         listener = socket.socket()
+--- a/scripts/tests/fixtures/modem_tls_network_host.cc
++++ b/scripts/tests/fixtures/modem_tls_network_host.cc
+@@ -196,7 +196,9 @@
+     assert(psa_crypto_init() == PSA_SUCCESS);
+     mbedtls_x509_crt_init(&trust);
+     mbedtls_x509_crt_init(&other_trust);
+-    assert(mbedtls_x509_crt_parse_file(&trust, std::getenv("TLS_TEST_CA")) == 0);
++    const int ca_result = mbedtls_x509_crt_parse_file(&trust, std::getenv("TLS_TEST_CA"));
++    if (ca_result) std::fprintf(stderr, "test CA parse error -0x%x\n", -ca_result);
++    assert(ca_result == 0);
+     assert(mbedtls_x509_crt_parse_file(&other_trust, std::getenv("TLS_TEST_OTHER_CA")) == 0);
+     std::string scenario = argv[1];
+     RawNetwork raw;
+@@ -216,6 +218,29 @@
+         auto plain = network->CreateTcp(5);
+         assert(plain && raw.tcp_id == 5);
+         assert(dynamic_cast<HttpClient*>(http.get())->id == 0 && ws->id == 1);
++        mbedtls_x509_crt_free(&trust);
++        mbedtls_x509_crt_free(&other_trust);
++        return 0;
++    }
++    if (scenario.rfind("session-", 0) == 0) {
++        for (int i = 0; i < 2; ++i) {
++            if (i && scenario == "session-network-isolation")
++                network = xiaowei::MakeVerifiedModemNetwork(raw);
++            auto connection = network->CreateSsl(2 + i);
++            std::mutex mutex;
++            std::condition_variable cv;
++            std::string echoed;
++            connection->OnStream([&](const std::string& d) {
++                std::lock_guard lock(mutex); echoed += d; cv.notify_all();
++            });
++            const char* host = i && scenario == "session-host-isolation" ? "LOCALHOST" : "localhost";
++            assert(connection->Connect(host, std::atoi(argv[2])));
++            assert(connection->Send("resumption-test") == 15);
++            { std::unique_lock lock(mutex);
++              assert(cv.wait_for(lock, 5s, [&] { return echoed.size() >= 15; }));
++              assert(echoed == "resumption-test"); }
++            connection->Disconnect();
++        }
+         mbedtls_x509_crt_free(&trust);
+         mbedtls_x509_crt_free(&other_trust);
+         return 0;
+--- /dev/null
++++ b/main/boards/nologo/xingzhi-cube-1.54tft-ml307/config.tls-session.json
+@@ -0,0 +1,29 @@
++{
++    "manufacturer": "nologo",
++    "type": "xingzhi-cube-1.54tft-ml307",
++    "target": "esp32s3",
++    "builds": [
++        {
++            "name": "xingzhi-cube-1.54tft-ml307",
++            "sdkconfig_append": []
++        },
++        {
++            "name": "xingzhi-cube-1.54tft-ml307-xiaowei",
++            "sdkconfig_append": [
++                "CONFIG_BOARD_TYPE_XINGZHI_CUBE_1_54TFT_ML307=y",
++                "CONFIG_USE_XIAOWEI=y",
++                "CONFIG_USE_AUDIO_PROCESSOR=y",
++                "CONFIG_USE_CUBE_SOFTWARE_AEC=n",
++                "CONFIG_USE_DEVICE_AEC=n",
++                "CONFIG_SEND_WAKE_WORD_DATA=n",
++                "CONFIG_USE_SERVER_AEC=n",
++                "CONFIG_CUSTOM_WAKE_WORD=\"xiao mei tong xue\"",
++                "CONFIG_CUSTOM_WAKE_WORD_DISPLAY=\"小美同学\"",
++                "CONFIG_CUSTOM_WAKE_WORD_INCLUDE_DEFAULT=y",
++                "CONFIG_CUSTOM_WAKE_WORD_THRESHOLD=20",
++                "CONFIG_ESP_TLS_CLIENT_SESSION_TICKETS=y",
++                "CONFIG_SR_WN_WN9_XIAOMEITONGXUE_TTS=y"
++            ]
++        }
++    ]
++}
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,13 +1,13 @@
+-# The following lines of boilerplate have to be in your project's
+-# CMakeLists in this exact order for cmake to work correctly
+-cmake_minimum_required(VERSION 3.16)
+-
+-# Add this line to disable the specific warning
+-add_compile_options(-Wno-missing-field-initializers)
+-
+-include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+-# "Trim" the build. Include the minimal set of components, main, and anything it depends on.
+-idf_build_set_property(MINIMAL_BUILD ON)
+-
+-set(PROJECT_VER "2.5.3")
+-project(xiaozhi)
++# The following lines of boilerplate have to be in your project's
++# CMakeLists in this exact order for cmake to work correctly
++cmake_minimum_required(VERSION 3.16)
++
++# Add this line to disable the specific warning
++add_compile_options(-Wno-missing-field-initializers)
++
++include($ENV{IDF_PATH}/tools/cmake/project.cmake)
++# "Trim" the build. Include the minimal set of components, main, and anything it depends on.
++idf_build_set_property(MINIMAL_BUILD ON)
++
++set(PROJECT_VER "2.5.3-tls1")
++project(xiaozhi)
+--- a/main/audio/engines/afe_audio_engine.cc
++++ b/main/audio/engines/afe_audio_engine.cc
+@@ -1,764 +1,640 @@
+-#include "afe_audio_engine.h"
+-
+-#include <algorithm>
+-#include <cassert>
+-#include <cmath>
+-#include <cstring>
+-#include <string_view>
+-#include <vector>
+-
+-#include <esp_heap_caps.h>
+-#include <esp_log.h>
+-#include <esp_timer.h>
+-#include <esp_vadn_models.h>
+-
+-#include "audio_service.h"
+-#include "wake_words/custom_wake_word.h"
+-
+-#define TAG "AfeAudioEngine"
+-
+-#if CONFIG_USE_AUDIO_PROCESSOR
+-static constexpr bool kUseAfeForVoiceProcessing = true;
+-#else
+-static constexpr bool kUseAfeForVoiceProcessing = false;
+-#endif
+-
+-AfeAudioEngine::AfeAudioEngine() { event_group_ = xEventGroupCreate(); }
+-
+-AfeAudioEngine::~AfeAudioEngine() {
+-    custom_wake_word_.reset();
+-    if (afe_data_ != nullptr) {
+-        afe_iface_->destroy(afe_data_);
+-    }
+-    if (processing_task_stack_ != nullptr) {
+-        heap_caps_free(processing_task_stack_);
+-    }
+-    if (processing_task_buffer_ != nullptr) {
+-        heap_caps_free(processing_task_buffer_);
+-    }
+-    if (wake_word_encode_task_stack_ != nullptr) {
+-        heap_caps_free(wake_word_encode_task_stack_);
+-    }
+-    if (wake_word_encode_task_buffer_ != nullptr) {
+-        heap_caps_free(wake_word_encode_task_buffer_);
+-    }
+-    if (owns_models_ && models_ != nullptr) {
+-        esp_srmodel_deinit(models_);
+-    }
+-    if (event_group_ != nullptr) {
+-        vEventGroupDelete(event_group_);
+-    }
+-}
+-
+-bool AfeAudioEngine::Initialize(AudioCodec* codec, int frame_duration_ms,
+-                                srmodel_list_t* models_list) {
+-    if (afe_data_ != nullptr || (codec_ != nullptr && !kUseAfeForVoiceProcessing &&
+-                                 wake_detector_ == WakeDetector::kNone)) {
+-        return true;
+-    }
+-    if (codec == nullptr) {
+-        ESP_LOGE(TAG, "Codec is null");
+-        return false;
+-    }
+-
+-    codec_ = codec;
+-    frame_samples_ = frame_duration_ms * 16000 / 1000;
+-    output_buffer_.reserve(frame_samples_);
+-
+-    if (models_list == nullptr) {
+-        models_ = esp_srmodel_init("model");
+-        owns_models_ = models_ != nullptr;
+-    } else {
+-        models_ = models_list;
+-    }
+-
+-    char* wakenet_model_name = nullptr;
+-    char* multinet_model_name = nullptr;
+-    if (models_ != nullptr && models_->num > 0) {
+-        wakenet_model_name = esp_srmodel_filter(models_, ESP_WN_PREFIX, nullptr);
+-        multinet_model_name = esp_srmodel_filter(models_, ESP_MN_PREFIX, nullptr);
+-        for (int i = 0; i < models_->num; ++i) {
+-            ESP_LOGI(TAG, "Model %d: %s", i, models_->model_name[i]);
+-        }
+-    }
+-
+-    if (multinet_model_name != nullptr) {
+-        wake_detector_ = WakeDetector::kMultiNet;
+-        custom_wake_word_ = std::make_unique<CustomWakeWord>();
+-        custom_wake_word_->OnWakeWordDetected([this](const std::string& wake_word) {
+-            last_detected_wake_word_ = wake_word;
+-            xEventGroupClearBits(event_group_, kWakeWordEnabled);
+-            UpdateActiveState();
+-            if (wake_word_detected_callback_) {
+-                wake_word_detected_callback_(wake_word);
+-            }
+-        });
+-        if (!custom_wake_word_->Initialize(codec_, models_)) {
+-            ESP_LOGE(TAG, "Failed to initialize MultiNet wake-word detector");
+-            custom_wake_word_.reset();
+-            wake_detector_ = WakeDetector::kNone;
+-            return false;
+-        }
+-    } else if (wakenet_model_name != nullptr) {
+-        wake_detector_ = WakeDetector::kWakeNet;
+-#if CONFIG_SEND_WAKE_WORD_DATA
+-        if (!wake_word_audio_cache_.Initialize(16000 * 2)) {
+-            ESP_LOGW(TAG, "Wake-word audio upload disabled: PSRAM cache allocation failed");
+-        }
+-#endif
+-    }
+-
+-    has_wakenet_ = wake_detector_ == WakeDetector::kWakeNet;
+-#if CONFIG_CUSTOM_WAKE_WORD_INCLUDE_DEFAULT
+-    has_wakenet_ = has_wakenet_ ||
+-                   (wake_detector_ == WakeDetector::kMultiNet && wakenet_model_name != nullptr);
+-#endif
+-
+-    const bool needs_afe = kUseAfeForVoiceProcessing || wake_detector_ != WakeDetector::kNone;
+-    if (!needs_afe) {
+-        ESP_LOGI(TAG, "Initialized as raw engine because AFE features are disabled");
+-        return true;
+-    }
+-
+-    int ref_num = codec_->input_reference() ? 1 : 0;
+-    std::string input_format;
+-    for (int i = 0; i < codec_->input_channels() - ref_num; ++i) {
+-        input_format.push_back('M');
+-    }
+-    for (int i = 0; i < ref_num; ++i) {
+-        input_format.push_back('R');
+-    }
+-
+-    char* vad_model_name =
+-        models_ == nullptr ? nullptr : esp_srmodel_filter(models_, ESP_VADN_PREFIX, nullptr);
+-    afe_config_t* afe_config =
+-        afe_config_init(input_format.c_str(), models_, AFE_TYPE_FD, AFE_MODE_LOW_COST);
+-    if (afe_config == nullptr) {
+-        ESP_LOGE(TAG, "Failed to create AFE configuration");
+-        return false;
+-    }
+-
+-    afe_config->aec_init = codec_->input_reference();
+-    afe_config->aec_mode = AEC_MODE_FD_LOW_COST;
+-    afe_config->aec_nlp_level = AEC_NLP_LEVEL_VERYAGGR;
+-    if (codec_->software_reference()) {
+-        afe_config->aec_nlp_level = AEC_NLP_LEVEL_AGGR;
+-        // Keep I2S capture linear; restore recognition level after echo processing.
+-        afe_config->afe_linear_gain = 4.0f;
+-    }
+-    afe_config->ns_init = false;
+-    afe_config->vad_init = kUseAfeForVoiceProcessing;
+-    afe_config->vad_mode = VAD_MODE_0;
+-    afe_config->vad_min_noise_ms = 100;
+-    if (vad_model_name != nullptr) {
+-        afe_config->vad_model_name = vad_model_name;
+-    }
+-    afe_config->wakenet_init = has_wakenet_;
+-    afe_config->wakenet_model_name = nullptr;
+-    afe_config->wakenet_model_name_2 = nullptr;
+-    if (has_wakenet_ && models_ != nullptr) {
+-        std::vector<char*> wakenet_models;
+-        for (int i = 0; i < models_->num; ++i) {
+-            char* name = models_->model_name[i];
+-            if (name != nullptr && strncmp(name, ESP_WN_PREFIX, strlen(ESP_WN_PREFIX)) == 0) {
+-                wakenet_models.push_back(name);
+-            }
+-        }
+-        if (!wakenet_models.empty()) {
+-            afe_config->wakenet_model_name = wakenet_models[0];
+-        }
+-        if (wakenet_models.size() > 1) {
+-            afe_config->wakenet_model_name_2 = wakenet_models[1];
+-        }
+-        // Only the two models selected above are active in the AFE.
+-        wake_words_.clear();
+-        for (auto name : {afe_config->wakenet_model_name, afe_config->wakenet_model_name_2}) {
+-            if (name == nullptr) {
+-                continue;
+-            }
+-            auto words = esp_srmodel_get_wake_words(models_, name);
+-            if (words == nullptr) {
+-                continue;
+-            }
+-            std::string_view remaining(words);
+-            while (!remaining.empty()) {
+-                const auto end = remaining.find(';');
+-                const auto word = remaining.substr(0, end);
+-                if (!word.empty()) {
+-                    wake_words_.emplace_back(word);
+-                }
+-                if (end == std::string_view::npos) {
+-                    break;
+-                }
+-                remaining.remove_prefix(end + 1);
+-            }
+-        }
+-    }
+-    afe_config->agc_init = false;
+-    afe_config->memory_alloc_mode = AFE_MEMORY_ALLOC_MORE_PSRAM;
+-
+-    ESP_LOGI(TAG, "AFE recognition gain=%.1f, wake mode=%d", afe_config->afe_linear_gain,
+-             static_cast<int>(afe_config->wakenet_mode));
+-
+-    ESP_LOGI(TAG, "Before AFE create: free=%u min=%u largest=%u",
+-             heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+-             heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
+-             heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
+-    afe_iface_ = esp_afe_handle_from_config(afe_config);
+-    if (afe_iface_ != nullptr) {
+-        afe_data_ = afe_iface_->create_from_config(afe_config);
+-    }
+-    afe_config_free(afe_config);
+-
+-    if (afe_iface_ == nullptr || afe_data_ == nullptr) {
+-        ESP_LOGE(TAG, "Failed to create FD AFE instance");
+-        afe_iface_ = nullptr;
+-        afe_data_ = nullptr;
+-        return false;
+-    }
+-
+-    if (has_wakenet_) {
+-        afe_iface_->disable_wakenet(afe_data_);
+-    }
+-    if (codec_->input_reference()) {
+-        afe_iface_->disable_aec(afe_data_);
+-    }
+-    afe_iface_->print_pipeline(afe_data_);
+-
+-    if (processing_task_stack_ == nullptr) {
+-        processing_task_stack_ = static_cast<StackType_t*>(
+-            heap_caps_malloc(kProcessingTaskStackSize, MALLOC_CAP_SPIRAM));
+-    }
+-    if (processing_task_buffer_ == nullptr) {
+-        processing_task_buffer_ =
+-            static_cast<StaticTask_t*>(heap_caps_malloc(sizeof(StaticTask_t), MALLOC_CAP_INTERNAL));
+-    }
+-    if (processing_task_stack_ == nullptr || processing_task_buffer_ == nullptr) {
+-        ESP_LOGE(TAG, "Failed to allocate AFE processing task memory");
+-        afe_iface_->destroy(afe_data_);
+-        afe_data_ = nullptr;
+-        afe_iface_ = nullptr;
+-        return false;
+-    }
+-
+-    processing_task_ = xTaskCreateStatic(
+-        [](void* arg) {
+-            auto* engine = static_cast<AfeAudioEngine*>(arg);
+-            engine->ProcessingTask();
+-            vTaskDelete(nullptr);
+-        },
+-        "audio_afe", kProcessingTaskStackSize, this, 3, processing_task_stack_,
+-        processing_task_buffer_);
+-    if (processing_task_ == nullptr) {
+-        ESP_LOGE(TAG, "Failed to create AFE processing task, internal free=%u largest=%u",
+-                 heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+-                 heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
+-        afe_iface_->destroy(afe_data_);
+-        afe_data_ = nullptr;
+-        afe_iface_ = nullptr;
+-        return false;
+-    }
+-
+-    const char* detector = wake_detector_ == WakeDetector::kWakeNet
+-                               ? "WakeNet"
+-                               : (wake_detector_ == WakeDetector::kMultiNet ? "MultiNet" : "none");
+-    ESP_LOGI(TAG, "Initialized FD AFE, detector: %s, WakeNet: %s, NS: off, feed: %d, fetch: %d",
+-             detector, has_wakenet_ ? "available" : "off",
+-             afe_iface_->get_feed_chunksize(afe_data_), afe_iface_->get_fetch_chunksize(afe_data_));
+-    ESP_LOGI(TAG, "After AFE create: free=%u min=%u largest=%u",
+-             heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+-             heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
+-             heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
+-    return true;
+-}
+-
+-void AfeAudioEngine::Feed(std::vector<int16_t>&& data) {
+-    EventBits_t bits = xEventGroupGetBits(event_group_);
+-    if ((bits & kVoiceProcessingEnabled) && !kUseAfeForVoiceProcessing) {
+-        OutputRawAudio(data);
+-    }
+-    if (afe_data_ == nullptr || (bits & kAfeActive) == 0) {
+-        return;
+-    }
+-
+-    std::lock_guard<std::mutex> lock(input_buffer_mutex_);
+-    if ((xEventGroupGetBits(event_group_) & kAfeActive) == 0) {
+-        return;
+-    }
+-    input_buffer_.insert(input_buffer_.end(), data.begin(), data.end());
+-    size_t chunk_size = afe_iface_->get_feed_chunksize(afe_data_) * codec_->input_channels();
+-    while (input_buffer_.size() >= chunk_size) {
+-#if CONFIG_USE_XIAOWEI
+-        const auto start = esp_timer_get_time();
+-        const int fed = afe_iface_->feed(afe_data_, input_buffer_.data());
+-        const auto elapsed = static_cast<uint32_t>(esp_timer_get_time() - start);
+-        auto maximum = diagnostic_feed_max_us_.load(std::memory_order_relaxed);
+-        while (elapsed > maximum && !diagnostic_feed_max_us_.compare_exchange_weak(
+-                                        maximum, elapsed, std::memory_order_relaxed)) {
+-        }
+-        if (fed > 0) {
+-            diagnostic_feed_samples_.fetch_add(chunk_size / codec_->input_channels(),
+-                                               std::memory_order_relaxed);
+-        } else {
+-            diagnostic_feed_failures_.fetch_add(1, std::memory_order_relaxed);
+-        }
+-#else
+-        afe_iface_->feed(afe_data_, input_buffer_.data());
+-#endif
+-        input_buffer_.erase(input_buffer_.begin(), input_buffer_.begin() + chunk_size);
+-    }
+-}
+-
+-void AfeAudioEngine::EnableWakeWordDetection(bool enable) {
+-    if (!HasWakeWord()) {
+-        return;
+-    }
+-
+-    // WakeNet enable/disable on the AFE instance is applied by ProcessingTask
+-    // (see ApplyAfeControls), driven by the kWakeWordEnabled bit.
+-    if (enable) {
+-        if (wake_detector_ == WakeDetector::kMultiNet) {
+-            custom_wake_word_->Start();
+-        }
+-        xEventGroupSetBits(event_group_, kWakeWordEnabled);
+-    } else {
+-        xEventGroupClearBits(event_group_, kWakeWordEnabled);
+-        if (wake_detector_ == WakeDetector::kMultiNet) {
+-            custom_wake_word_->Stop();
+-        }
+-    }
+-    UpdateActiveState();
+-}
+-
+-void AfeAudioEngine::EnableVoiceProcessing(bool enable) {
+-    bool changed = false;
+-    {
+-        // Serialize admission with the final output callback, not with AFE
+-        // feed/fetch waits. AudioService never holds its queue lock here.
+-        std::lock_guard<std::mutex> lock(voice_output_mutex_);
+-        changed = enable != IsVoiceProcessingEnabled();
+-        if (changed) {
+-            control_generation_.fetch_add(1);
+-            output_reset_pending_ = true;
+-            reset_pending_ = true;
+-        }
+-        if (enable) {
+-            xEventGroupSetBits(event_group_, kVoiceProcessingEnabled);
+-        } else {
+-            xEventGroupClearBits(event_group_, kVoiceProcessingEnabled);
+-            is_speaking_ = false;
+-        }
+-    }
+-    if (changed) {
+-        std::lock_guard<std::mutex> lock(input_buffer_mutex_);
+-        input_buffer_.clear();
+-    }
+-    UpdateActiveState();
+-}
+-
+-void AfeAudioEngine::EnableDeviceAec(bool enable) {
+-    device_aec_enabled_.store(enable);
+-    if (enable && (codec_ == nullptr || !codec_->input_reference())) {
+-        ESP_LOGW(TAG, "Device AEC requires a playback reference channel");
+-    }
+-    UpdateAecState();
+-}
+-
+-bool AfeAudioEngine::HasWakeWord() const { return wake_detector_ != WakeDetector::kNone; }
+-
+-std::vector<std::string> AfeAudioEngine::GetWakeWords() const {
+-    auto words = custom_wake_word_ ? custom_wake_word_->GetWakeWords() : std::vector<std::string>{};
+-    for (const auto& word : wake_words_) {
+-        if (std::find(words.begin(), words.end(), word) == words.end()) {
+-            words.push_back(word);
+-        }
+-    }
+-    return words;
+-}
+-
+-bool AfeAudioEngine::IsWakeWordDetectionEnabled() const {
+-    return event_group_ != nullptr && (xEventGroupGetBits(event_group_) & kWakeWordEnabled) != 0;
+-}
+-
+-bool AfeAudioEngine::IsVoiceProcessingEnabled() const {
+-    return event_group_ != nullptr &&
+-           (xEventGroupGetBits(event_group_) & kVoiceProcessingEnabled) != 0;
+-}
+-
+-size_t AfeAudioEngine::GetFeedSize() const {
+-    return afe_data_ == nullptr ? frame_samples_ : afe_iface_->get_feed_chunksize(afe_data_);
+-}
+-
+-void AfeAudioEngine::OnWakeWordDetected(
+-    std::function<void(const std::string& wake_word)> callback) {
+-    wake_word_detected_callback_ = std::move(callback);
+-}
+-
+-void AfeAudioEngine::OnOutput(std::function<void(std::vector<int16_t>&& data)> callback) {
+-    output_callback_ = std::move(callback);
+-}
+-
+-void AfeAudioEngine::OnVadStateChange(std::function<void(bool speaking)> callback) {
+-    vad_state_change_callback_ = std::move(callback);
+-}
+-
+-void AfeAudioEngine::UpdateActiveState() {
+-    EventBits_t bits = xEventGroupGetBits(event_group_);
+-    const bool afe_active =
+-        afe_data_ != nullptr && ((bits & kWakeWordEnabled) ||
+-                                 (kUseAfeForVoiceProcessing && (bits & kVoiceProcessingEnabled)));
+-    if (afe_active) {
+-        xEventGroupSetBits(event_group_, kAfeActive);
+-    } else {
+-        xEventGroupClearBits(event_group_, kAfeActive);
+-        control_generation_.fetch_add(1);
+-        std::lock_guard<std::mutex> lock(input_buffer_mutex_);
+-        input_buffer_.clear();
+-        if (afe_data_ != nullptr) {
+-            // Don't call reset_buffer() here: this runs in the main task while
+-            // ProcessingTask may be inside fetch_with_delay() on the same AFE
+-            // instance, and a concurrent reset corrupts the ring buffer state.
+-            // Defer the reset to ProcessingTask, which owns the fetch side.
+-            reset_pending_ = true;
+-        }
+-    }
+-    if ((bits & kVoiceProcessingEnabled) == 0) {
+-        // output_buffer_ is owned by the task that produces output frames,
+-        // so let that task clear it instead of racing with it here.
+-        output_reset_pending_ = true;
+-    }
+-    afe_control_dirty_ = true;
+-}
+-
+-void AfeAudioEngine::UpdateAecState() {
+-    if (afe_data_ == nullptr || codec_ == nullptr || !codec_->input_reference()) {
+-        return;
+-    }
+-    afe_control_dirty_ = true;
+-}
+-
+-void AfeAudioEngine::ApplyAfeControls() {
+-    EventBits_t bits = xEventGroupGetBits(event_group_);
+-    if (has_wakenet_) {
+-        const bool desired = (bits & kWakeWordEnabled) != 0;
+-        const int result = desired ? afe_iface_->enable_wakenet(afe_data_)
+-                                   : afe_iface_->disable_wakenet(afe_data_);
+-#if CONFIG_USE_XIAOWEI
+-        ESP_LOGI(TAG, "WakeNet control desired=%d rc=%d bits=%lu gen=%lu", desired, result,
+-                 static_cast<unsigned long>(bits),
+-                 static_cast<unsigned long>(control_generation_.load()));
+-#endif
+-        (void)result;
+-    }
+-    if (codec_->input_reference()) {
+-        const bool enable_aec = (bits & kWakeWordEnabled) ||
+-                                (device_aec_enabled_.load() && (bits & kVoiceProcessingEnabled));
+-        if (enable_aec) {
+-            afe_iface_->enable_aec(afe_data_);
+-        } else {
+-            afe_iface_->disable_aec(afe_data_);
+-        }
+-    }
+-}
+-
+-void AfeAudioEngine::ApplyPendingReset() {
+-    if (!reset_pending_.exchange(false)) {
+-        return;
+-    }
+-    // Discard audio recorded before (re)activation. Holding input_buffer_mutex_
+-    // serializes the reset against Feed(); fetch/reset both run in this task.
+-    std::lock_guard<std::mutex> lock(input_buffer_mutex_);
+-    input_buffer_.clear();
+-    afe_iface_->reset_buffer(afe_data_);
+-}
+-
+-void AfeAudioEngine::ProcessingTask() {
+-#if CONFIG_USE_XIAOWEI
+-    auto diagnostic_start = esp_timer_get_time();
+-    uint32_t previous_feed = diagnostic_feed_samples_.load(std::memory_order_relaxed);
+-    uint32_t previous_failures = diagnostic_feed_failures_.load(std::memory_order_relaxed);
+-    uint32_t fetch_samples = 0, wake_results = 0, stale_results = 0;
+-    uint64_t output_energy = 0;
+-    uint32_t output_peak = 0, output_clips = 0;
+-#endif
+-    while (true) {
+-        xEventGroupWaitBits(event_group_, kAfeActive, pdFALSE, pdTRUE, portMAX_DELAY);
+-        ApplyPendingReset();
+-        if ((xEventGroupGetBits(event_group_) & kAfeActive) == 0) {
+-            continue;
+-        }
+-        if (afe_control_dirty_.exchange(false)) {
+-            // WakeNet/AEC toggles are not safe against a concurrent fetch,
+-            // so they are applied here, in the task that owns the fetch side.
+-            ApplyAfeControls();
+-        }
+-        const uint32_t generation = control_generation_.load();
+-        auto* result = afe_iface_->fetch_with_delay(afe_data_, portMAX_DELAY);
+-#if CONFIG_USE_XIAOWEI
+-        if (result != nullptr && result->ret_value != ESP_FAIL) {
+-            if (result->data_size > 0) {
+-                fetch_samples += result->data_size / sizeof(int16_t);
+-                for (size_t i = 0; i < result->data_size / sizeof(int16_t); ++i) {
+-                    const int64_t sample = result->data[i];
+-                    output_energy += sample * sample;
+-                    const uint32_t magnitude = sample < 0 ? -sample : sample;
+-                    output_peak = std::max(output_peak, magnitude);
+-                    output_clips += magnitude >= 32767;
+-                }
+-            }
+-            wake_results += result->wakeup_state == WAKENET_DETECTED;
+-        }
+-        stale_results += generation != control_generation_.load() ||
+-                         (xEventGroupGetBits(event_group_) & kAfeActive) == 0;
+-        const auto now = esp_timer_get_time();
+-        if (now - diagnostic_start >= 5000000) {
+-            const auto feed = diagnostic_feed_samples_.load(std::memory_order_relaxed);
+-            const auto failures = diagnostic_feed_failures_.load(std::memory_order_relaxed);
+-            const auto bits = xEventGroupGetBits(event_group_);
+-            ESP_LOGI(
+-                TAG,
+-                "AFE span_ms=%lld feed_samples=%lu feed_fail=%lu feed_max_us=%lu "
+-                "fetch_samples=%lu wn_detect=%lu stale=%lu wake=%d voice=%d active=%d wn=%d "
+-                "out_rms=%u out_peak=%lu out_clips=%lu",
+-                static_cast<long long>((now - diagnostic_start) / 1000),
+-                static_cast<unsigned long>(feed - previous_feed),
+-                static_cast<unsigned long>(failures - previous_failures),
+-                static_cast<unsigned long>(diagnostic_feed_max_us_.exchange(0)),
+-                static_cast<unsigned long>(fetch_samples), static_cast<unsigned long>(wake_results),
+-                static_cast<unsigned long>(stale_results), (bits & kWakeWordEnabled) != 0,
+-                (bits & kVoiceProcessingEnabled) != 0, (bits & kAfeActive) != 0, has_wakenet_,
+-                fetch_samples == 0 ? 0U
+-                                   : static_cast<unsigned>(std::sqrt(
+-                                         static_cast<double>(output_energy) / fetch_samples)),
+-                static_cast<unsigned long>(output_peak), static_cast<unsigned long>(output_clips));
+-            diagnostic_start = now;
+-            previous_feed = feed;
+-            previous_failures = failures;
+-            fetch_samples = wake_results = stale_results = 0;
+-            output_energy = 0;
+-            output_peak = output_clips = 0;
+-        }
+-#endif
+-        if (generation != control_generation_.load() ||
+-            (xEventGroupGetBits(event_group_) & kAfeActive) == 0) {
+-            // A disable/re-enable may make an old blocked fetch return after the
+-            // AFE is active again. Reset immediately and never process that frame.
+-            ApplyPendingReset();
+-            continue;
+-        }
+-        if (result == nullptr || result->ret_value == ESP_FAIL) {
+-            if (result != nullptr) {
+-                ESP_LOGW(TAG, "AFE fetch failed: %d", result->ret_value);
+-            }
+-            continue;
+-        }
+-
+-        EventBits_t bits = xEventGroupGetBits(event_group_);
+-        if (bits & kWakeWordEnabled) {
+-            HandleWakeWordResult(result);
+-        }
+-        if (kUseAfeForVoiceProcessing && (bits & kVoiceProcessingEnabled)) {
+-            HandleVoiceResult(result, generation);
+-        }
+-    }
+-}
+-
+-void AfeAudioEngine::HandleWakeWordResult(const afe_fetch_result_t* result) {
+-    if ((xEventGroupGetBits(event_group_) & kWakeWordEnabled) == 0) {
+-        return;
+-    }
+-
+-#if CONFIG_SEND_WAKE_WORD_DATA
+-    if (wake_detector_ != WakeDetector::kMultiNet) {
+-        wake_word_audio_cache_.Store(result->data, result->data_size / sizeof(int16_t));
+-    }
+-#endif
+-
+-    if (has_wakenet_ && result->wakeup_state == WAKENET_DETECTED) {
+-        const int model_index = result->wakenet_model_index - 1;
+-        if (model_index >= 0 && model_index < static_cast<int>(wake_words_.size())) {
+-            last_detected_wake_word_ = wake_words_[model_index];
+-            ESP_LOGI(TAG, "WakeNet detected: %s", last_detected_wake_word_.c_str());
+-            if (custom_wake_word_) {
+-                custom_wake_word_->Stop();
+-            }
+-            xEventGroupClearBits(event_group_, kWakeWordEnabled);
+-            // The next processing iteration disables WakeNet on this same AFE.
+-            UpdateActiveState();
+-            if (wake_word_detected_callback_) {
+-                wake_word_detected_callback_(last_detected_wake_word_);
+-            }
+-            return;
+-        }
+-        ESP_LOGE(TAG, "Invalid WakeNet model index: %d", result->wakenet_model_index);
+-    }
+-
+-    if (wake_detector_ == WakeDetector::kMultiNet) {
+-        custom_wake_word_->FeedMono(result->data, result->data_size / sizeof(int16_t));
+-        return;
+-    }
+-}
+-
+-void AfeAudioEngine::HandleVoiceResult(const afe_fetch_result_t* result, uint32_t generation) {
+-    std::lock_guard<std::mutex> lock(voice_output_mutex_);
+-    if (generation != control_generation_.load() || !IsVoiceProcessingEnabled() ||
+-        reset_pending_.load()) {
+-        return;
+-    }
+-    if (output_reset_pending_.exchange(false)) {
+-        output_buffer_.clear();
+-    }
+-    if (vad_state_change_callback_) {
+-        if (result->vad_state == VAD_SPEECH && !is_speaking_) {
+-            is_speaking_ = true;
+-            vad_state_change_callback_(true);
+-        } else if (result->vad_state == VAD_SILENCE && is_speaking_) {
+-            is_speaking_ = false;
+-            vad_state_change_callback_(false);
+-        }
+-    }
+-    if (!output_callback_) {
+-        return;
+-    }
+-
+-    size_t samples = result->data_size / sizeof(int16_t);
+-    output_buffer_.insert(output_buffer_.end(), result->data, result->data + samples);
+-    while (output_buffer_.size() >= static_cast<size_t>(frame_samples_)) {
+-        if (output_buffer_.size() == static_cast<size_t>(frame_samples_)) {
+-            output_callback_(std::move(output_buffer_));
+-            output_buffer_.clear();
+-            output_buffer_.reserve(frame_samples_);
+-        } else {
+-            output_callback_(std::vector<int16_t>(output_buffer_.begin(),
+-                                                  output_buffer_.begin() + frame_samples_));
+-            output_buffer_.erase(output_buffer_.begin(), output_buffer_.begin() + frame_samples_);
+-        }
+-    }
+-}
+-
+-void AfeAudioEngine::OutputRawAudio(const std::vector<int16_t>& data) {
+-    if (!output_callback_ || codec_ == nullptr) {
+-        return;
+-    }
+-    if (output_reset_pending_.exchange(false)) {
+-        output_buffer_.clear();
+-    }
+-    const size_t channels = codec_->input_channels();
+-    if (channels <= 1) {
+-        output_buffer_.insert(output_buffer_.end(), data.begin(), data.end());
+-    } else {
+-        for (size_t i = 0; i < data.size(); i += channels) {
+-            output_buffer_.push_back(data[i]);
+-        }
+-    }
+-    while (output_buffer_.size() >= static_cast<size_t>(frame_samples_)) {
+-        output_callback_(
+-            std::vector<int16_t>(output_buffer_.begin(), output_buffer_.begin() + frame_samples_));
+-        output_buffer_.erase(output_buffer_.begin(), output_buffer_.begin() + frame_samples_);
+-    }
+-}
+-
+-void AfeAudioEngine::EncodeWakeWordData() {
+-    if (wake_detector_ == WakeDetector::kMultiNet) {
+-        custom_wake_word_->EncodeWakeWordData();
+-        return;
+-    }
+-    if (wake_detector_ != WakeDetector::kWakeNet) {
+-        return;
+-    }
+-
+-    const size_t stack_size = 4096 * 6;
+-    wake_word_opus_.clear();
+-    if (wake_word_encode_task_stack_ == nullptr) {
+-        wake_word_encode_task_stack_ =
+-            static_cast<StackType_t*>(heap_caps_malloc(stack_size, MALLOC_CAP_SPIRAM));
+-        assert(wake_word_encode_task_stack_ != nullptr);
+-    }
+-    if (wake_word_encode_task_buffer_ == nullptr) {
+-        wake_word_encode_task_buffer_ =
+-            static_cast<StaticTask_t*>(heap_caps_malloc(sizeof(StaticTask_t), MALLOC_CAP_INTERNAL));
+-        assert(wake_word_encode_task_buffer_ != nullptr);
+-    }
+-
+-    wake_word_encode_task_ = xTaskCreateStatic(
+-        [](void* arg) {
+-            auto* engine = static_cast<AfeAudioEngine*>(arg);
+-            auto start_time = esp_timer_get_time();
+-            esp_opus_enc_config_t opus_enc_cfg = AS_OPUS_ENC_CONFIG();
+-            void* encoder_handle = nullptr;
+-            auto ret =
+-                esp_opus_enc_open(&opus_enc_cfg, sizeof(esp_opus_enc_config_t), &encoder_handle);
+-            if (encoder_handle == nullptr) {
+-                ESP_LOGE(TAG, "Failed to create wake-word encoder: %d", ret);
+-                engine->wake_word_audio_cache_.Clear();
+-                {
+-                    std::lock_guard<std::mutex> lock(engine->wake_word_mutex_);
+-                    engine->wake_word_opus_.emplace_back();
+-                    engine->wake_word_cv_.notify_all();
+-                }
+-                vTaskDelete(nullptr);
+-                return;
+-            }
+-
+-            int frame_size = 0;
+-            int outbuf_size = 0;
+-            esp_opus_enc_get_frame_size(encoder_handle, &frame_size, &outbuf_size);
+-            frame_size /= sizeof(int16_t);
+-            int packets = 0;
+-            std::vector<int16_t> input(frame_size);
+-            esp_audio_enc_in_frame_t in = {};
+-            esp_audio_enc_out_frame_t out = {};
+-
+-            const size_t cached_samples = engine->wake_word_audio_cache_.Size();
+-            for (size_t offset = 0; offset + static_cast<size_t>(frame_size) <= cached_samples;
+-                 offset += frame_size) {
+-                if (engine->wake_word_audio_cache_.Read(offset, input.data(), frame_size) !=
+-                    static_cast<size_t>(frame_size)) {
+-                    break;
+-                }
+-                std::vector<uint8_t> opus_buf(outbuf_size);
+-                in.buffer = reinterpret_cast<uint8_t*>(input.data());
+-                in.len = frame_size * sizeof(int16_t);
+-                out.buffer = opus_buf.data();
+-                out.len = outbuf_size;
+-                out.encoded_bytes = 0;
+-                ret = esp_opus_enc_process(encoder_handle, &in, &out);
+-                if (ret == ESP_AUDIO_ERR_OK) {
+-                    std::lock_guard<std::mutex> lock(engine->wake_word_mutex_);
+-                    engine->wake_word_opus_.emplace_back(opus_buf.data(),
+-                                                         opus_buf.data() + out.encoded_bytes);
+-                    engine->wake_word_cv_.notify_all();
+-                    ++packets;
+-                } else {
+-                    ESP_LOGE(TAG, "Failed to encode wake-word audio: %d", ret);
+-                }
+-            }
+-
+-            engine->wake_word_audio_cache_.Clear();
+-            esp_opus_enc_close(encoder_handle);
+-            ESP_LOGI(TAG, "Encoded wake word into %d packets in %ld ms", packets,
+-                     static_cast<long>((esp_timer_get_time() - start_time) / 1000));
+-            {
+-                std::lock_guard<std::mutex> lock(engine->wake_word_mutex_);
+-                engine->wake_word_opus_.emplace_back();
+-                engine->wake_word_cv_.notify_all();
+-            }
+-            vTaskDelete(nullptr);
+-        },
+-        "encode_wake_word", stack_size, this, 2, wake_word_encode_task_stack_,
+-        wake_word_encode_task_buffer_);
+-}
+-
+-bool AfeAudioEngine::GetWakeWordOpus(std::vector<uint8_t>& opus) {
+-    if (wake_detector_ == WakeDetector::kMultiNet) {
+-        return custom_wake_word_->GetWakeWordOpus(opus);
+-    }
+-    if (wake_detector_ != WakeDetector::kWakeNet) {
+-        return false;
+-    }
+-    std::unique_lock<std::mutex> lock(wake_word_mutex_);
+-    wake_word_cv_.wait(lock, [this]() { return !wake_word_opus_.empty(); });
+-    opus.swap(wake_word_opus_.front());
+-    wake_word_opus_.pop_front();
+-    return !opus.empty();
+-}
++#include "afe_audio_engine.h"
++
++#include <cassert>
++#include <cstring>
++#include <string_view>
++#include <vector>
++
++#include <esp_heap_caps.h>
++#include <esp_log.h>
++#include <esp_timer.h>
++#include <esp_vadn_models.h>
++
++#include "audio_service.h"
++#include "wake_words/custom_wake_word.h"
++
++#define TAG "AfeAudioEngine"
++
++#if CONFIG_USE_AUDIO_PROCESSOR
++static constexpr bool kUseAfeForVoiceProcessing = true;
++#else
++static constexpr bool kUseAfeForVoiceProcessing = false;
++#endif
++
++AfeAudioEngine::AfeAudioEngine() { event_group_ = xEventGroupCreate(); }
++
++AfeAudioEngine::~AfeAudioEngine() {
++    custom_wake_word_.reset();
++    if (afe_data_ != nullptr) {
++        afe_iface_->destroy(afe_data_);
++    }
++    if (processing_task_stack_ != nullptr) {
++        heap_caps_free(processing_task_stack_);
++    }
++    if (processing_task_buffer_ != nullptr) {
++        heap_caps_free(processing_task_buffer_);
++    }
++    if (wake_word_encode_task_stack_ != nullptr) {
++        heap_caps_free(wake_word_encode_task_stack_);
++    }
++    if (wake_word_encode_task_buffer_ != nullptr) {
++        heap_caps_free(wake_word_encode_task_buffer_);
++    }
++    if (owns_models_ && models_ != nullptr) {
++        esp_srmodel_deinit(models_);
++    }
++    if (event_group_ != nullptr) {
++        vEventGroupDelete(event_group_);
++    }
++}
++
++bool AfeAudioEngine::Initialize(AudioCodec* codec, int frame_duration_ms,
++                                srmodel_list_t* models_list) {
++    if (afe_data_ != nullptr || (codec_ != nullptr && !kUseAfeForVoiceProcessing &&
++                                 wake_detector_ == WakeDetector::kNone)) {
++        return true;
++    }
++    if (codec == nullptr) {
++        ESP_LOGE(TAG, "Codec is null");
++        return false;
++    }
++
++    codec_ = codec;
++    frame_samples_ = frame_duration_ms * 16000 / 1000;
++    output_buffer_.reserve(frame_samples_);
++
++    if (models_list == nullptr) {
++        models_ = esp_srmodel_init("model");
++        owns_models_ = models_ != nullptr;
++    } else {
++        models_ = models_list;
++    }
++
++    char* wakenet_model_name = nullptr;
++    char* multinet_model_name = nullptr;
++    if (models_ != nullptr && models_->num > 0) {
++        wakenet_model_name = esp_srmodel_filter(models_, ESP_WN_PREFIX, nullptr);
++        multinet_model_name = esp_srmodel_filter(models_, ESP_MN_PREFIX, nullptr);
++        for (int i = 0; i < models_->num; ++i) {
++            ESP_LOGI(TAG, "Model %d: %s", i, models_->model_name[i]);
++        }
++    }
++
++    if (multinet_model_name != nullptr) {
++        wake_detector_ = WakeDetector::kMultiNet;
++        custom_wake_word_ = std::make_unique<CustomWakeWord>();
++        custom_wake_word_->OnWakeWordDetected([this](const std::string& wake_word) {
++            last_detected_wake_word_ = wake_word;
++            xEventGroupClearBits(event_group_, kWakeWordEnabled);
++            UpdateActiveState();
++            if (wake_word_detected_callback_) {
++                wake_word_detected_callback_(wake_word);
++            }
++        });
++        if (!custom_wake_word_->Initialize(codec_, models_)) {
++            ESP_LOGE(TAG, "Failed to initialize MultiNet wake-word detector");
++            custom_wake_word_.reset();
++            wake_detector_ = WakeDetector::kNone;
++            return false;
++        }
++    } else if (wakenet_model_name != nullptr) {
++        wake_detector_ = WakeDetector::kWakeNet;
++#if CONFIG_SEND_WAKE_WORD_DATA
++        if (!wake_word_audio_cache_.Initialize(16000 * 2)) {
++            ESP_LOGW(TAG, "Wake-word audio upload disabled: PSRAM cache allocation failed");
++        }
++#endif
++    }
++
++    const bool needs_afe = kUseAfeForVoiceProcessing || wake_detector_ != WakeDetector::kNone;
++    if (!needs_afe) {
++        ESP_LOGI(TAG, "Initialized as raw engine because AFE features are disabled");
++        return true;
++    }
++
++    int ref_num = codec_->input_reference() ? 1 : 0;
++    std::string input_format;
++    for (int i = 0; i < codec_->input_channels() - ref_num; ++i) {
++        input_format.push_back('M');
++    }
++    for (int i = 0; i < ref_num; ++i) {
++        input_format.push_back('R');
++    }
++
++    char* vad_model_name =
++        models_ == nullptr ? nullptr : esp_srmodel_filter(models_, ESP_VADN_PREFIX, nullptr);
++    afe_config_t* afe_config =
++        afe_config_init(input_format.c_str(), models_, AFE_TYPE_FD, AFE_MODE_LOW_COST);
++    if (afe_config == nullptr) {
++        ESP_LOGE(TAG, "Failed to create AFE configuration");
++        return false;
++    }
++
++    afe_config->aec_init = codec_->input_reference();
++    afe_config->aec_mode = AEC_MODE_FD_LOW_COST;
++    afe_config->aec_nlp_level = AEC_NLP_LEVEL_VERYAGGR;
++    afe_config->ns_init = false;
++    afe_config->vad_init = kUseAfeForVoiceProcessing;
++    afe_config->vad_mode = VAD_MODE_0;
++    afe_config->vad_min_noise_ms = 100;
++    if (vad_model_name != nullptr) {
++        afe_config->vad_model_name = vad_model_name;
++    }
++    afe_config->wakenet_init = wake_detector_ == WakeDetector::kWakeNet;
++    afe_config->wakenet_model_name = nullptr;
++    afe_config->wakenet_model_name_2 = nullptr;
++    if (wake_detector_ == WakeDetector::kWakeNet && models_ != nullptr) {
++        std::vector<char*> wakenet_models;
++        for (int i = 0; i < models_->num; ++i) {
++            char* name = models_->model_name[i];
++            if (name != nullptr && strncmp(name, ESP_WN_PREFIX, strlen(ESP_WN_PREFIX)) == 0) {
++                wakenet_models.push_back(name);
++            }
++        }
++        if (!wakenet_models.empty()) {
++            afe_config->wakenet_model_name = wakenet_models[0];
++        }
++        if (wakenet_models.size() > 1) {
++            afe_config->wakenet_model_name_2 = wakenet_models[1];
++        }
++        // Only the two models selected above are active in the AFE.
++        wake_words_.clear();
++        for (auto name : {afe_config->wakenet_model_name, afe_config->wakenet_model_name_2}) {
++            if (name == nullptr) {
++                continue;
++            }
++            auto words = esp_srmodel_get_wake_words(models_, name);
++            if (words == nullptr) {
++                continue;
++            }
++            std::string_view remaining(words);
++            while (!remaining.empty()) {
++                const auto end = remaining.find(';');
++                const auto word = remaining.substr(0, end);
++                if (!word.empty()) {
++                    wake_words_.emplace_back(word);
++                }
++                if (end == std::string_view::npos) {
++                    break;
++                }
++                remaining.remove_prefix(end + 1);
++            }
++        }
++    }
++    afe_config->agc_init = false;
++    afe_config->memory_alloc_mode = AFE_MEMORY_ALLOC_MORE_PSRAM;
++
++    ESP_LOGI(TAG, "Before AFE create: free=%u min=%u largest=%u",
++             heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
++             heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
++             heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
++    afe_iface_ = esp_afe_handle_from_config(afe_config);
++    if (afe_iface_ != nullptr) {
++        afe_data_ = afe_iface_->create_from_config(afe_config);
++    }
++    afe_config_free(afe_config);
++
++    if (afe_iface_ == nullptr || afe_data_ == nullptr) {
++        ESP_LOGE(TAG, "Failed to create FD AFE instance");
++        afe_iface_ = nullptr;
++        afe_data_ = nullptr;
++        return false;
++    }
++
++    if (wake_detector_ == WakeDetector::kWakeNet) {
++        afe_iface_->disable_wakenet(afe_data_);
++    }
++    if (codec_->input_reference()) {
++        afe_iface_->disable_aec(afe_data_);
++    }
++    afe_iface_->print_pipeline(afe_data_);
++
++    if (processing_task_stack_ == nullptr) {
++        processing_task_stack_ = static_cast<StackType_t*>(
++            heap_caps_malloc(kProcessingTaskStackSize, MALLOC_CAP_SPIRAM));
++    }
++    if (processing_task_buffer_ == nullptr) {
++        processing_task_buffer_ =
++            static_cast<StaticTask_t*>(heap_caps_malloc(sizeof(StaticTask_t), MALLOC_CAP_INTERNAL));
++    }
++    if (processing_task_stack_ == nullptr || processing_task_buffer_ == nullptr) {
++        ESP_LOGE(TAG, "Failed to allocate AFE processing task memory");
++        afe_iface_->destroy(afe_data_);
++        afe_data_ = nullptr;
++        afe_iface_ = nullptr;
++        return false;
++    }
++
++    processing_task_ = xTaskCreateStatic(
++        [](void* arg) {
++            auto* engine = static_cast<AfeAudioEngine*>(arg);
++            engine->ProcessingTask();
++            vTaskDelete(nullptr);
++        },
++        "audio_afe", kProcessingTaskStackSize, this, 3, processing_task_stack_,
++        processing_task_buffer_);
++    if (processing_task_ == nullptr) {
++        ESP_LOGE(TAG, "Failed to create AFE processing task, internal free=%u largest=%u",
++                 heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
++                 heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
++        afe_iface_->destroy(afe_data_);
++        afe_data_ = nullptr;
++        afe_iface_ = nullptr;
++        return false;
++    }
++
++    const char* detector = wake_detector_ == WakeDetector::kWakeNet
++                               ? "WakeNet"
++                               : (wake_detector_ == WakeDetector::kMultiNet ? "MultiNet" : "none");
++    ESP_LOGI(TAG, "Initialized FD AFE, detector: %s, NS: off, feed: %d, fetch: %d", detector,
++             afe_iface_->get_feed_chunksize(afe_data_), afe_iface_->get_fetch_chunksize(afe_data_));
++    ESP_LOGI(TAG, "After AFE create: free=%u min=%u largest=%u",
++             heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
++             heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
++             heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
++    return true;
++}
++
++void AfeAudioEngine::Feed(std::vector<int16_t>&& data) {
++    EventBits_t bits = xEventGroupGetBits(event_group_);
++    if ((bits & kVoiceProcessingEnabled) && !kUseAfeForVoiceProcessing) {
++        OutputRawAudio(data);
++    }
++    if (afe_data_ == nullptr || (bits & kAfeActive) == 0) {
++        return;
++    }
++
++    std::lock_guard<std::mutex> lock(input_buffer_mutex_);
++    if ((xEventGroupGetBits(event_group_) & kAfeActive) == 0) {
++        return;
++    }
++    input_buffer_.insert(input_buffer_.end(), data.begin(), data.end());
++    size_t chunk_size = afe_iface_->get_feed_chunksize(afe_data_) * codec_->input_channels();
++    while (input_buffer_.size() >= chunk_size) {
++        afe_iface_->feed(afe_data_, input_buffer_.data());
++        input_buffer_.erase(input_buffer_.begin(), input_buffer_.begin() + chunk_size);
++    }
++}
++
++void AfeAudioEngine::EnableWakeWordDetection(bool enable) {
++    if (!HasWakeWord()) {
++        return;
++    }
++
++    // WakeNet enable/disable on the AFE instance is applied by ProcessingTask
++    // (see ApplyAfeControls), driven by the kWakeWordEnabled bit.
++    if (enable) {
++        if (wake_detector_ == WakeDetector::kMultiNet) {
++            custom_wake_word_->Start();
++        }
++        xEventGroupSetBits(event_group_, kWakeWordEnabled);
++    } else {
++        xEventGroupClearBits(event_group_, kWakeWordEnabled);
++        if (wake_detector_ == WakeDetector::kMultiNet) {
++            custom_wake_word_->Stop();
++        }
++    }
++    UpdateActiveState();
++}
++
++void AfeAudioEngine::EnableVoiceProcessing(bool enable) {
++    if (enable) {
++        xEventGroupSetBits(event_group_, kVoiceProcessingEnabled);
++    } else {
++        xEventGroupClearBits(event_group_, kVoiceProcessingEnabled);
++        is_speaking_ = false;
++    }
++    UpdateActiveState();
++}
++
++void AfeAudioEngine::EnableDeviceAec(bool enable) {
++    device_aec_enabled_.store(enable);
++    if (enable && (codec_ == nullptr || !codec_->input_reference())) {
++        ESP_LOGW(TAG, "Device AEC requires a playback reference channel");
++    }
++    UpdateAecState();
++}
++
++bool AfeAudioEngine::HasWakeWord() const { return wake_detector_ != WakeDetector::kNone; }
++
++std::vector<std::string> AfeAudioEngine::GetWakeWords() const {
++    return custom_wake_word_ ? custom_wake_word_->GetWakeWords() : wake_words_;
++}
++
++bool AfeAudioEngine::IsWakeWordDetectionEnabled() const {
++    return event_group_ != nullptr && (xEventGroupGetBits(event_group_) & kWakeWordEnabled) != 0;
++}
++
++bool AfeAudioEngine::IsVoiceProcessingEnabled() const {
++    return event_group_ != nullptr &&
++           (xEventGroupGetBits(event_group_) & kVoiceProcessingEnabled) != 0;
++}
++
++size_t AfeAudioEngine::GetFeedSize() const {
++    return afe_data_ == nullptr ? frame_samples_ : afe_iface_->get_feed_chunksize(afe_data_);
++}
++
++void AfeAudioEngine::OnWakeWordDetected(
++    std::function<void(const std::string& wake_word)> callback) {
++    wake_word_detected_callback_ = std::move(callback);
++}
++
++void AfeAudioEngine::OnOutput(std::function<void(std::vector<int16_t>&& data)> callback) {
++    output_callback_ = std::move(callback);
++}
++
++void AfeAudioEngine::OnVadStateChange(std::function<void(bool speaking)> callback) {
++    vad_state_change_callback_ = std::move(callback);
++}
++
++void AfeAudioEngine::UpdateActiveState() {
++    EventBits_t bits = xEventGroupGetBits(event_group_);
++    const bool afe_active =
++        afe_data_ != nullptr && ((bits & kWakeWordEnabled) ||
++                                 (kUseAfeForVoiceProcessing && (bits & kVoiceProcessingEnabled)));
++    if (afe_active) {
++        xEventGroupSetBits(event_group_, kAfeActive);
++    } else {
++        xEventGroupClearBits(event_group_, kAfeActive);
++        control_generation_.fetch_add(1);
++        std::lock_guard<std::mutex> lock(input_buffer_mutex_);
++        input_buffer_.clear();
++        if (afe_data_ != nullptr) {
++            // Don't call reset_buffer() here: this runs in the main task while
++            // ProcessingTask may be inside fetch_with_delay() on the same AFE
++            // instance, and a concurrent reset corrupts the ring buffer state.
++            // Defer the reset to ProcessingTask, which owns the fetch side.
++            reset_pending_ = true;
++        }
++    }
++    if ((bits & kVoiceProcessingEnabled) == 0) {
++        // output_buffer_ is owned by the task that produces output frames,
++        // so let that task clear it instead of racing with it here.
++        output_reset_pending_ = true;
++    }
++    afe_control_dirty_ = true;
++}
++
++void AfeAudioEngine::UpdateAecState() {
++    if (afe_data_ == nullptr || codec_ == nullptr || !codec_->input_reference()) {
++        return;
++    }
++    afe_control_dirty_ = true;
++}
++
++void AfeAudioEngine::ApplyAfeControls() {
++    EventBits_t bits = xEventGroupGetBits(event_group_);
++    if (wake_detector_ == WakeDetector::kWakeNet) {
++        if (bits & kWakeWordEnabled) {
++            afe_iface_->enable_wakenet(afe_data_);
++        } else {
++            afe_iface_->disable_wakenet(afe_data_);
++        }
++    }
++    if (codec_->input_reference()) {
++        const bool enable_aec = (bits & kWakeWordEnabled) ||
++                                (device_aec_enabled_.load() && (bits & kVoiceProcessingEnabled));
++        if (enable_aec) {
++            afe_iface_->enable_aec(afe_data_);
++        } else {
++            afe_iface_->disable_aec(afe_data_);
++        }
++    }
++}
++
++void AfeAudioEngine::ApplyPendingReset() {
++    if (!reset_pending_.exchange(false)) {
++        return;
++    }
++    // Discard audio recorded before (re)activation. Holding input_buffer_mutex_
++    // serializes the reset against Feed(); fetch/reset both run in this task.
++    std::lock_guard<std::mutex> lock(input_buffer_mutex_);
++    input_buffer_.clear();
++    afe_iface_->reset_buffer(afe_data_);
++}
++
++void AfeAudioEngine::ProcessingTask() {
++    while (true) {
++        xEventGroupWaitBits(event_group_, kAfeActive, pdFALSE, pdTRUE, portMAX_DELAY);
++        ApplyPendingReset();
++        if ((xEventGroupGetBits(event_group_) & kAfeActive) == 0) {
++            continue;
++        }
++        if (afe_control_dirty_.exchange(false)) {
++            // WakeNet/AEC toggles are not safe against a concurrent fetch,
++            // so they are applied here, in the task that owns the fetch side.
++            ApplyAfeControls();
++        }
++        const uint32_t generation = control_generation_.load();
++        auto* result = afe_iface_->fetch_with_delay(afe_data_, portMAX_DELAY);
++        if (generation != control_generation_.load() ||
++            (xEventGroupGetBits(event_group_) & kAfeActive) == 0) {
++            // A disable/re-enable may make an old blocked fetch return after the
++            // AFE is active again. Reset immediately and never process that frame.
++            ApplyPendingReset();
++            continue;
++        }
++        if (result == nullptr || result->ret_value == ESP_FAIL) {
++            if (result != nullptr) {
++                ESP_LOGW(TAG, "AFE fetch failed: %d", result->ret_value);
++            }
++            continue;
++        }
++
++        EventBits_t bits = xEventGroupGetBits(event_group_);
++        if (bits & kWakeWordEnabled) {
++            HandleWakeWordResult(result);
++        }
++        if (kUseAfeForVoiceProcessing && (bits & kVoiceProcessingEnabled)) {
++            HandleVoiceResult(result);
++        }
++    }
++}
++
++void AfeAudioEngine::HandleWakeWordResult(const afe_fetch_result_t* result) {
++    if (wake_detector_ == WakeDetector::kMultiNet) {
++        custom_wake_word_->FeedMono(result->data, result->data_size / sizeof(int16_t));
++        return;
++    }
++
++#if CONFIG_SEND_WAKE_WORD_DATA
++    wake_word_audio_cache_.Store(result->data, result->data_size / sizeof(int16_t));
++#endif
++    if (result->wakeup_state != WAKENET_DETECTED) {
++        return;
++    }
++
++    int model_index = result->wakenet_model_index - 1;
++    if (model_index < 0 || model_index >= static_cast<int>(wake_words_.size())) {
++        ESP_LOGE(TAG, "Invalid WakeNet model index: %d", result->wakenet_model_index);
++        return;
++    }
++
++    last_detected_wake_word_ = wake_words_[model_index];
++    xEventGroupClearBits(event_group_, kWakeWordEnabled);
++    // UpdateActiveState marks the AFE controls dirty; the next loop iteration
++    // of ProcessingTask disables WakeNet via ApplyAfeControls.
++    UpdateActiveState();
++    if (wake_word_detected_callback_) {
++        wake_word_detected_callback_(last_detected_wake_word_);
++    }
++}
++
++void AfeAudioEngine::HandleVoiceResult(const afe_fetch_result_t* result) {
++    if (output_reset_pending_.exchange(false)) {
++        output_buffer_.clear();
++    }
++    if (vad_state_change_callback_) {
++        if (result->vad_state == VAD_SPEECH && !is_speaking_) {
++            is_speaking_ = true;
++            vad_state_change_callback_(true);
++        } else if (result->vad_state == VAD_SILENCE && is_speaking_) {
++            is_speaking_ = false;
++            vad_state_change_callback_(false);
++        }
++    }
++    if (!output_callback_) {
++        return;
++    }
++
++    size_t samples = result->data_size / sizeof(int16_t);
++    output_buffer_.insert(output_buffer_.end(), result->data, result->data + samples);
++    while (output_buffer_.size() >= static_cast<size_t>(frame_samples_)) {
++        if (output_buffer_.size() == static_cast<size_t>(frame_samples_)) {
++            output_callback_(std::move(output_buffer_));
++            output_buffer_.clear();
++            output_buffer_.reserve(frame_samples_);
++        } else {
++            output_callback_(std::vector<int16_t>(output_buffer_.begin(),
++                                                  output_buffer_.begin() + frame_samples_));
++            output_buffer_.erase(output_buffer_.begin(), output_buffer_.begin() + frame_samples_);
++        }
++    }
++}
++
++void AfeAudioEngine::OutputRawAudio(const std::vector<int16_t>& data) {
++    if (!output_callback_ || codec_ == nullptr) {
++        return;
++    }
++    if (output_reset_pending_.exchange(false)) {
++        output_buffer_.clear();
++    }
++    const size_t channels = codec_->input_channels();
++    if (channels <= 1) {
++        output_buffer_.insert(output_buffer_.end(), data.begin(), data.end());
++    } else {
++        for (size_t i = 0; i < data.size(); i += channels) {
++            output_buffer_.push_back(data[i]);
++        }
++    }
++    while (output_buffer_.size() >= static_cast<size_t>(frame_samples_)) {
++        output_callback_(
++            std::vector<int16_t>(output_buffer_.begin(), output_buffer_.begin() + frame_samples_));
++        output_buffer_.erase(output_buffer_.begin(), output_buffer_.begin() + frame_samples_);
++    }
++}
++
++void AfeAudioEngine::EncodeWakeWordData() {
++    if (wake_detector_ == WakeDetector::kMultiNet) {
++        custom_wake_word_->EncodeWakeWordData();
++        return;
++    }
++    if (wake_detector_ != WakeDetector::kWakeNet) {
++        return;
++    }
++
++    const size_t stack_size = 4096 * 6;
++    wake_word_opus_.clear();
++    if (wake_word_encode_task_stack_ == nullptr) {
++        wake_word_encode_task_stack_ =
++            static_cast<StackType_t*>(heap_caps_malloc(stack_size, MALLOC_CAP_SPIRAM));
++        assert(wake_word_encode_task_stack_ != nullptr);
++    }
++    if (wake_word_encode_task_buffer_ == nullptr) {
++        wake_word_encode_task_buffer_ =
++            static_cast<StaticTask_t*>(heap_caps_malloc(sizeof(StaticTask_t), MALLOC_CAP_INTERNAL));
++        assert(wake_word_encode_task_buffer_ != nullptr);
++    }
++
++    wake_word_encode_task_ = xTaskCreateStatic(
++        [](void* arg) {
++            auto* engine = static_cast<AfeAudioEngine*>(arg);
++            auto start_time = esp_timer_get_time();
++            esp_opus_enc_config_t opus_enc_cfg = AS_OPUS_ENC_CONFIG();
++            void* encoder_handle = nullptr;
++            auto ret =
++                esp_opus_enc_open(&opus_enc_cfg, sizeof(esp_opus_enc_config_t), &encoder_handle);
++            if (encoder_handle == nullptr) {
++                ESP_LOGE(TAG, "Failed to create wake-word encoder: %d", ret);
++                engine->wake_word_audio_cache_.Clear();
++                {
++                    std::lock_guard<std::mutex> lock(engine->wake_word_mutex_);
++                    engine->wake_word_opus_.emplace_back();
++                    engine->wake_word_cv_.notify_all();
++                }
++                vTaskDelete(nullptr);
++                return;
++            }
++
++            int frame_size = 0;
++            int outbuf_size = 0;
++            esp_opus_enc_get_frame_size(encoder_handle, &frame_size, &outbuf_size);
++            frame_size /= sizeof(int16_t);
++            int packets = 0;
++            std::vector<int16_t> input(frame_size);
++            esp_audio_enc_in_frame_t in = {};
++            esp_audio_enc_out_frame_t out = {};
++
++            const size_t cached_samples = engine->wake_word_audio_cache_.Size();
++            for (size_t offset = 0; offset + static_cast<size_t>(frame_size) <= cached_samples;
++                 offset += frame_size) {
++                if (engine->wake_word_audio_cache_.Read(offset, input.data(), frame_size) !=
++                    static_cast<size_t>(frame_size)) {
++                    break;
++                }
++                std::vector<uint8_t> opus_buf(outbuf_size);
++                in.buffer = reinterpret_cast<uint8_t*>(input.data());
++                in.len = frame_size * sizeof(int16_t);
++                out.buffer = opus_buf.data();
++                out.len = outbuf_size;
++                out.encoded_bytes = 0;
++                ret = esp_opus_enc_process(encoder_handle, &in, &out);
++                if (ret == ESP_AUDIO_ERR_OK) {
++                    std::lock_guard<std::mutex> lock(engine->wake_word_mutex_);
++                    engine->wake_word_opus_.emplace_back(opus_buf.data(),
++                                                         opus_buf.data() + out.encoded_bytes);
++                    engine->wake_word_cv_.notify_all();
++                    ++packets;
++                } else {
++                    ESP_LOGE(TAG, "Failed to encode wake-word audio: %d", ret);
++                }
++            }
++
++            engine->wake_word_audio_cache_.Clear();
++            esp_opus_enc_close(encoder_handle);
++            ESP_LOGI(TAG, "Encoded wake word into %d packets in %ld ms", packets,
++                     static_cast<long>((esp_timer_get_time() - start_time) / 1000));
++            {
++                std::lock_guard<std::mutex> lock(engine->wake_word_mutex_);
++                engine->wake_word_opus_.emplace_back();
++                engine->wake_word_cv_.notify_all();
++            }
++            vTaskDelete(nullptr);
++        },
++        "encode_wake_word", stack_size, this, 2, wake_word_encode_task_stack_,
++        wake_word_encode_task_buffer_);
++}
++
++bool AfeAudioEngine::GetWakeWordOpus(std::vector<uint8_t>& opus) {
++    if (wake_detector_ == WakeDetector::kMultiNet) {
++        return custom_wake_word_->GetWakeWordOpus(opus);
++    }
++    if (wake_detector_ != WakeDetector::kWakeNet) {
++        return false;
++    }
++    std::unique_lock<std::mutex> lock(wake_word_mutex_);
++    wake_word_cv_.wait(lock, [this]() { return !wake_word_opus_.empty(); });
++    opus.swap(wake_word_opus_.front());
++    wake_word_opus_.pop_front();
++    return !opus.empty();
++}
+--- a/main/audio/engines/afe_audio_engine.h
++++ b/main/audio/engines/afe_audio_engine.h
+@@ -1,121 +1,114 @@
+-#ifndef AFE_AUDIO_ENGINE_H
+-#define AFE_AUDIO_ENGINE_H
+-
+-#include <atomic>
+-#include <condition_variable>
+-#include <deque>
+-#include <functional>
+-#include <memory>
+-#include <mutex>
+-#include <string>
+-#include <vector>
+-
+-#include <esp_afe_sr_models.h>
+-#include <freertos/FreeRTOS.h>
+-#include <freertos/event_groups.h>
+-#include <freertos/task.h>
+-
+-#include "audio_engine.h"
+-#include "wake_words/wake_word_audio_cache.h"
+-
+-class CustomWakeWord;
+-
+-class AfeAudioEngine : public AudioEngine {
+-public:
+-    AfeAudioEngine();
+-    ~AfeAudioEngine() override;
+-
+-    bool Initialize(AudioCodec* codec, int frame_duration_ms, srmodel_list_t* models_list) override;
+-    void Feed(std::vector<int16_t>&& data) override;
+-
+-    void EnableWakeWordDetection(bool enable) override;
+-    void EnableVoiceProcessing(bool enable) override;
+-    void EnableDeviceAec(bool enable) override;
+-
+-    bool HasWakeWord() const override;
+-    bool IsWakeWordDetectionEnabled() const override;
+-    bool IsVoiceProcessingEnabled() const override;
+-    bool IsAfeWakeWord() const override { return HasWakeWord(); }
+-    std::vector<std::string> GetWakeWords() const override;
+-    size_t GetFeedSize() const override;
+-
+-    void OnWakeWordDetected(std::function<void(const std::string& wake_word)> callback) override;
+-    void OnOutput(std::function<void(std::vector<int16_t>&& data)> callback) override;
+-    void OnVadStateChange(std::function<void(bool speaking)> callback) override;
+-
+-    void EncodeWakeWordData() override;
+-    bool GetWakeWordOpus(std::vector<uint8_t>& opus) override;
+-    const std::string& GetLastDetectedWakeWord() const override { return last_detected_wake_word_; }
+-
+-private:
+-    enum class WakeDetector {
+-        kNone,
+-        kWakeNet,
+-        kMultiNet,
+-    };
+-
+-    static constexpr EventBits_t kWakeWordEnabled = 1 << 0;
+-    static constexpr EventBits_t kVoiceProcessingEnabled = 1 << 1;
+-    static constexpr EventBits_t kAfeActive = 1 << 2;
+-    static constexpr size_t kProcessingTaskStackSize = 4096;
+-
+-    AudioCodec* codec_ = nullptr;
+-    srmodel_list_t* models_ = nullptr;
+-    bool owns_models_ = false;
+-    const esp_afe_sr_iface_t* afe_iface_ = nullptr;
+-    esp_afe_sr_data_t* afe_data_ = nullptr;
+-    EventGroupHandle_t event_group_ = nullptr;
+-    TaskHandle_t processing_task_ = nullptr;
+-    StaticTask_t* processing_task_buffer_ = nullptr;
+-    StackType_t* processing_task_stack_ = nullptr;
+-    int frame_samples_ = 0;
+-    bool is_speaking_ = false;
+-    std::atomic<bool> device_aec_enabled_{false};
+-    // Deferred AFE buffer reset, performed by ProcessingTask (see UpdateActiveState)
+-    std::atomic<bool> reset_pending_{false};
+-    // Deferred WakeNet/AEC toggles, applied by ProcessingTask (see ApplyAfeControls)
+-    std::atomic<bool> afe_control_dirty_{false};
+-    // Deferred output_buffer_ clear, performed by the output-producing task
+-    std::atomic<bool> output_reset_pending_{false};
+-    // Incremented whenever an active AFE session is invalidated. ProcessingTask
+-    // uses it to reject a fetch result produced before a disable/re-enable cycle.
+-    std::atomic<uint32_t> control_generation_{0};
+-    WakeDetector wake_detector_ = WakeDetector::kNone;
+-    bool has_wakenet_ = false;  // May accompany the MultiNet detector in the same AFE.
+-#if CONFIG_USE_XIAOWEI
+-    std::atomic<uint32_t> diagnostic_feed_samples_{0};
+-    std::atomic<uint32_t> diagnostic_feed_failures_{0};
+-    std::atomic<uint32_t> diagnostic_feed_max_us_{0};
+-#endif
+-
+-    std::unique_ptr<CustomWakeWord> custom_wake_word_;
+-    std::vector<std::string> wake_words_;
+-    std::string last_detected_wake_word_;
+-    std::vector<int16_t> input_buffer_;
+-    std::vector<int16_t> output_buffer_;
+-    std::mutex input_buffer_mutex_;
+-    std::mutex voice_output_mutex_;
+-
+-    std::function<void(const std::string&)> wake_word_detected_callback_;
+-    std::function<void(std::vector<int16_t>&&)> output_callback_;
+-    std::function<void(bool)> vad_state_change_callback_;
+-
+-    TaskHandle_t wake_word_encode_task_ = nullptr;
+-    StaticTask_t* wake_word_encode_task_buffer_ = nullptr;
+-    StackType_t* wake_word_encode_task_stack_ = nullptr;
+-    WakeWordAudioCache wake_word_audio_cache_;
+-    std::deque<std::vector<uint8_t>> wake_word_opus_;
+-    std::mutex wake_word_mutex_;
+-    std::condition_variable wake_word_cv_;
+-
+-    void ProcessingTask();
+-    void UpdateActiveState();
+-    void UpdateAecState();
+-    void ApplyAfeControls();
+-    void ApplyPendingReset();
+-    void OutputRawAudio(const std::vector<int16_t>& data);
+-    void HandleWakeWordResult(const afe_fetch_result_t* result);
+-    void HandleVoiceResult(const afe_fetch_result_t* result, uint32_t generation);
+-};
+-
+-#endif
++#ifndef AFE_AUDIO_ENGINE_H
++#define AFE_AUDIO_ENGINE_H
++
++#include <atomic>
++#include <condition_variable>
++#include <deque>
++#include <functional>
++#include <memory>
++#include <mutex>
++#include <string>
++#include <vector>
++
++#include <esp_afe_sr_models.h>
++#include <freertos/FreeRTOS.h>
++#include <freertos/event_groups.h>
++#include <freertos/task.h>
++
++#include "audio_engine.h"
++#include "wake_words/wake_word_audio_cache.h"
++
++class CustomWakeWord;
++
++class AfeAudioEngine : public AudioEngine {
++public:
++    AfeAudioEngine();
++    ~AfeAudioEngine() override;
++
++    bool Initialize(AudioCodec* codec, int frame_duration_ms, srmodel_list_t* models_list) override;
++    void Feed(std::vector<int16_t>&& data) override;
++
++    void EnableWakeWordDetection(bool enable) override;
++    void EnableVoiceProcessing(bool enable) override;
++    void EnableDeviceAec(bool enable) override;
++
++    bool HasWakeWord() const override;
++    bool IsWakeWordDetectionEnabled() const override;
++    bool IsVoiceProcessingEnabled() const override;
++    bool IsAfeWakeWord() const override { return HasWakeWord(); }
++    std::vector<std::string> GetWakeWords() const override;
++    size_t GetFeedSize() const override;
++
++    void OnWakeWordDetected(std::function<void(const std::string& wake_word)> callback) override;
++    void OnOutput(std::function<void(std::vector<int16_t>&& data)> callback) override;
++    void OnVadStateChange(std::function<void(bool speaking)> callback) override;
++
++    void EncodeWakeWordData() override;
++    bool GetWakeWordOpus(std::vector<uint8_t>& opus) override;
++    const std::string& GetLastDetectedWakeWord() const override { return last_detected_wake_word_; }
++
++private:
++    enum class WakeDetector {
++        kNone,
++        kWakeNet,
++        kMultiNet,
++    };
++
++    static constexpr EventBits_t kWakeWordEnabled = 1 << 0;
++    static constexpr EventBits_t kVoiceProcessingEnabled = 1 << 1;
++    static constexpr EventBits_t kAfeActive = 1 << 2;
++    static constexpr size_t kProcessingTaskStackSize = 4096;
++
++    AudioCodec* codec_ = nullptr;
++    srmodel_list_t* models_ = nullptr;
++    bool owns_models_ = false;
++    const esp_afe_sr_iface_t* afe_iface_ = nullptr;
++    esp_afe_sr_data_t* afe_data_ = nullptr;
++    EventGroupHandle_t event_group_ = nullptr;
++    TaskHandle_t processing_task_ = nullptr;
++    StaticTask_t* processing_task_buffer_ = nullptr;
++    StackType_t* processing_task_stack_ = nullptr;
++    int frame_samples_ = 0;
++    bool is_speaking_ = false;
++    std::atomic<bool> device_aec_enabled_{false};
++    // Deferred AFE buffer reset, performed by ProcessingTask (see UpdateActiveState)
++    std::atomic<bool> reset_pending_{false};
++    // Deferred WakeNet/AEC toggles, applied by ProcessingTask (see ApplyAfeControls)
++    std::atomic<bool> afe_control_dirty_{false};
++    // Deferred output_buffer_ clear, performed by the output-producing task
++    std::atomic<bool> output_reset_pending_{false};
++    // Incremented whenever an active AFE session is invalidated. ProcessingTask
++    // uses it to reject a fetch result produced before a disable/re-enable cycle.
++    std::atomic<uint32_t> control_generation_{0};
++    WakeDetector wake_detector_ = WakeDetector::kNone;
++
++    std::unique_ptr<CustomWakeWord> custom_wake_word_;
++    std::vector<std::string> wake_words_;
++    std::string last_detected_wake_word_;
++    std::vector<int16_t> input_buffer_;
++    std::vector<int16_t> output_buffer_;
++    std::mutex input_buffer_mutex_;
++
++    std::function<void(const std::string&)> wake_word_detected_callback_;
++    std::function<void(std::vector<int16_t>&&)> output_callback_;
++    std::function<void(bool)> vad_state_change_callback_;
++
++    TaskHandle_t wake_word_encode_task_ = nullptr;
++    StaticTask_t* wake_word_encode_task_buffer_ = nullptr;
++    StackType_t* wake_word_encode_task_stack_ = nullptr;
++    WakeWordAudioCache wake_word_audio_cache_;
++    std::deque<std::vector<uint8_t>> wake_word_opus_;
++    std::mutex wake_word_mutex_;
++    std::condition_variable wake_word_cv_;
++
++    void ProcessingTask();
++    void UpdateActiveState();
++    void UpdateAecState();
++    void ApplyAfeControls();
++    void ApplyPendingReset();
++    void OutputRawAudio(const std::vector<int16_t>& data);
++    void HandleWakeWordResult(const afe_fetch_result_t* result);
++    void HandleVoiceResult(const afe_fetch_result_t* result);
++};
++
++#endif
+--- a/main/boards/nologo/xingzhi-cube-1.54tft-ml307/xingzhi-cube-1.54tft-ml307.cc
++++ b/main/boards/nologo/xingzhi-cube-1.54tft-ml307/xingzhi-cube-1.54tft-ml307.cc
+@@ -1,228 +1,212 @@
+-#include "dual_network_board.h"
+-#include "codecs/no_audio_codec.h"
+-#if CONFIG_USE_CUBE_SOFTWARE_AEC
+-#include "codecs/software_reference_audio_codec.h"
+-#endif
+-#include "display/lcd_display.h"
+-#include "system_reset.h"
+-#include "application.h"
+-#include "button.h"
+-#include "config.h"
+-#include "power_save_timer.h"
+-#include "led/single_led.h"
+-#include "assets/lang_config.h"
+-#include "../xingzhi-cube-1.54tft-wifi/power_manager.h"
+-
+-#include <esp_log.h>
+-#include <esp_lcd_panel_vendor.h>
+-
+-#include <driver/rtc_io.h>
+-#include <esp_sleep.h>
+-
+-#define TAG "XINGZHI_CUBE_1_54TFT_ML307"
+-
+-class XINGZHI_CUBE_1_54TFT_ML307 : public DualNetworkBoard {
+-private:
+-    Button boot_button_;
+-    Button volume_up_button_;
+-    Button volume_down_button_;
+-    SpiLcdDisplay* display_;
+-    PowerSaveTimer* power_save_timer_;
+-    PowerManager* power_manager_;
+-    esp_lcd_panel_io_handle_t panel_io_ = nullptr;
+-    esp_lcd_panel_handle_t panel_ = nullptr;
+-
+-    void InitializePowerManager() {
+-        power_manager_ = new PowerManager(GPIO_NUM_38);
+-        power_manager_->OnChargingStatusChanged([this](bool is_charging) {
+-            if (is_charging) {
+-                power_save_timer_->SetEnabled(false);
+-            } else {
+-                power_save_timer_->SetEnabled(true);
+-            }
+-        });
+-    }
+-
+-    void InitializePowerSaveTimer() {
+-        rtc_gpio_init(GPIO_NUM_21);
+-        rtc_gpio_set_direction(GPIO_NUM_21, RTC_GPIO_MODE_OUTPUT_ONLY);
+-        rtc_gpio_set_level(GPIO_NUM_21, 1);
+-
+-        power_save_timer_ = new PowerSaveTimer(-1, 60, 300);
+-        power_save_timer_->OnEnterSleepMode([this]() {
+-            GetDisplay()->SetPowerSaveMode(true);
+-            GetBacklight()->SetBrightness(1);
+-        });
+-        power_save_timer_->OnExitSleepMode([this]() {
+-            GetDisplay()->SetPowerSaveMode(false);
+-            GetBacklight()->RestoreBrightness();
+-        });
+-        power_save_timer_->OnShutdownRequest([this]() {
+-            ESP_LOGI(TAG, "Shutting down");
+-            rtc_gpio_set_level(GPIO_NUM_21, 0);
+-            // 启用保持功能，确保睡眠期间电平不变
+-            rtc_gpio_hold_en(GPIO_NUM_21);
+-            esp_lcd_panel_disp_on_off(panel_, false); //关闭显示
+-            esp_deep_sleep_start();
+-        });
+-        power_save_timer_->SetEnabled(true);
+-    }
+-
+-    void InitializeSpi() {
+-        spi_bus_config_t buscfg = {};
+-        buscfg.mosi_io_num = DISPLAY_SDA;
+-        buscfg.miso_io_num = GPIO_NUM_NC;
+-        buscfg.sclk_io_num = DISPLAY_SCL;
+-        buscfg.quadwp_io_num = GPIO_NUM_NC;
+-        buscfg.quadhd_io_num = GPIO_NUM_NC;
+-        buscfg.max_transfer_sz = DISPLAY_WIDTH * DISPLAY_HEIGHT * sizeof(uint16_t);
+-        ESP_ERROR_CHECK(spi_bus_initialize(SPI3_HOST, &buscfg, SPI_DMA_CH_AUTO));
+-    }
+-
+-    void InitializeButtons() {
+-        boot_button_.OnClick([this]() {
+-            power_save_timer_->WakeUp();
+-            auto& app = Application::GetInstance();
+-            if (GetNetworkType() == NetworkType::WIFI) {
+-                if (app.GetDeviceState() == kDeviceStateStarting) {
+-                    // cast to WifiBoard
+-                    auto& wifi_board = static_cast<WifiBoard&>(GetCurrentBoard());
+-                    wifi_board.EnterWifiConfigMode();
+-                    return;
+-                }
+-            }
+-            app.ToggleChatState();
+-        });
+-        boot_button_.OnDoubleClick([this]() {
+-            auto& app = Application::GetInstance();
+-            if (app.GetDeviceState() == kDeviceStateStarting || app.GetDeviceState() == kDeviceStateWifiConfiguring) {
+-                SwitchNetworkType();
+-            }
+-        });
+-
+-        volume_up_button_.OnClick([this]() {
+-            power_save_timer_->WakeUp();
+-            auto codec = GetAudioCodec();
+-            auto volume = codec->output_volume() + 10;
+-            if (volume > 100) {
+-                volume = 100;
+-            }
+-            codec->SetOutputVolume(volume);
+-            GetDisplay()->ShowNotification(Lang::Strings::VOLUME + std::to_string(volume));
+-        });
+-
+-        volume_up_button_.OnLongPress([this]() {
+-            power_save_timer_->WakeUp();
+-            GetAudioCodec()->SetOutputVolume(100);
+-            GetDisplay()->ShowNotification(Lang::Strings::MAX_VOLUME);
+-        });
+-
+-        volume_down_button_.OnClick([this]() {
+-            power_save_timer_->WakeUp();
+-            auto codec = GetAudioCodec();
+-            auto volume = codec->output_volume() - 10;
+-            if (volume < 0) {
+-                volume = 0;
+-            }
+-            codec->SetOutputVolume(volume);
+-            GetDisplay()->ShowNotification(Lang::Strings::VOLUME + std::to_string(volume));
+-        });
+-
+-        volume_down_button_.OnLongPress([this]() {
+-            power_save_timer_->WakeUp();
+-            GetAudioCodec()->SetOutputVolume(0);
+-            GetDisplay()->ShowNotification(Lang::Strings::MUTED);
+-        });
+-    }
+-
+-    void InitializeSt7789Display() {
+-        ESP_LOGD(TAG, "Install panel IO");
+-        esp_lcd_panel_io_spi_config_t io_config = {};
+-        io_config.cs_gpio_num = DISPLAY_CS;
+-        io_config.dc_gpio_num = DISPLAY_DC;
+-        io_config.spi_mode = 3;
+-        io_config.pclk_hz = 80 * 1000 * 1000;
+-        io_config.trans_queue_depth = 10;
+-        io_config.lcd_cmd_bits = 8;
+-        io_config.lcd_param_bits = 8;
+-        ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi(SPI3_HOST, &io_config, &panel_io_));
+-
+-        ESP_LOGD(TAG, "Install LCD driver");
+-        esp_lcd_panel_dev_config_t panel_config = {};
+-        panel_config.reset_gpio_num = DISPLAY_RES;
+-        panel_config.rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB;
+-        panel_config.bits_per_pixel = 16;
+-        ESP_ERROR_CHECK(esp_lcd_new_panel_st7789(panel_io_, &panel_config, &panel_));
+-        ESP_ERROR_CHECK(esp_lcd_panel_reset(panel_));
+-        ESP_ERROR_CHECK(esp_lcd_panel_init(panel_));
+-        ESP_ERROR_CHECK(esp_lcd_panel_swap_xy(panel_, DISPLAY_SWAP_XY));
+-        ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel_, DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y));
+-        ESP_ERROR_CHECK(esp_lcd_panel_invert_color(panel_, true));
+-
+-        display_ = new SpiLcdDisplay(panel_io_, panel_, DISPLAY_WIDTH, DISPLAY_HEIGHT, DISPLAY_OFFSET_X, DISPLAY_OFFSET_Y, 
+-            DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y, DISPLAY_SWAP_XY);
+-    }
+-
+-public:
+-    XINGZHI_CUBE_1_54TFT_ML307() :
+-        DualNetworkBoard(ML307_TX_PIN, ML307_RX_PIN),
+-        boot_button_(BOOT_BUTTON_GPIO),
+-        volume_up_button_(VOLUME_UP_BUTTON_GPIO),
+-        volume_down_button_(VOLUME_DOWN_BUTTON_GPIO) {
+-        InitializePowerManager();
+-        InitializePowerSaveTimer();
+-        InitializeSpi();
+-        InitializeButtons();
+-        InitializeSt7789Display();
+-        GetBacklight()->RestoreBrightness();
+-    }
+-
+-    virtual AudioCodec* GetAudioCodec() override {
+-#if CONFIG_USE_XIAOWEI
+-        // Preserve the signed 32-bit microphone waveform as 16-bit PCM.
+-        constexpr int kInputSampleShift = 16;
+-#else
+-        constexpr int kInputSampleShift = 12;
+-#endif
+-#if CONFIG_USE_CUBE_SOFTWARE_AEC
+-        static NoAudioCodecSimplexWithReference audio_codec(
+-            AUDIO_INPUT_SAMPLE_RATE, AUDIO_OUTPUT_SAMPLE_RATE, AUDIO_I2S_SPK_GPIO_BCLK,
+-            AUDIO_I2S_SPK_GPIO_LRCK, AUDIO_I2S_SPK_GPIO_DOUT, AUDIO_I2S_MIC_GPIO_SCK,
+-            AUDIO_I2S_MIC_GPIO_WS, AUDIO_I2S_MIC_GPIO_DIN, kInputSampleShift);
+-#else
+-        static NoAudioCodecSimplex audio_codec(
+-            AUDIO_INPUT_SAMPLE_RATE, AUDIO_OUTPUT_SAMPLE_RATE, AUDIO_I2S_SPK_GPIO_BCLK,
+-            AUDIO_I2S_SPK_GPIO_LRCK, AUDIO_I2S_SPK_GPIO_DOUT, AUDIO_I2S_MIC_GPIO_SCK,
+-            AUDIO_I2S_MIC_GPIO_WS, AUDIO_I2S_MIC_GPIO_DIN, kInputSampleShift);
+-#endif
+-        return &audio_codec;
+-    }
+-
+-    virtual Display* GetDisplay() override { return display_; }
+-
+-    virtual Backlight* GetBacklight() override {
+-        static PwmBacklight backlight(DISPLAY_BACKLIGHT_PIN, DISPLAY_BACKLIGHT_OUTPUT_INVERT);
+-        return &backlight;
+-    }
+-
+-    virtual bool GetBatteryLevel(int& level, bool& charging, bool& discharging) override {
+-        static bool last_discharging = false;
+-        charging = power_manager_->IsCharging();
+-        discharging = power_manager_->IsDischarging();
+-        if (discharging != last_discharging) {
+-            power_save_timer_->SetEnabled(discharging);
+-            last_discharging = discharging;
+-        }
+-        level = power_manager_->GetBatteryLevel();
+-        return true;
+-    }
+-
+-    virtual void SetPowerSaveLevel(PowerSaveLevel level) override {
+-        if (level != PowerSaveLevel::LOW_POWER) {
+-            power_save_timer_->WakeUp();
+-        }
+-        DualNetworkBoard::SetPowerSaveLevel(level);
+-    }
+-};
+-
+-DECLARE_BOARD(XINGZHI_CUBE_1_54TFT_ML307);
++#include "dual_network_board.h"
++#include "codecs/no_audio_codec.h"
++#include "display/lcd_display.h"
++#include "system_reset.h"
++#include "application.h"
++#include "button.h"
++#include "config.h"
++#include "power_save_timer.h"
++#include "led/single_led.h"
++#include "assets/lang_config.h"
++#include "../xingzhi-cube-1.54tft-wifi/power_manager.h"
++
++#include <esp_log.h>
++#include <esp_lcd_panel_vendor.h>
++
++#include <driver/rtc_io.h>
++#include <esp_sleep.h>
++
++#define TAG "XINGZHI_CUBE_1_54TFT_ML307"
++
++class XINGZHI_CUBE_1_54TFT_ML307 : public DualNetworkBoard {
++private:
++    Button boot_button_;
++    Button volume_up_button_;
++    Button volume_down_button_;
++    SpiLcdDisplay* display_;
++    PowerSaveTimer* power_save_timer_;
++    PowerManager* power_manager_;
++    esp_lcd_panel_io_handle_t panel_io_ = nullptr;
++    esp_lcd_panel_handle_t panel_ = nullptr;
++
++    void InitializePowerManager() {
++        power_manager_ = new PowerManager(GPIO_NUM_38);
++        power_manager_->OnChargingStatusChanged([this](bool is_charging) {
++            if (is_charging) {
++                power_save_timer_->SetEnabled(false);
++            } else {
++                power_save_timer_->SetEnabled(true);
++            }
++        });
++    }
++
++    void InitializePowerSaveTimer() {
++        rtc_gpio_init(GPIO_NUM_21);
++        rtc_gpio_set_direction(GPIO_NUM_21, RTC_GPIO_MODE_OUTPUT_ONLY);
++        rtc_gpio_set_level(GPIO_NUM_21, 1);
++
++        power_save_timer_ = new PowerSaveTimer(-1, 60, 300);
++        power_save_timer_->OnEnterSleepMode([this]() {
++            GetDisplay()->SetPowerSaveMode(true);
++            GetBacklight()->SetBrightness(1);
++        });
++        power_save_timer_->OnExitSleepMode([this]() {
++            GetDisplay()->SetPowerSaveMode(false);
++            GetBacklight()->RestoreBrightness();
++        });
++        power_save_timer_->OnShutdownRequest([this]() {
++            ESP_LOGI(TAG, "Shutting down");
++            rtc_gpio_set_level(GPIO_NUM_21, 0);
++            // 启用保持功能，确保睡眠期间电平不变
++            rtc_gpio_hold_en(GPIO_NUM_21);
++            esp_lcd_panel_disp_on_off(panel_, false); //关闭显示
++            esp_deep_sleep_start();
++        });
++        power_save_timer_->SetEnabled(true);
++    }
++
++    void InitializeSpi() {
++        spi_bus_config_t buscfg = {};
++        buscfg.mosi_io_num = DISPLAY_SDA;
++        buscfg.miso_io_num = GPIO_NUM_NC;
++        buscfg.sclk_io_num = DISPLAY_SCL;
++        buscfg.quadwp_io_num = GPIO_NUM_NC;
++        buscfg.quadhd_io_num = GPIO_NUM_NC;
++        buscfg.max_transfer_sz = DISPLAY_WIDTH * DISPLAY_HEIGHT * sizeof(uint16_t);
++        ESP_ERROR_CHECK(spi_bus_initialize(SPI3_HOST, &buscfg, SPI_DMA_CH_AUTO));
++    }
++
++    void InitializeButtons() {
++        boot_button_.OnClick([this]() {
++            power_save_timer_->WakeUp();
++            auto& app = Application::GetInstance();
++            if (GetNetworkType() == NetworkType::WIFI) {
++                if (app.GetDeviceState() == kDeviceStateStarting) {
++                    // cast to WifiBoard
++                    auto& wifi_board = static_cast<WifiBoard&>(GetCurrentBoard());
++                    wifi_board.EnterWifiConfigMode();
++                    return;
++                }
++            }
++            app.ToggleChatState();
++        });
++        boot_button_.OnDoubleClick([this]() {
++            auto& app = Application::GetInstance();
++            if (app.GetDeviceState() == kDeviceStateStarting || app.GetDeviceState() == kDeviceStateWifiConfiguring) {
++                SwitchNetworkType();
++            }
++        });
++
++        volume_up_button_.OnClick([this]() {
++            power_save_timer_->WakeUp();
++            auto codec = GetAudioCodec();
++            auto volume = codec->output_volume() + 10;
++            if (volume > 100) {
++                volume = 100;
++            }
++            codec->SetOutputVolume(volume);
++            GetDisplay()->ShowNotification(Lang::Strings::VOLUME + std::to_string(volume));
++        });
++
++        volume_up_button_.OnLongPress([this]() {
++            power_save_timer_->WakeUp();
++            GetAudioCodec()->SetOutputVolume(100);
++            GetDisplay()->ShowNotification(Lang::Strings::MAX_VOLUME);
++        });
++
++        volume_down_button_.OnClick([this]() {
++            power_save_timer_->WakeUp();
++            auto codec = GetAudioCodec();
++            auto volume = codec->output_volume() - 10;
++            if (volume < 0) {
++                volume = 0;
++            }
++            codec->SetOutputVolume(volume);
++            GetDisplay()->ShowNotification(Lang::Strings::VOLUME + std::to_string(volume));
++        });
++
++        volume_down_button_.OnLongPress([this]() {
++            power_save_timer_->WakeUp();
++            GetAudioCodec()->SetOutputVolume(0);
++            GetDisplay()->ShowNotification(Lang::Strings::MUTED);
++        });
++    }
++
++    void InitializeSt7789Display() {
++        ESP_LOGD(TAG, "Install panel IO");
++        esp_lcd_panel_io_spi_config_t io_config = {};
++        io_config.cs_gpio_num = DISPLAY_CS;
++        io_config.dc_gpio_num = DISPLAY_DC;
++        io_config.spi_mode = 3;
++        io_config.pclk_hz = 80 * 1000 * 1000;
++        io_config.trans_queue_depth = 10;
++        io_config.lcd_cmd_bits = 8;
++        io_config.lcd_param_bits = 8;
++        ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi(SPI3_HOST, &io_config, &panel_io_));
++
++        ESP_LOGD(TAG, "Install LCD driver");
++        esp_lcd_panel_dev_config_t panel_config = {};
++        panel_config.reset_gpio_num = DISPLAY_RES;
++        panel_config.rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB;
++        panel_config.bits_per_pixel = 16;
++        ESP_ERROR_CHECK(esp_lcd_new_panel_st7789(panel_io_, &panel_config, &panel_));
++        ESP_ERROR_CHECK(esp_lcd_panel_reset(panel_));
++        ESP_ERROR_CHECK(esp_lcd_panel_init(panel_));
++        ESP_ERROR_CHECK(esp_lcd_panel_swap_xy(panel_, DISPLAY_SWAP_XY));
++        ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel_, DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y));
++        ESP_ERROR_CHECK(esp_lcd_panel_invert_color(panel_, true));
++
++        display_ = new SpiLcdDisplay(panel_io_, panel_, DISPLAY_WIDTH, DISPLAY_HEIGHT, DISPLAY_OFFSET_X, DISPLAY_OFFSET_Y, 
++            DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y, DISPLAY_SWAP_XY);
++    }
++
++public:
++    XINGZHI_CUBE_1_54TFT_ML307() :
++        DualNetworkBoard(ML307_TX_PIN, ML307_RX_PIN),
++        boot_button_(BOOT_BUTTON_GPIO),
++        volume_up_button_(VOLUME_UP_BUTTON_GPIO),
++        volume_down_button_(VOLUME_DOWN_BUTTON_GPIO) {
++        InitializePowerManager();
++        InitializePowerSaveTimer();
++        InitializeSpi();
++        InitializeButtons();
++        InitializeSt7789Display();
++        GetBacklight()->RestoreBrightness();
++    }
++
++    virtual AudioCodec* GetAudioCodec() override {
++        static NoAudioCodecSimplex audio_codec(AUDIO_INPUT_SAMPLE_RATE, AUDIO_OUTPUT_SAMPLE_RATE,
++            AUDIO_I2S_SPK_GPIO_BCLK, AUDIO_I2S_SPK_GPIO_LRCK, AUDIO_I2S_SPK_GPIO_DOUT, AUDIO_I2S_MIC_GPIO_SCK, AUDIO_I2S_MIC_GPIO_WS, AUDIO_I2S_MIC_GPIO_DIN);
++        return &audio_codec;
++    }
++
++    virtual Display* GetDisplay() override {
++        return display_;
++    }
++    
++    virtual Backlight* GetBacklight() override {
++        static PwmBacklight backlight(DISPLAY_BACKLIGHT_PIN, DISPLAY_BACKLIGHT_OUTPUT_INVERT);
++        return &backlight;
++    }
++
++    virtual bool GetBatteryLevel(int& level, bool& charging, bool& discharging) override {
++        static bool last_discharging = false;
++        charging = power_manager_->IsCharging();
++        discharging = power_manager_->IsDischarging();
++        if (discharging != last_discharging) {
++            power_save_timer_->SetEnabled(discharging);
++            last_discharging = discharging;
++        }
++        level = power_manager_->GetBatteryLevel();
++        return true;
++    }
++
++    virtual void SetPowerSaveLevel(PowerSaveLevel level) override {
++        if (level != PowerSaveLevel::LOW_POWER) {
++            power_save_timer_->WakeUp();
++        }
++        DualNetworkBoard::SetPowerSaveLevel(level);
++    }
++};
++
++DECLARE_BOARD(XINGZHI_CUBE_1_54TFT_ML307);

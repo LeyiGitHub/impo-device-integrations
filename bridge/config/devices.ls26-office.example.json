@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "state_dir": "/absolute/private/impo-state",
+  "devices": [
+    {
+      "id": "ls26-office",
+      "owner_ref": "REPLACE_WITH_THIS_DEVICE_OWNER_REF",
+      "physical_device_id": "REPLACE_WITH_INSPECTED_16_HEX_CHIP_ID",
+      "product_id": "REPLACE_WITH_VERIFIED_PRODUCT_UUID",
+      "display_name": "王道长盒子",
+      "aliases": ["王道长盒子", "王道长", "办公室聆思盒子"],
+      "enabled": false,
+      "route": "ls26_usb",
+      "commands": ["device.health", "speaker.set_volume"],
+      "allowed_targets": [],
+      "service": {
+        "adb_path": "/absolute/path/to/adb",
+        "usb_serial": "REPLACE_WITH_INSPECTED_16_HEX_CHIP_ID",
+        "adb_serial": "REPLACE_WITH_ACTUAL_ADB_SERIAL_IF_DIFFERENT_FROM_CHIP"
+      }
+    }
+  ]
+}

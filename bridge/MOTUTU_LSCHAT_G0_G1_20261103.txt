@@ -1,0 +1,162 @@
+摩突突 LSChat 服务定位与只读能力预检
+日期：2026-11-03，Asia/Shanghai
+范围：源码与记录核对、已有基础设施只读定位、G0/G1 门槛判断、最小设计提案。
+
+结论与四个问题
+
+本轮 G0 尚未成立，G1 未派发（not_dispatched）。已完成协议差距梳理，但没有取得摩突突实物、实际服务、认证会话三者的对应证据。A“扩展现有服务”仍是优先调查路线，尚不能进入实现；也未证明 A 在技术或合作上不可扩展，因此本轮不切换 B、不建立替代服务。
+
+1. 实物是否匹配固定提交？未确认。固定代码锁定 arcs_mini_v2_1，语义版本 2.7.3，源码音频配置为软件回采；没有这台摩突突的完整认证 ID、运行版本、最终配置或构建标识。
+2. 实际连接哪个服务、谁维护？未确认。39.108.110.91:4080 来自仓库接入说明，不能当作运行事实。用户本轮答复“暂不知维护方”。实际代码与说明之间还有待核对的主机参数差异，见下文。
+3. 是否有正式单设备查询和服务扩展权限？未取得可用于本目标的证据。Git 仓库读取成功仅证明源码访问；已有 ACK 的基础设施读取权限也不能替代摩突突所属服务/租户/设备的查询或扩展权限。
+4. 哪些关联已存在？源码存在 MCP 字符串调用 id、语音随机 rid、部分动作/离线归属 generation 和播放器内部状态。没有证据表明它们已串成 Impo 可用的完整设备—连接 epoch—轮次—播放任务—终态链路。
+
+一、读取范围和证据位置
+
+原始快照：
+.impo-devices/source-audits/motutu-mtt1.1-itoy-20261103/files/
+分支 mtt1.1-itoy，提交 48a611fe772db047d426b0b333bb4c9cbf49bd9e。
+重新校验原清单 61 个文本文件、827253 字节，全部 Git blob SHA-1/SHA-256 一致。完整性检查不等于每个文件都做了全量内容审查，更不等于构建或设备验收。
+
+本轮新增 11 个必要调用链文件，共 248330 字节，仍固定同一提交，另存新目录，未改写原快照或原清单：
+.impo-devices/source-audits/motutu-g0-g1-20261103-p9fsgd8x/
+其中 files/ 下新增：
+- src/shell/cmd/version.c
+- modules/lschat/include/pri_include/lsc_sessions_core.h
+- src/system/platform.c、sys_network_manager.c
+- src/middleware/config/config_parser.c
+- src/category/comm/msgs/voice_platform.c、voice_cloud_msg.c、voice_cloud_msg.h
+- apps/arcs-mini/version.cmake、services/service_v2_gait.c
+- src/server/lingxin_server/lingxin_server_config.c
+
+本轮实际内容读取列表、各记录的读取范围与摘要哈希见新目录 read-files.json；补读文件哈希见 manifest.json；运行观察及停止原因见 g0-g1-evidence.json。没有下载编译产物或完整 SDK，没有运行固件构建/模拟器。
+
+已读取固定固件根 AGENTS.md 与 device 技能，按用户本轮只读范围执行。读取了工程 CURRENT_STATUS、既有服务审查/ACK记录，以及 impo_devices 的 runtime/config/core/chat/turns。实际 identity 函数在 config.py，密钥身份由固定 SDK 的 identity 模块提供，不存在 impo_devices/identity.py。
+
+另只读查看了本机 LifeLike device-gateway：dev_v2@da182d6ea2de2fac5ce85e9e367a4d03343de58a，含其 AGENTS、MCP、ASR admission、播放协议及部署文件。它只是具有相同入口协议的候选代码，未证明部署在 39.108.110.91 或接收这台摩突突。没有把 LS26 的窄接口或授权套到摩突突。
+
+Impo SDK 仍固定 f554294432dc0af7c5aadbbfa916e5b212f5503c；48 个清单文件重新按上游 blob 核对，无差异。原有 dirty/untracked 内容、实现和私有状态未由本轮改写；未 stash、reset、clean 或提交。
+
+未取得：摩突突的启动/运行记录、最终 .config、刷入制品与资源哈希、完整认证 ID、实际连接主机/环境、服务维护方与部署版本、当前认证会话/连接时间、账号/产品归属、设备单独授权、实时工具目录和本次设备响应。
+
+二、G0 实物与服务对应结果
+
+本机只读执行 adb devices -l，当前有一个 listenai/mido ADB 设备。其序列号哈希 6881cb6ac8db 同时精确匹配：
+- 既有 usb-inspection-20261102.json 的 usb_serial；
+- 当前 impo-devices.local.json 中 arcs-mini 的 service.usb_serial。
+这属于原 LS26 记录，已排除为摩突突。未对它执行 shell、音量查询、设置或其他命令。USB 枚举还显示 Espressif 调试单元；同样不将其当作摩突突。没有依据识别新的目标维护连接。
+
+使用已有 lifelike-dev-ack.yaml 仅查询当前 context、nodes 和 services，并解析正式 Gateway 域名。集群可读，test/device-gateway 是 18080 端口的 ClusterIP；查询的元数据未直接出现 39.108.110.91 或 4080，gateway-test.dbpi.cloud 当前解析到其他地址。此结果只证明未找到直接匹配，不能排除代理、NAT 或独立服务，也不能据此判断摩突突在线/离线。未查询未知设备、会话列表或数据库来猜目标，未读取云服务凭据或改变任何配置。
+
+源码内身份来源已确认：
+- app_datas.c:207-216 优先 KV Device ID，否则使用芯片 ID，作为连接配置 did。
+- id_cmd.c:157-188 的 device get_device_id 只读并分别打印芯片 ID 与 KV Device ID；这两者和 USB serial 不应混为一谈。
+- 补读 version.c:4-12 的 version 只打印语义版本与编译时 commit；version.cmake:12-26 采用 git rev-parse --short=8 HEAD，没有 dirty 标记，因此即便看到 2.7.3-48a611fe，也不足以单独证明工作树、资源和音频配置一致。
+- kv.c:175-215 的 kv get int user.volume 读取设备 KV，不走 setter。仅在将来先确认维护连接确属摩突突后才可使用；本轮未执行。
+
+需要更正此前交接文本中的音频描述：固定提交的 boards/arcs_mini_v2_1/overlay.conf:36-49 已选择软件回采，aec-software.conf 也选择软件回采；先前把 overlay 默认说成硬回采不准确。board README 中的默认硬回采叙述与当前 overlay 存在差异。实物电路装配和最终 .config 仍未知，不能凭源码选择认定实机生效。
+
+主机定位的新增差异：
+接入说明声称三种环境均固定到自建 4080 服务，旧 ROMFS 不再覆盖。但本轮沿实际链路读到：
+app_datas.c:60-82、150-193 加载 ROMFS 的 ws-host/auth-url 等字段 → 补读 voice_platform.c:59-78 将这些字段传入 voice_cloud_connect → voice_cloud.c:935-947 传入 lsc_server_config → lsc_config.h:16-24、27-79 提供厂商域名/80/ws 及 fallback。
+在已审查链路中没有证实说明所述的强制覆盖。当前应将 39.108.110.91:4080 降为待验证线索；最终主机、端口、scheme 和环境需要实机非敏感连接记录与对应服务会话共同确认。没有为验证这条线索发送 Token 请求、打开设备 WebSocket 或更改地址。
+
+三、G1 只读能力预检状态
+
+状态：not_dispatched。缺少唯一认证设备、对应会话和正式查询入口/授权，停止在 G0。
+
+运行工具目录：未取得。
+本次 ls.get_device_info 原始响应：未取得。
+以下四项分开记录：
+- Motutu 适配器在线：未启动，配置禁用；不是已运行适配器的掉线。
+- 目标 LSChat 服务连接在线：未知。
+- 摩突突最近上报：未知。
+- 本次摩突突响应：未请求。
+
+仅有源码目录线索：ls.get_device_info、ls.set_volume、ls.dog_action（V2.1 编译）、ls.built_in.play_audio_link、ls.playback_control。这些不是当前实物 tools/list。
+
+待 G0 成立后的只读预检流程：
+1. 在授权入口将完整 tenant/product/认证设备 ID 与单一当前连接/epoch 对齐。
+2. 优先沿已确认的 MCP 控制连接发送独立字符串 id 的 tools/list；保存请求、原响应、连接标识及 observed_at。若服务返回缓存目录，明确标为“会话缓存”，不更新成“本次设备目录”。
+3. 按实时 schema 发送 ls.get_device_info，先只请求 {"fields":["version","volume"]}。工具返回 content[].text 中嵌套 JSON，需同时核对外层 isError、调用 id 与内层字段。
+4. 再独立请求 device_code_suffix。源码通过 lingxin_server_config_device_code 取后缀，该值来自另一套已 provision 的 Lingxin 配置；未配置会让整次查询报错。它与认证 did 是否同一编号尚未证明，必须使用正式元数据建立对应，不能直接假设“认证 ID 的后五位”等于它。
+5. 不调用音量 setter、动作、播放或 STOP；失败只记录本次错误和目标证据，不切通道或借用 LS26 授权。
+
+本机候选 Gateway 的 MCPCapabilities 在 mcp.go:258-299 可能复用本 session 缓存；如果未来确认实际服务使用该版本，应核对 observed_at 并明确是否真正刷新。既有 LS26 集成的新鲜目录逻辑不能直接称为 Motutu 已有能力。
+
+四、协议关联与语义核查
+
+ASR 与轮次
+
+方向为服务 → 设备：lsc_conn 接收 JSON → sessions_core_conn_evt_cb（sessions_core.c:405-449）按字符串 rid 查找当前 session → session_parse_result（:360-383）处理 data.sub=iat。
+rid 在 session_start（:653-681）由设备随机生成，属于语音请求/session 关联，不是全局持久 ActionID；裸 PCM 帧由当前连接承载，不携带独立轮次 envelope。
+result_id 在这份设备实现中只用于判断数值 1 并发出 IAT_START，不等于全局 utterance ID，也没有用于拒绝重复。text 按当前字符串原样转发，设备解析器没有给出增量拼接/替换协议。实际服务产生完整假设还是片段，仍需服务端实现或受授权的协议记录确认；适配器不能自行把多次文本拼成最终句。
+is_last=true 结束当前路由结果的 IAT 段；不是整条 WebSocket、播放任务或 Impo 轮次完成。代码调用顺序为 START（条件满足时）→ TEXT → END。session_voice.c:58-88 复制事件到容量 10 的非阻塞队列，:118-128 再转发；不能据调用顺序保证事件绝不丢失。
+voice_cloud.c:666-675 发布 IAT_UPDATE 文本和无 payload 的 IAT_END。到这一层 rid/result_id/is_last 的结构化关联已丢失；它不是开放给适配器的最终 ASR 订阅。当前入口未证明按 revision 去重、迟到处理或重连 epoch 隔离。
+断连时 voice_cloud.c:598-605 清活动标志并重置采音缓冲，是已有防护；它不等于整个异步文本/播放队列已经按连接代次隔离。session_cancel/session_end（sessions_core.c:685-722）发出的 JSON 只有 action，没有请求专属目标。
+服务正式接受最终文本和触发回复的位置：目标服务代码未取得，不能确认。仅在本机候选 LifeLike 中看到 phase6_speech_stream.go:263 的当前 stream/audio epoch/唤醒/人声等 admission，再到 phase6_gateway.go:97-150 的 ProcessFinalASR。未将这段代码认定为摩突突当前运行路径，也未新增最终文本订阅或改 owner。
+
+音量
+
+编译注册路径存在 ls.set_volume 和 ls.get_device_info；mcp_tool_volume.c:226 只注册 setter，volume_get_call 函数存在不代表 ls.get_volume 可调用。
+ls.get_device_info → service_volume_get → voice_player_get_system_volume 返回设备 g_system_volume。setter 先写设定值/通知播放器异步应用。因此独立新请求可验设备软件设定值，不能验 KV 持久性、播放器实际增益或听感。四层分别记录，不把后面三层捆绑成下一轮软件值实验的前置。
+
+动作
+
+mcp_tool_dog_action.c:85-107 忽略调用 id，将参数提交原 service_voice_action 队列；MCP 外层会回显 id，语义仍只是受理。service_voice_action.c:42、613-640 有 1000 ms 去抖及 FIFO，不是持久请求去重。DOG_STOP 清整个动作队列，不是按操作 ID 停止。
+补读 service_v2_gait.c:2832-2867 有参数、后台动作、唤醒状态及 boot pose 权限检查；:1223-1250 在安全门启用时检查电压，部分翻滚还限制 Type-C 接入。安全门和实际电量/姿态必须以编译与运行状态核验，不把源码条件当当前实物状态。保留原限制，不绕过队列直接驱动舵机。
+boards README:44 明确 PWM 无位置反馈，软件姿态不是实际关节到位。
+
+播放和取消
+
+音频 URL 工具：mcp_tool_audio_url.c:126-142 发布 CLOUD_MCP_CHAT_EXIT、CLOUD_AUDIO_ITEM 后返回“播放成功”；voice_player.c:2709 订阅音频项并进入音乐/音频列表路径。不能将其响应映射为开始或完成。
+对话 TTS：sessions_core.c:70-96 从 result.data.content 解码 URL → session_voice.c:118 → voice_cloud.c:660-662 → voice_player.c:2270-2289 → async_play_url_internal（:586-612）的播放队列。该队列有本地 owner_generation，但不带服务 delivery_id、Impo turn_id 或该次 MCP id。
+ls.playback_control 的 STOP（voice_player.c:2438）只退出 MUSIC intent；不是精确对话 TTS 停止。voice_cloud_chat_stop 可取消当前语音 session，设备也有本地 app_player_stop(tts_player) 路径，但都不能直接冒充“停止某个 Impo 播放任务”的正式接口。
+on_tts_event（voice_player.c:2525-2546）从播放器收到 PLAYING/COMPLETED/STOPPED/ERROR：开始发无 payload 的 TTS_PLAYING，完成/停止/错误归并成无 payload 的 TTS_STOPED。补读 voice_cloud_msg.c 的订阅用于本地会话/空闲计时，已审查路径没有把含原因、任务 id 的终态回报给服务。
+因此若实物确实运行该固定实现，精确播放终态和任务取消很可能需要固件/协议补丁；仅由服务端按时长推算不能补成真实回执。已有局部 generation 防护应复用，不能宣称完全没有任何 owner 机制。
+
+五、能力矩阵与缺口分类
+
+能力 | 已有源码证据 | 本轮运行验证 | 缺口类型
+唯一身份/健康 | KV/chip did、版本+短 commit、连接状态字段 | 仅排除当前 LS26；未确认摩突突 | 缺实物与服务对应、正式服务接线
+MCP 目录 | initialize/tools/list/tools/call、编译工具表 | 无摩突突实时目录 | 缺单设备查询入口；若没有受保护 API，则需服务补丁
+软件音量读取/设置 | ls.get_device_info/ls.set_volume、设备 RAM getter | 未调用 | 已有能力尚未实测；不必先补固件 KV getter
+KV/实际增益/响度 | shell KV 读、异步播放器设定 | 未调用、未听测 | 独立后续验证；网络 KV getter 未确认
+狗动作 | 原动作表、队列、去抖与有条件安全门 | 未调用 | 已有能力尚未实测；需服务受理/结果接线；完成回执可能需协议补丁
+最终 ASR | 服务下行 iat/is_last、设备本地事件 | 无目标服务 final/admission 证据 | 缺服务最终文本接线；外部 owner/事件出口需服务补丁
+精确回复播放 | 对话 TTS URL 与音乐 URL 两条现有路径 | 无设备播放事件 | 缺精确回复入口；关联任务和真实远端回执可能需固件/协议补丁
+按任务取消/迟到隔离 | 局部 owner_generation、全局 cancel/MUSIC STOP | 未测 | 需服务 owner/fence；若固定固件一致还需协议/固件补丁
+断网/重启/Mac 关机 | 重连及采音缓冲清理源码 | 未测 | 缺目标现场验证；不由 ACK 可读或 Mac 进程成功推定
+
+六、复用现有框架的最小设计，仅提案
+
+identity：使用完整认证 tenant/product/device ID 和所有者范围建立独立 Motutu 映射；独立 SDK Identity、tokens、目录和账本。PID、型号、USB 名称、设备号后缀均不作为唯一执行路由。config.py 及 SDK identity 可复用，不迁移其他设备私有状态。
+runtime：新增 Motutu provider 的受限工厂入口，常在线服务单实例；将适配器连接、服务连接、设备上报和本次响应分开。配置仍保持 disabled，待后续授权实施；不启动空壳 Gadget 证明在线。
+core：复用 Registry、Journal、Controller 的授权、指纹、重复返回和 unknown 不重发。服务端还要将稳定 ActionID 持久映射到完整设备/当前连接 epoch/MCP id/参数摘要/deadline；Journal 记录了提交不能当设备结果。服务若无此合同则需要窄服务补丁，不能复制 LS26 的专用 scope 或把 debug API 当正式入口。
+chat：复用 ChatChannel 的 submit/subscribe 及请求关联；只在真实设备最终文本通过目标服务正式 admission 后使用。手工文本和日志抓取不作为输入。
+turns：复用现有 TurnReducer 的单活跃轮次、message parent、取消墓碑；增加 LSChat 连接 epoch、audio/utterance revision、owner 和播放 delivery 的映射属于未来接线。它的文本回复发出记录不是播放回执。
+Motutu provider：仅转换已核实的工具，首阶段拟 device.health 与 speaker.set_volume；health 结果明确软件 volume 和证据来源。G0/G1 未过，不写 provider、不改 manifest、不配对或注册产品。
+
+阶段边界：基础控制保持原语音编排；完整语音时再对单台设备、每个正式轮次冻结原服务/Impo 唯一 owner，取消与迟到结果跟随同一 owner。离线动作和在线工具由现有仲裁点统一决定是否执行，不同时触发。每台设备隔离凭据、会话、缓冲和播放队列。
+
+A 的成立条件：实物/当前服务/唯一认证会话对应，维护方确认可扩展权限，受保护 MCP 目录/查询入口可用，当前连接可以返回新设备响应。现缺这些证据，属于访问及归属阻塞，不等于判定服务不可扩展。
+B 的启动条件：A 经维护方或正式接口核实明确不能扩展。届时同协议专用服务至少需 Token/设备鉴权、LSChat WS/PCM 与 MCP 兼容、精确单设备路由、持久操作关联、ASR admission/唯一 owner、原设备播放/取消/回执和连接代次隔离。需核查设备地址配置及恢复办法；不直接改地址，更不以 B 回避固件播放回执缺口。8080 LAN 不作 V2.1 主线。
+
+七、下一轮一次软件音量实验，仅提案
+
+前置仅为 G0/G1 成立、合法实时 schema、独立请求关联与单设备正式调用权限；不捆绑 KV 持久性、重启保持或现场响度。
+先用新只读 id 取得软件音量 v。合法且 15–100 时取 v-5；11–14 时取 v-1；v<=10、值不合法或不能在 10–100 内小幅降低时停止，不改成升高实验。
+真实 Impo 产生一次原 invoke/request → 稳定 ActionID → 唯一 MCP id；以绝对百分比 intent=set、value=目标值字符串、unit=百分比派发一次。保存原参数、受理、设备原响应和连接 epoch。
+随后以独立的新 MCP 查询 id 调 ls.get_device_info(volume)，检查真实设备响应关联与新鲜度。只在 setter 有相符设备响应、独立读取为目标值时验收为“设备软件音量设定值控制与独立读回”。
+setter 超时先查原操作；仅账本提交为 submitted/unknown，不能写 completed。无法查明时保留 unknown，即使后来读到目标值也不凭此单独归因给本次操作；不换 ActionID/通道重发，不自动恢复旧值。
+KV 持久值、播放器增益应用、人工听感和重启保持另列后续实验。本轮未执行上述 setter 或 getter。
+
+八、下一步按三类集中列出
+
+现在可独立推进：已完成固定源码完整性检查、补读 11 个关键文件、现有 USB 目标排除、既有基础设施只读定位、协议差距与条件式最小设计；证据和所读清单已存新目录。没有以测试数量或服务响应代替实机验收。后续可据这些文件审阅接口提案，但 G0 前不实现/运行适配器。
+
+需要一次用户现场操作：提供摩突突当前开机/联网状态及可取得的非敏感设备信息。若没有现成记录，安排一次明确标记为“摩突突”的临时维护连接，再按只读白名单采集完整 ID、version 输出和云主机/环境/连接时间；不拔插或操作 LS26、不重配网、不重启。采集前先确认物理连接归属。启动代码可能记录鉴权字段，采集只保留诊断白名单，避免复制完整原始鉴权日志。当前物理状态问题尚待答复。
+
+需要账号或服务访问：当前准确缺口是实际 LSChat 服务归属、维护/部署入口、目标设备正式查询 scope 与扩展权限。已有 Git 权限可读源码；已查看的 ACK 元数据未建立目标服务对应；用户确认暂不知道维护方。可将本报告交给原固件交付方，请其提供该实物所用环境、受保护管理入口、认证设备 ID 与会话、只读工具查询方式，以及能否加独立 Motutu 适配；不要求把密码、SID 或 token 贴到聊天中。不猜内部接口、不遍历设备、不开放 debug 到公网。
+
+验收分层：本轮完成源码静态审查与文件完整性核验，真实基础设施只读访问只作为服务定位证据。模拟验证、真实 Impo 协议、摩突突设备执行/独立读回、播放事件、人工听测、Mac 关机运行均未执行。摩突突仍 enabled=false、route=unconfirmed、commands=[]；其调查阻塞不影响 LS26 继续推进。

@@ -1,0 +1,388 @@
+Half-Talking 对话状态机方案
+板2网络压力收敛、AEC 软回采可行性与服务端协议映射
+方案结论先以半双工上传门控解决“播放期间持续上行”造成的网络与协议压力；板2采用 AP 播放 PCM 软回采作为 AEC 参考是可行的，但它属于全双工能力增强，不能修复真实的 Wi-Fi 射频掉线。
+项目
+内容
+基线分支
+mtt1.1（当前工作树基线）
+实现分支
+mtt1.0-half-talking
+目标版型
+arcs_mini_v2_1 / 板2
+客户端外部状态
+IDLE / LISTENING / SPEAKING
+协议依据
+阿里云灵芯 Voice-in Voice-out Full Duplex API
+文档日期
+2026-09-06
+ 
+适用范围：设备端 Lingxin WebSocket 会话、录音上行、TTS 下行播放、本地唤醒词中断及板2 AEC 参考链路。
+1. AEC 与“网络老断开”的关系
+一句话判断AEC 不会直接导致或修复 Wi-Fi 的 beacon lost、关联断开、RSSI 变差或 RF 校准异常；但 AEC 缺失/失效会让扬声器回声被当作用户语音持续上传，引发假打断、ASR 污染、发送队列堆积和 WebSocket 超时，表现上会像“云端不回复/链路卡死”。
+1.1 必须分层判断
+现象/日志
+AEC 相关性
+判断与动作
+wifi beacon lost / disassoc / RSSI 显著下降
+无直接因果
+优先查天线、匹配、地平面、屏蔽、供电噪声与 RF 校准
+TXDPD / TXDC / RF IQ out of range
+无直接因果
+属于射频校准/硬件路径，不应归因于语音算法
+TTS 播放时 ASR 又识别出设备自己的声音
+高度相关
+检查 AEC 参考、延时、增益、ERLE 和双讲策略
+播放期间上行持续增长、发送队列满、WS ping 超时
+间接相关
+半双工先停上行；全双工再校准 AEC
+Wi-Fi 在线但 task_started/TTS 长时间不来
+可能相关也可能是协议
+按 task_id、事件时序、首包超时逐层定位
+ 
+1.2 板2的当前硬件含义
+板2原理图中 R12/R13 为 DNP，断开了模拟扬声器硬回采与 MIC1 的并联路径；这是双麦版型的正确人口配置。
+R35/R36 应保持 0 Ω，使第二只真实麦克风接入 ADC 右声道。R12/R13 若误焊，会把扬声器硬 AEC 网络与 MIC1 并联，反而破坏双麦输入。
+因此板2应使用数字播放 PCM 的软回采作为 ACOMP 的 far-end reference，而不是恢复 R12/R13。
+2. AP 软回采 AEC：可行，但要分清边界
+当前仓库已经具备软件回采链路，不需要从零实现：DAC 播放 PCM 被复制为 echo reference，与 MIC0 合成为 ACOMP 输入；MIC0/MIC1 原始双通道仍可供 TDOA 使用。
+层级
+当前实现/配置
+结论
+驱动
+CONFIG_LISA_AUDIO_PLAY_SOFT_ECHO
+复制播放数据，不占用硬回采 DMA3
+版型
+boards/arcs_mini_v2_1/overlay.conf 已设为 y
+构建必须显式选择 arcs_mini_v2_1
+算法输入
+app_wakeup.c 将 MIC0 + playback soft-ref 送入 ACOMP
+软参考可供现有单麦 AEC 使用
+降级
+软参考缺失/不足时使用零参考并打印告警
+可运行，但 AEC 退化
+并行能力
+MIC0/MIC1 原始数据继续用于 TDOA
+不与双麦 ADC 右通道争用
+ 
+2.1 软回采能做什么
+提供精确的“设备实际送入 DAC 的数字播放信号”，避免模拟回采电阻网络和 DMA3 冲突。
+在播放时抑制远端 TTS 泄漏，提高本地 KWS、VAD 和云端 ASR 的可用性，为全双工打断提供基础。
+2.2 软回采不能自动解决什么
+它只提供 far-end reference，不等于 AEC 已经调好；扬声器、功放、腔体、麦克风和空气传播形成的非线性/延时仍需算法自适应。
+必须校准参考与麦克风的时延、采样率一致性、增益和削顶；还要测试近端说话与远端播放同时出现时的 double-talk。
+它不能改善天线效率、RF 校准或 Wi-Fi RSSI，也不能替代网络重连和 WebSocket 超时治理。
+建议路线短期发布使用本分支的 half-talking；并行保留 arcs_mini_v2_1 的软回采做全双工实验。全双工上线门槛至少包括 ERLE、双讲可懂度、误打断率、CPU/内存余量和弱网长稳。
+3. 客户端外部状态与不变量
+状态
+WebSocket
+麦克风到云端
+本地 KWS
+关键不变量
+IDLE
+断开
+禁止
+开启
+仅唤醒词可发起新会话
+LISTENING
+连接
+仅 CAPTURING 允许
+开启
+task_started 前不得发二进制音频
+SPEAKING
+连接
+禁止
+开启
+普通语音丢弃；仅唤醒词触发中断
+ 
+3.1 内部子状态
+外部三个状态足够给业务使用，但实现需要下列子状态隔离异步回调和网络竞态：
+外部状态
+内部子状态
+说明
+IDLE
+DISCONNECTED
+无 task、无 WebSocket、云端上传门关闭
+LISTENING
+WS_CONNECTING
+建立 TLS/WebSocket，尚不可录音上行
+LISTENING
+TASK_STARTING
+已发 start_task，等待 task_started
+LISTENING
+CAPTURING
+唯一允许音频上行的子状态
+LISTENING
+WAIT_RESPONSE
+ASR 已结束，录音已停，等待下行音频
+SPEAKING
+PLAYING
+下行音频已到并开始播放
+SPEAKING
+ROUND_DRAIN
+task_ended 与本地播放完成尚未同时满足
+SPEAKING
+INTERRUPTING
+唤醒词中断，停止播放并终止旧 task
+IDLE
+CLOSING
+terminate/close 收尾，完成后才发布 IDLE
+ 
+3.2 主流程
+阶段 1
+阶段 2
+阶段 3
+阶段 4
+阶段 5
+IDLE本地唤醒
+连接 WSstart_task
+LISTENING上传语音
+WAIT_RESPONSE停止上行
+SPEAKING播放完成后新一轮
+ 
+状态所有权所有网络、录音、播放器和 KWS 回调只投递事件；由一个状态机执行上下文串行修改状态。禁止多个回调直接同时操作 recorder / player / websocket。
+4. 状态转换规则
+当前
+事件/条件
+动作
+下一状态
+IDLE
+本地唤醒词
+创建 WS；连接成功后发送 start_task
+LISTENING/WS_CONNECTING
+WS_CONNECTING
+WS connected
+发送一次 start_task，生成新 task_id/epoch
+TASK_STARTING
+TASK_STARTING
+task_started
+开启最终上传门；启动录音发送
+CAPTURING
+TASK_STARTING
+5–8 s 超时/错误
+关闭 WS、清队列、上报失败
+IDLE
+CAPTURING
+本地 speech→silence 800 ms
+停止录音；发送一次 end_audio
+WAIT_RESPONSE
+CAPTURING
+服务端 asr_ended
+立即关上传门；异步停录；end_audio 幂等
+WAIT_RESPONSE
+CAPTURING
+audio_response_start
+只作停上传兜底，不宣告 SPEAKING
+WAIT_RESPONSE
+CAPTURING/WAIT_RESPONSE
+当前 task 首个有效音频包
+关上传门；初始化/喂播放器
+SPEAKING/PLAYING
+SPEAKING
+普通麦克风语音
+本地可检测，但不入云端发送队列
+SPEAKING
+SPEAKING
+本地唤醒词
+停播放、清旧队列、terminate_task 一次
+INTERRUPTING
+INTERRUPTING
+task_terminated 或 1–1.5 s 超时
+新 task_id；复用健康 WS 发 start_task
+TASK_STARTING
+SPEAKING
+task_ended + 播放完成
+新一轮 start_task；task_started 后再开上传
+TASK_STARTING→CAPTURING
+CAPTURING
+7 s 未检测到语音
+vad_exit；终止 task；关闭 WebSocket
+CLOSING→IDLE
+任意在线态
+WS 错误/关闭
+关上传门、停录/停播、清理 handler
+IDLE
+ 
+注意：LISTENING→SPEAKING 不能由 asr_ended 单独触发。asr_ended 只证明一句话识别结束，服务端仍可能进行 Agent 推理、工具调用或最终不产生音频。SPEAKING 的确定信号是当前 task 的首个有效下行音频包（播放器真正 PLAYING 可作为 UI 的更晚确认）。
+5. 与阿里云服务端的交互协议
+参考文档：Voice-in Voice-out App Full Duplex API
+5.1 文档图片对应的 1–20 步（经 URL 与事件名核对）
+1 设备请求 WebSocket 建连。
+2 服务端确认 WebSocket 建连。
+3 设备发送 start_task（每轮使用唯一 task_id）。
+4 服务端发送 task_started；从此刻设备才可发送二进制音频。
+5–6 设备持续发送音频流；half-talking 仅在 CAPTURING 执行。
+7 服务端发送 asr_ended：ASR 句末，不代表 TTS 已开始；客户端关闭上行并进入 WAIT_RESPONSE。
+8 若触发服务端打断，服务端发送 task_interrupted；处理必须幂等。
+9 服务端执行 Agent Flow / 指令识别。
+10 服务端执行 TTS。
+11–12 服务端推送音频流 01/02；首个当前 task 音频包触发 SPEAKING。
+13 服务端穿插发送一次 text_output，可能包含 ASR、指令识别或 Agent 输出文本。
+14–15 服务端继续推送音频流 03/…；客户端只下行播放，不上传普通语音。
+16 服务端发送 task_ended；需与本地播放完成做双条件汇合。
+17 任意阶段设备可发送 terminate_task（例如 SPEAKING 中检测到唤醒词）。
+18 服务端发送 task_terminated；重复/迟到确认按 task_id + epoch 丢弃。
+19 进入 IDLE 时设备请求关闭 WebSocket。
+20 服务端/底层确认关闭；资源清理完成后才对外发布 IDLE。
+5.2 事件优先级
+事件
+用途
+是否进入 SPEAKING
+task_started
+打开本轮上行门
+否
+asr_ended
+句末，停止上行，进入 WAIT_RESPONSE
+否
+audio_response_start
+服务端将产生音频的预告/兜底停上行
+否
+首个有效下行音频包
+实际 TTS 数据到达
+是
+播放器 PLAYING
+UI/外设确认声音已输出
+已是 SPEAKING
+task_ended
+云端任务结束
+不能单独结束 SPEAKING
+ 
+6. 防竞态、幂等与超时
+6.1 本轮标识
+task_id：服务端协议范围。每次 start_task 必须新建，旧 task 的任何事件不得改变当前状态。
+epoch/generation：客户端本地范围。每次唤醒、中断重开或连接重建递增，用于丢弃晚到的录音帧、播放回调和定时器。
+6.2 一次性动作
+动作
+幂等标志
+原则
+停止上传
+upload_stop_requested
+asr_ended / task_interrupted / 首音频包只能命中一次
+发送 end_audio
+audio_sending + 状态门
+录音关闭回调统一发送，重复调用无副作用
+结束下行流
+audio_stream_end_done
+last_frame / audio_response_end / task_ended 任一先到只结束一次
+terminate_task
+terminate_sent
+一次中断只发一次；超时后本地继续收敛
+进入下一轮
+task_ended_seen + playback_done
+两个条件都满足后执行一次 start_task
+ 
+6.3 推荐超时
+等待项
+建议值
+超时动作
+WebSocket 连接
+8–10 s
+关闭连接并回 IDLE；允许下一次唤醒重试
+task_started
+5–8 s（当前实现 4 s）
+判为初始化失败，销毁不可复用 handler
+LISTENING 无语音
+7 s
+vad_exit + 关闭 WS，回 IDLE
+说话后静音
+800 ms（可调 800–1200 ms）
+停止上行，进入 WAIT_RESPONSE
+等待首个 TTS 音频
+15 s
+记录服务端超时；终止 task 后回 IDLE
+terminate_task 确认
+1–1.5 s
+本地强制清理旧轮，创建新 task
+单轮录音硬上限
+30 s
+停止/退出，防无限上传
+ 
+最终发送门即使录音已经异步停止，发送队列里仍可能残留旧 PCM。因此必须在 hook_websocket_send_binary() 前再检查 upload_allowed；离开 CAPTURING 后直接丢弃残帧。
+7. 本分支的落地实现
+分支 mtt1.0-half-talking 已实现以下最小闭环，保持现有 SDK 状态机结构，不做破坏性重写：
+文件
+变更
+src/server/Kconfig
+新增 LINGXIN_HALF_TALKING 与 7 s 无语音超时配置
+apps/arcs-mini/prj.conf
+默认启用 half-talking，保留本地 VAD 上传前门为关闭
+protocol_manager.c
+task_started 开上传门；asr_ended/响应开始/首音频关门；二进制发送前二次门控；重复停录幂等
+chat_state_machine.c
+首个 TTS 包抢先到达时直接收敛到 Download_Play，避免停录回调二次初始化播放器
+lingxin_audio_adapter.c
+无语音 7 s 自动 vad_exit；说话后静音仍使用 800 ms 句末
+state_task_complete_strategies.c
+half-talking 的 vad_exit 走完整 Exit，确保 IDLE 时 WebSocket 已断开
+ 
+7.1 构建与版型要求
+必须使用板2版型构建命令必须带 -DBOARD=arcs_mini_v2_1。否则普通 arcs_mini 的最终 .config 会选择 ECHO_NONE，AP 软回采不会进入 ACOMP。
+Windows 验证命令：.\build.ps1 -S .\apps\arcs-mini -B build-half-talking -DBOARD=arcs_mini_v2_1
+本次构建结果：通过；最终 .config 同时包含 CONFIG_LINGXIN_HALF_TALKING=y、CONFIG_LINGXIN_IDLE_NO_SPEECH_TIMEOUT_MS=7000、CONFIG_LISA_AUDIO_PLAY_SOFT_ECHO=y。
+7.2 设计取舍
+本地幅值 VAD 用于句末和无语音超时；CONFIG_LINGXIN_LOCAL_VAD_UPLOAD_GATE 仍保持 n，避免安静语音在上传入口被永久过滤。
+asr_ended 是正常的上行截止信号；audio_response_start 和首音频包是异常协议序列的兜底。
+真正的 SPEAKING 仍由有效下行音频触发，避免 Agent 只返回文本或工具结果时错误进入播放态。
+SPEAKING 中普通语音不上传，但本地唤醒算法持续运行，因此仍能用唤醒词打断。
+8. 测试计划与验收标准
+8.1 功能用例
+编号
+场景
+预期
+F01
+IDLE 唤醒
+新建 WS；task_started 前 0 个二进制上行包
+F02
+正常说一句话
+speech→800 ms silence 停录；只发一次 end_audio
+F03
+先到 asr_ended
+立即关闭上传；仍停留 WAIT_RESPONSE
+F04
+无 asr_ended，直接来 TTS
+首包不丢；上传门关闭；正常播放
+F05
+TTS 播放时普通说话
+云端上行计数不增长；播放不中断
+F06
+TTS 播放时说唤醒词
+播放器停止；terminate_task 一次；新 task 正常启动
+F07
+task_ended 早于播放完成
+等待播放器完成后才开启下一轮
+F08
+播放完成早于 task_ended
+保持 ROUND_DRAIN，收到 task_ended 后下一轮
+F09
+LISTENING 7 s 无人说话
+task/WS 完整退出，最终 IDLE 且 disconnected
+F10
+旧 task 迟到包/事件
+因 task_id/epoch 不匹配被丢弃，不污染新轮
+ 
+8.2 AEC 与网络长稳
+AEC：播放粉红噪声/语音，记录 far-end reference、麦克风原始信号和 AEC 输出；统计 ERLE、残余回声、近端语音衰减和 double-talk 可懂度。
+网络：分别做 30/60/120 分钟连续对话；记录 Wi-Fi RSSI、beacon lost/disassoc、WebSocket close code、ping RTT、发送队列深度、上/下行字节数和堆内存最低水位。
+对照组：half-talking 与 soft-echo full-duplex 使用同一台板2、同一 AP、同一距离和同一 TTS 音量，禁止把射频掉线与应用层假打断混为一类。
+8.3 发布门槛
+指标
+Half-talking 门槛
+Full-duplex 软 AEC 门槛
+播放期间普通语音上行
+0 包
+允许，但回声不得触发误打断
+首个 TTS 包丢失
+0 次
+0 次
+重复 end/terminate
+0 次副作用
+0 次副作用
+无语音退出
+7 s 左右，WS 已关闭
+按产品策略
+长稳
+至少 2 h 无死锁/泄漏
+至少 2 h，另满足 ERLE 与双讲指标
+真实 Wi-Fi 掉线
+需独立修复 RF/供电问题
+需独立修复 RF/供电问题
+ 

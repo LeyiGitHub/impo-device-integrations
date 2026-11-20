@@ -1,0 +1,43 @@
+{
+    "target": "esp32s3",
+    "builds": [
+        {
+            "name": "m5stack-core-s3",
+            "sdkconfig_append": [
+                "CONFIG_SPIRAM_MODE_QUAD=y",
+                "CONFIG_CAMERA_GC0308=y",
+                "CONFIG_CAMERA_GC0308_AUTO_DETECT_DVP_INTERFACE_SENSOR=y",
+                "CONFIG_CAMERA_GC0308_DVP_YUV422_320X240_20FPS=y",
+                "CONFIG_USE_ESP_MOBILE_BRIDGE=y",
+                "CONFIG_ESP_MOBILE_BRIDGE_URL=\"ws://192.168.31.200:9988/\"",
+                "CONFIG_ESP_MOBILE_BRIDGE_PINNED_SERVER_ID=\"\"",
+                "CONFIG_ESP_MOBILE_BRIDGE_DISCOVERY=y",
+                "CONFIG_ESP_MOBILE_BRIDGE_DISCOVERY_PORT=9989",
+                "CONFIG_ESP_MOBILE_BRIDGE_DISCOVERY_TIMEOUT_MS=500",
+                "CONFIG_ESP_MOBILE_BRIDGE_NTP_SERVER=\"ntp.aliyun.com\"",
+                "CONFIG_ESP_MOBILE_BRIDGE_TIMEZONE_OFFSET_MINUTES=480",
+                "CONFIG_ESP_MOBILE_BRIDGE_PROTOCOL_VERSION=1",
+                "CONFIG_RESPEAKER_REMOTE_MIC_BRIDGE=y",
+                "CONFIG_RESPEAKER_REMOTE_MIC_PORT=17777",
+                "CONFIG_RESPEAKER_REMOTE_MIC_CONTROL_PORT=17778",
+                "CONFIG_USE_AFE_WAKE_WORD=n",
+                "CONFIG_USE_CUSTOM_WAKE_WORD=y",
+                "CONFIG_CUSTOM_WAKE_WORD=\"xiao tu dou\"",
+                "CONFIG_CUSTOM_WAKE_WORD_DISPLAY=\"小土豆\"",
+                "CONFIG_CUSTOM_WAKE_WORD_THRESHOLD=20",
+                "CONFIG_SEND_WAKE_WORD_DATA=n",
+                "CONFIG_USE_ESP_MOBILE_BRIDGE=y",
+                "CONFIG_ESP_MOBILE_BRIDGE_URL=\"ws://192.168.31.200:9988/\"",
+                "CONFIG_ESP_MOBILE_BRIDGE_PINNED_SERVER_ID=\"\"",
+                "CONFIG_ESP_MOBILE_BRIDGE_DISCOVERY=y",
+                "CONFIG_ESP_MOBILE_BRIDGE_DISCOVERY_PORT=9989",
+                "CONFIG_ESP_MOBILE_BRIDGE_DISCOVERY_TIMEOUT_MS=500",
+                "CONFIG_ESP_MOBILE_BRIDGE_NTP_SERVER=\"ntp.aliyun.com\"",
+                "CONFIG_ESP_MOBILE_BRIDGE_TIMEZONE_OFFSET_MINUTES=480",
+                "CONFIG_ESP_MOBILE_BRIDGE_PROTOCOL_VERSION=1",
+                "CONFIG_SR_MN_CN_NONE=n",
+                "CONFIG_SR_MN_CN_MULTINET7_QUANT=y"
+            ]
+        }
+    ]
+}

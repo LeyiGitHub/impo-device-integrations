@@ -1,0 +1,29 @@
+{
+  "tag": "v2026.11.20",
+  "artifacts": [
+    {
+      "file": "ARCS-SDK-ls26-76ce8f9b.zip",
+      "bytes": 508174923,
+      "sha256": "63f575d38137466ccc6d6922c85fecef230d3fec0fb1faf5e75e18f4bc5b8b25",
+      "url": "https://github.com/LeyiGitHub/impo-device-integrations/releases/download/v2026.11.20/ARCS-SDK-ls26-76ce8f9b.zip"
+    },
+    {
+      "file": "ARCS-SDK-motutu-48a611fe.zip",
+      "bytes": 358094613,
+      "sha256": "1e10465e6d28ddf2a92b12382ceb820b78cd1da252fb43a11b74ea0ad5abe1af",
+      "url": "https://github.com/LeyiGitHub/impo-device-integrations/releases/download/v2026.11.20/ARCS-SDK-motutu-48a611fe.zip"
+    },
+    {
+      "file": "ESP-IDF-v6.0.1-local-source-cache.tar.gz",
+      "bytes": 66604401,
+      "sha256": "6db388a7840d8836250e4842ea9d36086a8e96b2f0074204144f889f912b825a",
+      "url": "https://github.com/LeyiGitHub/impo-device-integrations/releases/download/v2026.11.20/ESP-IDF-v6.0.1-local-source-cache.tar.gz"
+    },
+    {
+      "file": "IMPO-Hardware-DevKit-20261119.zip",
+      "bytes": 171574933,
+      "sha256": "6d9debf7ff72bcd66342563ce03bf9861a578bffe70bcf9f6e3298a3cc33794c",
+      "url": "https://github.com/LeyiGitHub/impo-device-integrations/releases/download/v2026.11.20/IMPO-Hardware-DevKit-20261119.zip"
+    }
+  ]
+}

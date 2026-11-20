@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "device-gateway.fullname" . }}-config
+  labels:
+    {{- include "device-gateway.labels" . | nindent 4 }}
+data:
+  DEVICE_GATEWAY_ENV: {{ .Values.deviceGateway.config.env | quote }}
+  DEVICE_GATEWAY_DEV_CONSOLE_ENABLED: {{ .Values.deviceGateway.config.devConsoleEnabled | quote }}
+  DEVICE_GATEWAY_DEV_CONSOLE_SHARED_CANVAS_URL: {{ .Values.deviceGateway.config.devConsoleSharedCanvasUrl | quote }}
+  DEVICE_GATEWAY_SHARED_CANVAS_DEVICE_ID: {{ .Values.deviceGateway.config.sharedCanvasDeviceId | quote }}
+  DEVICE_GATEWAY_ADDR: {{ .Values.deviceGateway.config.addr | quote }}
+  DEVICE_GATEWAY_PUBLIC_BASE_URL: {{ .Values.deviceGateway.config.publicBaseUrl | quote }}
+  DEVICE_GATEWAY_PRODUCT_ID: {{ .Values.deviceGateway.config.productId | quote }}
+  DEVICE_GATEWAY_DEVICE_LOOKUP_TIMEOUT_SECONDS: {{ .Values.deviceGateway.config.deviceLookupTimeoutSeconds | quote }}
+  DEVICE_GATEWAY_LOG_FILE: {{ .Values.deviceGateway.config.logFile | quote }}
+  DEVICE_GATEWAY_LOG_LEVEL: {{ .Values.deviceGateway.config.logLevel | quote }}
+  DEVICE_GATEWAY_TOKEN_TTL_SECONDS: {{ .Values.deviceGateway.config.tokenTtlSeconds | quote }}
+  DEVICE_GATEWAY_CURTIME_SKEW_SECONDS: {{ .Values.deviceGateway.config.curtimeSkewSeconds | quote }}
+  DEVICE_GATEWAY_ALLOW_INSECURE_REGISTERED_DEVICE_AUTH: {{ .Values.deviceGateway.config.allowInsecureRegisteredDeviceAuth | quote }}
+  DEVICE_GATEWAY_ACCEPT_EXPIRED_ROBOT_TOKENS: {{ .Values.deviceGateway.config.acceptExpiredRobotTokens | quote }}
+  DEVICE_GATEWAY_XIAOZHI_OTA_BOOTSTRAP_ENABLED: {{ .Values.deviceGateway.config.xiaozhiOtaBootstrapEnabled | quote }}
+  DEVICE_GATEWAY_WAKE_WORD_RESOURCE_BASE_URL: {{ .Values.deviceGateway.config.wakeWordResourceBaseUrl | quote }}
+  DEVICE_GATEWAY_WAKE_WORD_RESOURCE_TIMEOUT_SECONDS: {{ .Values.deviceGateway.config.wakeWordResourceTimeoutSeconds | quote }}
+  DEVICE_GATEWAY_ICO_DECODE_TIMEOUT_SECONDS: {{ .Values.deviceGateway.config.icoDecodeTimeoutSeconds | quote }}
+  DEVICE_GATEWAY_WEBSOCKET_PING_INTERVAL_SECONDS: {{ .Values.deviceGateway.config.websocketPingIntervalSeconds | quote }}
+  DEVICE_GATEWAY_WEBSOCKET_PONG_TIMEOUT_SECONDS: {{ .Values.deviceGateway.config.websocketPongTimeoutSeconds | quote }}
+  DEVICE_GATEWAY_WEBSOCKET_RESUME_GRACE_SECONDS: {{ .Values.deviceGateway.config.websocketResumeGraceSeconds | quote }}
+  DEVICE_GATEWAY_TTS_DELIVERY_MODE: {{ .Values.deviceGateway.config.ttsDeliveryMode | quote }}
+  DEVICE_GATEWAY_FORCE_CONTINUOUS_INTERACTION: {{ .Values.deviceGateway.config.forceContinuousInteraction | quote }}
+  DEVICE_GATEWAY_AGENT_ENABLED: {{ .Values.deviceGateway.config.agentEnabled | quote }}
+  DEVICE_GATEWAY_AGENT_GRPC_ADDRESS: {{ .Values.deviceGateway.config.agentGrpcAddress | quote }}
+  DEVICE_GATEWAY_AGENT_MANAGEMENT_URL: {{ .Values.deviceGateway.config.agentManagementUrl | quote }}
+  DEVICE_GATEWAY_AGENT_WORKLOAD_ID: {{ .Values.deviceGateway.config.agentWorkloadId | quote }}
+  DEVICE_GATEWAY_AGENT_ID: {{ .Values.deviceGateway.config.agentId | quote }}
+  DEVICE_GATEWAY_AGENT_CONTRACT_VERSION: {{ .Values.deviceGateway.config.agentContractVersion | quote }}
+  DEVICE_GATEWAY_AGENT_REQUEST_TIMEOUT_SECONDS: {{ .Values.deviceGateway.config.agentRequestTimeoutSeconds | quote }}
+  DEVICE_GATEWAY_AGENT_OPEN_ATTEMPTS: {{ .Values.deviceGateway.config.agentOpenAttempts | quote }}
+  DEVICE_GATEWAY_AGENT_CIRCUIT_BREAKER_THRESHOLD: {{ .Values.deviceGateway.config.agentCircuitBreakerThreshold | quote }}
+  DEVICE_GATEWAY_AGENT_CIRCUIT_BREAKER_COOLDOWN_SECONDS: {{ .Values.deviceGateway.config.agentCircuitBreakerCooldownSeconds | quote }}
+{{ if .Values.deviceGateway.agentTLS.enabled }}
+  DEVICE_GATEWAY_AGENT_TLS_CA_FILE: {{ printf "%s/ca.crt" .Values.deviceGateway.agentTLS.mountPath | quote }}
+  DEVICE_GATEWAY_AGENT_TLS_CERT_FILE: {{ printf "%s/tls.crt" .Values.deviceGateway.agentTLS.mountPath | quote }}
+  DEVICE_GATEWAY_AGENT_TLS_KEY_FILE: {{ printf "%s/tls.key" .Values.deviceGateway.agentTLS.mountPath | quote }}
+  DEVICE_GATEWAY_AGENT_TLS_SERVER_NAME: {{ .Values.deviceGateway.agentTLS.serverName | quote }}
+{{ else }}
+  DEVICE_GATEWAY_AGENT_TLS_CA_FILE: ""
+  DEVICE_GATEWAY_AGENT_TLS_CERT_FILE: ""
+  DEVICE_GATEWAY_AGENT_TLS_KEY_FILE: ""
+  DEVICE_GATEWAY_AGENT_TLS_SERVER_NAME: ""
+{{ end }}
+  DEVICE_GATEWAY_AGENT_SERVICE_URL: {{ .Values.deviceGateway.config.agentServiceUrl | quote }}
+  DEVICE_GATEWAY_CONSUMER_SERVICE_URL: {{ .Values.deviceGateway.config.consumerServiceUrl | quote }}
+  DEVICE_GATEWAY_AUTO_BIND_CONSUMER_DEVICE: {{ .Values.deviceGateway.config.autoBindConsumerDevice | quote }}
+  DEVICE_GATEWAY_AUDIO_VAD_URL: {{ .Values.deviceGateway.config.audioVADUrl | quote }}
+  DEVICE_GATEWAY_EASY_TURN_V2_URL: {{ .Values.deviceGateway.config.easyTurnV2Url | quote }}
+  DEVICE_GATEWAY_PHASE6_MODE: {{ .Values.deviceGateway.config.phase6Mode | quote }}
+  DEVICE_GATEWAY_PHASE6_SPEECH_IDENTITY_GRPC_ADDRESS: {{ .Values.deviceGateway.config.phase6SpeechIdentityGrpcAddress | quote }}
+  DEVICE_GATEWAY_PHASE6_SPEECH_IDENTITY_HTTP_URL: {{ .Values.deviceGateway.config.phase6SpeechIdentityHttpUrl | quote }}
+  DEVICE_GATEWAY_PHASE6_SPEECH_IDENTITY_GRPC_SECURITY_MODE: {{ .Values.deviceGateway.config.phase6SpeechIdentityGrpcSecurityMode | quote }}
+  DEVICE_GATEWAY_PHASE6_SPEECH_SYNTHESIS_GRPC_ADDRESS: {{ .Values.deviceGateway.config.phase6SpeechSynthesisGrpcAddress | quote }}
+  DEVICE_GATEWAY_PHASE6_SPEECH_SYNTHESIS_GRPC_SECURITY_MODE: {{ .Values.deviceGateway.config.phase6SpeechSynthesisGrpcSecurityMode | quote }}
+  DEVICE_GATEWAY_PHASE6_REQUEST_TIMEOUT_SECONDS: {{ .Values.deviceGateway.config.phase6RequestTimeoutSeconds | quote }}
+  DEVICE_GATEWAY_PHASE6_SEMANTIC_EOU_URL: {{ .Values.deviceGateway.config.phase6SemanticEouUrl | quote }}
+  DEVICE_GATEWAY_PHASE6_SEMANTIC_EOU_TIMEOUT_MS: {{ .Values.deviceGateway.config.phase6SemanticEouTimeoutMs | quote }}
+  DEVICE_GATEWAY_PHASE6_SEMANTIC_EOU_WEAK_HOLD_MS: {{ .Values.deviceGateway.config.phase6SemanticEouWeakHoldMs | quote }}
+  DEVICE_GATEWAY_PHASE6_SEMANTIC_EOU_STRONG_HOLD_MS: {{ .Values.deviceGateway.config.phase6SemanticEouStrongHoldMs | quote }}
+  DEVICE_GATEWAY_PHASE6_SEMANTIC_EOU_HOLD_MAX_MS: {{ .Values.deviceGateway.config.phase6SemanticEouHoldMaxMs | quote }}
+  DEVICE_GATEWAY_CHAT_AUDIO_MAX_PCM_BYTES: {{ .Values.deviceGateway.config.chatAudioMaxPcmBytes | quote }}
+  DEVICE_GATEWAY_EMOJI_SEARCH_BASE_URL: {{ .Values.deviceGateway.config.emojiSearchBaseUrl | quote }}
+  DEVICE_GATEWAY_EMOJI_SEARCH_TIMEOUT_SECONDS: {{ .Values.deviceGateway.config.emojiSearchTimeoutSeconds | quote }}

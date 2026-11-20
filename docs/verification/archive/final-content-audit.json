@@ -1,0 +1,12 @@
+{
+  "stage_files_checked": 8771,
+  "known_credential_literals_checked": 8,
+  "findings": [],
+  "upstream_private_key_fixture_paths": [
+    "04_sdks/impo-gadget-sdk/esp32/dev_signing_key.pem"
+  ],
+  "container_layer_files_checked": 5895,
+  "container_credential_findings": [],
+  "state_files_included": false,
+  "firmware_private_key_header_detections": "PEM parser markers only; no complete PEM private-key block found"
+}

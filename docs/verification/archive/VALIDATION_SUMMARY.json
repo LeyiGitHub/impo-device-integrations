@@ -1,0 +1,33 @@
+{
+  "date": "2026-11-19",
+  "timezone": "Asia/Shanghai",
+  "hardware_operations_performed": false,
+  "firmware_full_rebuild_performed": false,
+  "core_tests": {
+    "total": 80,
+    "passed": 78,
+    "skipped": 2,
+    "failed": 0,
+    "skipped_reason": "Linux peer-credential APIs unavailable on macOS"
+  },
+  "offline_sdk_restoration": {
+    "cube_wifi": "passed",
+    "cube_cellular": "passed",
+    "base": "f554294432dc0af7c5aadbbfa916e5b212f5503c"
+  },
+  "ls26_archive_installer": "passed on a scratch copy of the required source contracts",
+  "container_cli": "passed with --network none and --help; no device config mounted",
+  "container_export": "Linux amd64 docker save; pinned deployed digest",
+  "packaging_adjustments": [
+    "LS26 installer supports a verified source archive without Git metadata",
+    "Extension CMakeLists.txt is included",
+    "Required native SDK labs/zig/adapter is retained"
+  ],
+  "firmware_exclusion": "Reference LS26 CP contained an embedded credential literal; excluded; sanitized source provided",
+  "not_verified": [
+    "Fresh full firmware builds",
+    "Physical scenarios left incomplete in the completed-work overview",
+    "Long-term stability or production deployment"
+  ],
+  "documentation_revision": "2026-11-19 completed-work archive"
+}

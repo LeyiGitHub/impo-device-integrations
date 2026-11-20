@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "grants": [
+    {
+      "grant_id": "REPLACE_WITH_STABLE_GRANT_ID",
+      "user_id": "REPLACE_WITH_VERIFIED_LIFELIKE_ACCOUNT",
+      "tenant_id": "REPLACE_WITH_VERIFIED_TENANT",
+      "product_id": "REPLACE_WITH_VERIFIED_CLOUD_PRODUCT",
+      "device_id": "REPLACE_WITH_VERIFIED_CANONICAL_DEVICE",
+      "robot_device_id": "REPLACE_WITH_VERIFIED_FIRMWARE_ID",
+      "source_node_id": "REPLACE_WITH_EXISTING_IMPO_NODE",
+      "token_sha256": "",
+      "verified_at": "",
+      "expires_at": "",
+      "allow_volume_set": false,
+      "allow_speech_say": false
+    }
+  ]
+}

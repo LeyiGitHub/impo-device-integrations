@@ -1,0 +1,29 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "device-gateway.fullname" . }}
+  labels:
+    {{- include "device-gateway.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className | quote }}
+  rules:
+    - http:
+        paths:
+          {{- range .Values.ingress.paths }}
+          - path: {{ .path }}
+            pathType: {{ .pathType }}
+            backend:
+              service:
+                name: {{ include "device-gateway.fullname" $ }}
+                port:
+                  number: {{ $.Values.deviceGateway.service.port }}
+          {{- end }}
+      {{- if and .Values.ingress.host (ne .Values.ingress.host "*") }}
+      host: {{ .Values.ingress.host | quote }}
+      {{- end }}
+{{- end }}

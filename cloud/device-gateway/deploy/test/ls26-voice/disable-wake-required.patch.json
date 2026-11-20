@@ -1,0 +1,19 @@
+{
+  "spec": {
+    "template": {
+      "spec": {
+        "containers": [
+          {
+            "name": "gateway",
+            "env": [
+              {
+                "name": "DEVICE_GATEWAY_WAKE_REQUIRED_DEVICE_IDS",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,150 @@
+image:
+  registry: registry.example.com
+  namespace: yxcj
+  repository: device-gateway
+  tag: dev
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+ingress:
+  enabled: true
+  className: alb
+  host: "*"
+  annotations:
+    alb.ingress.kubernetes.io/order: "1"
+  paths:
+    - path: /v1/auth/tokens
+      pathType: Exact
+    - path: /v1/ota/packages
+      pathType: Exact
+    - path: /external/device/configurations
+      pathType: Exact
+    - path: /v1/interaction
+      pathType: Exact
+    - path: /v1/websocket
+      pathType: Exact
+    - path: /v1/media
+      pathType: Exact
+    - path: /v1/browser/itoy
+      pathType: Prefix
+    - path: /xiaozhi/v1/ws
+      pathType: Exact
+    - path: /xiaozhi/ota/
+      pathType: Prefix
+    - path: /v1/device/assets
+      pathType: Exact
+    - path: /v1/aiui/tts
+      pathType: Prefix
+    - path: /v1/emoji
+      pathType: Prefix
+    - path: /debug/device
+      pathType: Prefix
+
+deviceGateway:
+  replicaCount: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  service:
+    port: 80
+    targetPort: 18080
+  config:
+    env: test
+    devConsoleEnabled: "false"
+    devConsoleSharedCanvasUrl: ""
+    sharedCanvasDeviceId: ""
+    addr: 0.0.0.0:18080
+    publicBaseUrl: ""
+    productId: ""
+    deviceLookupTimeoutSeconds: "3"
+    logFile: ""
+    logLevel: info
+    tokenTtlSeconds: "1800"
+    curtimeSkewSeconds: "600"
+    allowInsecureRegisteredDeviceAuth: "false"
+    acceptExpiredRobotTokens: "false"
+    xiaozhiOtaBootstrapEnabled: "false"
+    wakeWordResourceBaseUrl: https://api.listenai.com
+    wakeWordResourceTimeoutSeconds: "25"
+    icoDecodeTimeoutSeconds: "2"
+    websocketPingIntervalSeconds: "30"
+    websocketPongTimeoutSeconds: "90"
+    websocketResumeGraceSeconds: "30"
+    ttsDeliveryMode: single_url_stream
+    forceContinuousInteraction: "true"
+    agentEnabled: "true"
+    agentGrpcAddress: agent-service:19091
+    agentManagementUrl: http://agent-service
+    agentWorkloadId: device-gateway
+    agentId: default
+    agentContractVersion: phoneclaw.agent.v1
+    agentRequestTimeoutSeconds: "5"
+    agentOpenAttempts: "3"
+    agentCircuitBreakerThreshold: "3"
+    agentCircuitBreakerCooldownSeconds: "5"
+    agentServiceUrl: http://agent-service.dev.svc.cluster.local
+    consumerServiceUrl: http://consumer-service.dev.svc.cluster.local
+    autoBindConsumerDevice: "false"
+    audioVADUrl: ""
+    easyTurnV2Url: ws://8.163.55.65:19621/easy-turn/v2/realtime
+    phase6Mode: disabled
+    phase6SpeechIdentityGrpcAddress: speech-identity:19093
+    phase6SpeechIdentityHttpUrl: http://speech-identity:8088
+    phase6SpeechIdentityGrpcSecurityMode: mesh
+    phase6SpeechSynthesisGrpcAddress: speech-synthesis:19094
+    phase6SpeechSynthesisGrpcSecurityMode: mesh
+    phase6RequestTimeoutSeconds: "5"
+    phase6SemanticEouUrl: http://turn-detector-service:8765
+    phase6SemanticEouTimeoutMs: "250"
+    phase6SemanticEouWeakHoldMs: "1000"
+    phase6SemanticEouStrongHoldMs: "1800"
+    phase6SemanticEouHoldMaxMs: "3000"
+    chatAudioMaxPcmBytes: "8388608"
+    emojiSearchBaseUrl: https://api.iconify.design
+    emojiSearchTimeoutSeconds: "4"
+  agentTLS:
+    enabled: true
+    existingSecret: device-gateway-agent-tls
+    mountPath: /etc/device-gateway/agent-tls
+    serverName: agent-service
+  internalAuth:
+    existingSecret: ""
+    key: token
+  secret:
+    existingSecret: ""
+    create: false
+    checksum: ""
+    data:
+      DEVICE_GATEWAY_TOKEN_SIGNING_KEY: ""
+      DEVICE_GATEWAY_XIAOZHI_DEV_BOOTSTRAP_TOKEN: ""
+      DEVICE_GATEWAY_INTERNAL_TOKEN: ""
+      DEVICE_GATEWAY_MYSQL_DSN: ""
+      DEVICE_GATEWAY_PHASE6_MYSQL_DSN: ""
+      DEVICE_GATEWAY_PHASE6_SEMANTIC_EOU_API_TOKEN: ""
+      DB_URL: ""
+      DB_USERNAME: ""
+      DB_PASSWORD: ""
+      DEVICE_GATEWAY_AGENT_TLS_CA_FILE: ""
+      DEVICE_GATEWAY_AGENT_TLS_CERT_FILE: ""
+      DEVICE_GATEWAY_AGENT_TLS_KEY_FILE: ""
+      DEVICE_GATEWAY_AGENT_TLS_SERVER_NAME: ""
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  podSecurityContext:
+    runAsNonRoot: true
+  securityContext:
+    runAsUser: 10001
+    runAsGroup: 10001
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
