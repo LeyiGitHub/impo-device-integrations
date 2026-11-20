@@ -9,7 +9,7 @@
 | `impo_devices/config.py`、`account_pairing.py` | 配置、设备独立身份与账号配对 |
 | `impo_devices/core.py`、`runtime.py` | 设备注册、能力路由、控制器与操作账本 |
 | `impo_devices/link.py`、`chat.py`、`turns.py` | 加密链路、注册会话聊天、消息关联、轮次与取消 |
-| `impo_devices/delegation*.py`、`task_port.py` | 原生语音委托、任务订阅、原任务结果查询 |
+| `impo_devices/delegation*.py`、`task_bridge.py`、`task_mcp.py` | 原生语音委托、任务订阅、原任务结果查询 |
 | `impo_devices/story.py` | 故事发布、读取、版本与摘要 |
 | `impo_devices/wangdaozhang*.py` | 聆思原生工具、网络连接、播放与故事适配 |
 | `impo_devices/xiaowei*.py` | 小微 WSS 透传、当前轮任务与结果 |
