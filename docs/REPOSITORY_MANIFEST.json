@@ -21,8 +21,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 3916,
-    "sha256": "7dc0286d2af7302145bd2c4409c206e0e63e537fb3708dd5c380510751adffd4"
+    "bytes": 2553,
+    "sha256": "c3294a085cdfa851dd0d7941b71c39604995af2600a16e2fbb3ec3bdae4f81ef"
   },
   {
     "path": "SECURITY.md",
@@ -556,8 +556,8 @@
   },
   {
     "path": "bridge/README.md",
-    "bytes": 3097,
-    "sha256": "54afdf782054131d0dcc96e9d17f450e6717b4133b6106f2692f504b307c280b"
+    "bytes": 3431,
+    "sha256": "94cfaf6ca2b19ba4ecc10376ea38f41c06cb9198958e2a6e5e5b14f00c3acf9f"
   },
   {
     "path": "bridge/config/devices.ls26-network.example.json",
@@ -626,8 +626,8 @@
   },
   {
     "path": "bridge/deploy/Dockerfile.wangdaozhang-network",
-    "bytes": 824,
-    "sha256": "e54660738dd8de58bd9b35548da2dc99ddc539126792c88f8596d27a1073b6b8"
+    "bytes": 1010,
+    "sha256": "70d2896c640393a420017a52034b77f0169172d375f40f7b39a05bef9d609802"
   },
   {
     "path": "bridge/deploy/LS26_MIGRATION.md",
@@ -1311,8 +1311,8 @@
   },
   {
     "path": "bridge/impo_devices/wangdaozhang_service.py",
-    "bytes": 20679,
-    "sha256": "d4b425cbd161e99e07a35e3807b2bb32406730b61265128cf498359edbff1c3c"
+    "bytes": 20864,
+    "sha256": "80924ce98bb7075957977528ebc9f3f4a310f285e2c420278a856f453b13fffb"
   },
   {
     "path": "bridge/impo_devices/wangdaozhang_story.py",
@@ -1336,8 +1336,8 @@
   },
   {
     "path": "bridge/impo_devices/xiaowei_service.py",
-    "bytes": 10993,
-    "sha256": "67ffa3cfa1b446fcd99d3b90bbfe176094b0de77ef7bd3b465400cf28d6f327f"
+    "bytes": 11178,
+    "sha256": "f9b6e6a36c0ddad8ac9ac3b7c9bec6c364b8c2dac470d73e8f50e8e8abd10765"
   },
   {
     "path": "bridge/impo_devices/xiaowei_story.py",
@@ -4916,8 +4916,8 @@
   },
   {
     "path": "esp32/README.md",
-    "bytes": 3331,
-    "sha256": "681de1c7f8f935c434bec6e1177d0ddfabc5d0fbd081b321c3f0daf7da91cf9c"
+    "bytes": 3787,
+    "sha256": "1008d430c2dcd91403d8f8fcddbeee515dc4cf1318fddfe614e4692bca75677b"
   },
   {
     "path": "esp32/patches/cube-cellular/PATCH_INFO.json",
@@ -13021,8 +13021,8 @@
   },
   {
     "path": "listenai/README.md",
-    "bytes": 4267,
-    "sha256": "8adaf5d74f2a084d057f336bae65b34a5a420eb3b9061c4fe50b279798accb8d"
+    "bytes": 4612,
+    "sha256": "a89a3727a4a392eced048f606bbb2a2ff569b7e8740b808441fdb789709ede89"
   },
   {
     "path": "listenai/motutu/README.md",

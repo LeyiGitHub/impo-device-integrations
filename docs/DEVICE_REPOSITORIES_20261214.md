@@ -1,8 +1,10 @@
 # IMPO 设备代码仓库汇总
 
+> **当前方案入口：** [接入方式与历史方案状态](CONNECTION_STATUS.md)。聆思盒子、ESP32 最终采用原生直连；旧 Mac / USB / ACK 桥接仅作历史参考，不计作另一台设备。
+
 核对日期：2026-12-14。GitHub 账号：LeyiGitHub。
 
-综合仓库 https://github.com/LeyiGitHub/impo-device-integrations 为私有仓库，需要账号权限。
+综合仓库 https://github.com/LeyiGitHub/impo-device-integrations 现为公开仓库，所有人可查看和克隆。
 `current/` 是本次补传的当前源码，保持本地模块相对目录；原有 `bridge/`、`listenai/`、`esp32/` 和 v2026.11.20 Release 保留历史快照。独立设备仓库和分支见下表。
 
 | 设备 / 方向 | 仓库及源码入口 | 说明 |
@@ -11,12 +13,11 @@
 | LanderPi 小车 | [landerpi-impo](https://github.com/LeyiGitHub/landerpi-impo)；[综合仓库适配器](../current/impo_devices/landerpi.py) | 独立仓库已存在，本次也归档共用工程中的适配代码 |
 | ESP32 小蜘蛛 | [impo-esp32-spider](https://github.com/LeyiGitHub/impo-esp32-spider) | 原固件网关及原生固件，main 与 codex/spider-native 均已存在 |
 | 云宝 / ARCS Mini | [impo-arcs-mini-firmware](https://github.com/LeyiGitHub/impo-arcs-mini-firmware) | 可复用 SDK、产品配置、板级及语音固件；[最新本地开发快照](../current/impo-arcs-mini-firmware/) 包含尚未提交的 Wi-Fi 工具，未作新增固件验收 |
-| 小聆 / ARCS Mini2 | [同一 ARCS 固件仓库](https://github.com/LeyiGitHub/impo-arcs-mini-firmware)；[Mini2 SDK 分支](https://github.com/LeyiGitHub/impo-gadget-sdk/tree/codex/arcs-mini2-sdk-robin) | 区分底层 ListenAI 0.1.6 / 0.1.8，按设备 AP 选版 |
+| 小聆 / ARCS Mini2（含原小微盒子历史身份） | [同一 ARCS 固件仓库](https://github.com/LeyiGitHub/impo-arcs-mini-firmware)；[Mini2 SDK 分支](https://github.com/LeyiGitHub/impo-gadget-sdk/tree/codex/arcs-mini2-sdk-robin) | 原生直连；旧 xiaowei 云桥已暂时放弃。区分 ListenAI 0.1.6 / 0.1.8，按设备 AP 选版 |
 | SenseCAP Watcher | [impo-gadget-sdk 三分钟录音分支](https://github.com/LeyiGitHub/impo-gadget-sdk/tree/codex/watcher-ptt-3min-20261204)；[构建与移植入口](../current/firmware/watcher/) | 三分钟 PTT 分支已上传，保留旧 0.1.1 分支 |
 | EchoEar-2ST / 喵伴 | [综合仓库 current/firmware/echoear/](../current/firmware/echoear/) | 本次补传板级、显示、触摸配对、唤醒及温湿度转发适配 |
 | 摩突突 / 球球 | [原生移植](../current/firmware/motutu-native/)、[链路适配器](../current/impo_devices/motutu_link.py)；[原厂源码归档](../listenai/motutu/source/) | 本次补传原生准备脚本与动作/音乐模块；构建依赖固定 SDK 与原资源 |
-| 王道长 / 小周 | [综合仓库 current/firmware/wangdaozhang/](../current/firmware/wangdaozhang/)、[云端服务](../current/impo_devices/wangdaozhang_service.py) | 保留原对话的端侧扩展与网络桥接 |
-| 小微 | [综合仓库 current/firmware/xiaowei/](../current/firmware/xiaowei/)、[云端服务](../current/impo_devices/xiaowei_service.py) | 网络唤醒、云桥、故事和任务模块 |
+| 小周（原王道长盒子） | [ARCS 原生直连固件](https://github.com/LeyiGitHub/impo-arcs-mini-firmware)；[本地开发快照](../current/impo-arcs-mini-firmware/) | 旧 wangdaozhang 端侧扩展与云桥已暂时放弃，源码仅作历史参考 |
 | 小新 EC800M | [综合仓库 current/impo_devices/](../current/impo_devices/)，入口 [xiaoxin_duplex.py](../current/impo_devices/xiaoxin_duplex.py)、[固件适配模块](../current/firmware/xiaoxin/) | 本次补传云桥、双工音频和路由；固件适配模块不等于已刷写固件 |
 | 小米电视 | [综合仓库 current/tv/](../current/tv/) | 本次补传 Android 应用、Go 直连层与配对工具 |
 | OnePlus 家庭显示屏 | [同一 tv 工程](../current/tv/)、[实现说明](../current/docs/ONEPLUS_HOME_IMPLEMENTATION.md) | 与小米电视共享工程，独立配置及身份 |

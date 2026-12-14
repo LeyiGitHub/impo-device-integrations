@@ -1,3 +1,5 @@
+# LEGACY / 历史桥接方案，已暂时放弃。对应设备最终采用原生 IMPO 直连。
+# Retained for reference; not a current deployment entry. See docs/CONNECTION_STATUS.md.
 """QiuQiu tools over its original V2.1 firmware. No firmware or binding writes."""
 from __future__ import annotations
 

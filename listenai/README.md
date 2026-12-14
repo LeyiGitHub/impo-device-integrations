@@ -1,8 +1,10 @@
 # 聆思如何接入 IMPO
 
+> **历史方案，已暂时放弃（2026-12-14）：** 本页 HTTPS/WSS 业务桥接为旧聆思盒子方案，不作为当前部署推荐。最终采用 [ARCS 原生直连固件](https://github.com/LeyiGitHub/impo-arcs-mini-firmware)，详见 [接入方式状态](../docs/CONNECTION_STATUS.md)。下文命令、版本和验收仅描述历史。
+
 已经实现的主要方式是保留聆思原生聊天、角色和 TTS，在端侧增加受限工具，把需要跨设备协作的当前语音任务交给 IMPO。现有实现包含 HTTPS 网络版和较早的小微 WSS relay。
 
-## 推荐先阅读：HTTPS 网络版的已有实现
+## 历史方案：HTTPS 网络版的已有实现
 
 ```mermaid
 flowchart LR

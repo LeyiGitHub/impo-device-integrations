@@ -1,66 +1,35 @@
-# IMPO 设备接入与跨设备协作
+# IMPO 设备接入工程
 
-本仓库整理我们已经完成的 IMPO 设备接入开发：ESP32 原生移植、共用桥接与任务框架、聆思原生语音扩展，以及 Reachy Mini 的动作、视觉和故事协作。每个方向分别提供源码入口、接入流程、运行方法和验证范围。
+本仓库汇总设备接入源码、最终采用的方式和历史方案。**聆思盒子、ESP32 的最终方案是设备侧原生直连 IMPO；此前的 Mac / USB / ACK 业务桥接方案已暂时放弃，仅保留历史代码。**
 
-工程快照：**2026-11-19**；仓库整理：**2026-11-20**。历史现场验证按各自版本保留，详细状态见 [已完成工作与验证范围](docs/status.md)。
+先读 [接入方式与历史方案状态](docs/CONNECTION_STATUS.md)，再查看 [设备仓库与源码地址](docs/DEVICE_REPOSITORIES_20261214.md)。
 
-## 从哪里开始
+## 当前源码入口
 
-| 你要了解的内容 | 阅读入口 | 主要源码 |
-| --- | --- | --- |
-| ESP32 如何直接接入 IMPO | [ESP32 接入](esp32/README.md) | Cube 板级移植、Wi-Fi / 蜂窝补丁、Stackchan 定制工程 |
-| 桥接层如何注册、接收命令和委托任务 | [桥接层](bridge/README.md) | `bridge/impo_devices/`、配置示例与测试 |
-| 聆思如何保留原生对话并接入 IMPO | [聆思接入](listenai/README.md) | 原生工具 / HTTPS 端侧扩展、小微 WSS relay、摩突突审查基线 |
-| Reachy 如何接入及与其他设备协作 | [Reachy 接入](reachy/README.md) | `bridge/reachy_*.py`、机器人部署工具及能力清单 |
-| SDK、固件、镜像与完整依赖在哪里 | [SDK 与版本附件](sdk/README.md) | 固定版官方 SDK、下游补丁、Release 完整资源 |
+| 设备 | 源码 |
+| --- | --- |
+| 云宝、小聆、小周 | [ARCS 原生固件仓库](https://github.com/LeyiGitHub/impo-arcs-mini-firmware)；[本仓库开发快照](current/impo-arcs-mini-firmware/) |
+| 球球 / 摩突突 | [原生固件移植](current/firmware/motutu-native/) |
+| ESP32 小蜘蛛 | [原生固件仓库](https://github.com/LeyiGitHub/impo-esp32-spider/tree/main/firmware/native) |
+| ESP32 Watcher | [原生 SDK 三分钟录音分支](https://github.com/LeyiGitHub/impo-gadget-sdk/tree/codex/watcher-ptt-3min-20261204) |
+| ESP32 EchoEar / 喵伴 | [板级与原生语音适配](current/firmware/echoear/) |
+| Reachy、LanderPi、Android 显示端、小新、HA | [完整索引](docs/DEVICE_REPOSITORIES_20261214.md)，按各自实现和验收记录阅读 |
 
-## 整体结构
+原生设备自行完成配对、IMPO 会话、语音及命令收发。官方国内 TCP/TLS 中继属于 SDK 网络路由，不是已放弃的应用业务桥接层。
 
-```mermaid
-flowchart LR
-  E[ESP32 原生固件] -->|官方 Gadget Link| I[IMPO]
-  L[聆思原生对话与端侧工具] -->|HTTPS 主动出站| B[网络桥接服务]
-  X[小微 LSChat] -->|WSS relay| B
-  B -->|加密 Link 与任务订阅| I
-  R[Reachy Gadget] -->|加密 Link| I
-  N[Reachy 原生语音运行时] -->|本机 Unix socket| R
-  B --- J[身份、能力、任务账本、故事与结果关联]
-```
+## 目录与历史方案
 
-这是几条已经存在的接入路径。小微 WSS relay、聆思 HTTPS 网络版与 ESP32 原生固件分别有自己的依赖和运行方式，按对应 README 选择。
+- `current/`：2026-12-14 归档的工作目录源码，包含原生实现和明确标注的历史模块。
+- `bridge/`、`listenai/`、`esp32/`：2026-11-19 / 20 的工程材料与历史方案。旧聆思桥接启动命令仅供回溯，不是当前部署入口。
+- `sdk/`、`artifacts/` 和 [v2026.11.20 Release](https://github.com/LeyiGitHub/impo-device-integrations/releases/tag/v2026.11.20)：固定依赖和历史资源。
+- `docs/`：设备索引、方案状态及版本记录。
 
-## 在本机阅读和检查
+[聆思历史桥接说明](listenai/README.md)与[历史共用桥接说明](bridge/README.md)保留供研究。共用框架及仍在使用的其他设备适配器不因旧盒子方案退役而统一弃用。
+
+设备最终采用直连，不代表全部声音、动作或长期稳定性已通过验收；按对应设备记录核对。StackChan 仅为源码参考，家庭日历未接入 IMPO。
+
+本仓库已公开，可查看和克隆。设备身份、密钥、配对、整机备份和运行账本不入库。第三方版权及许可见 [THIRD_PARTY.md](THIRD_PARTY.md)。
 
 ```sh
 git clone https://github.com/LeyiGitHub/impo-device-integrations.git
-cd impo-device-integrations
-python3 tools/verify_repository.py
-python3.12 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r bridge/requirements-impo-test.txt
-python tools/run_core_tests.py
 ```
-
-本机核心检查使用临时账本和替身服务，不需要连接硬件。设备运行、配对与构建步骤见各方向 README。[快速开始](docs/getting-started.md) 介绍运行配置与依赖还原。
-
-## 目录说明
-
-```text
-bridge/       共用 Python 运行时、设备适配、Reachy 模块、配置与测试
-esp32/        ESP32 接入说明、Cube SDK 补丁、Stackchan 定制源码
-listenai/     聆思端侧扩展、官方应用基线、摩突突源码与审查入口
-reachy/       Reachy 接入、部署与跨设备协作说明
-sdk/          固定版官方 IMPO SDK 与离线 SDK 准备说明
-cloud/        LifeLike Gateway 源码参考
-artifacts/    Release 资产索引、容器构建上下文与固件元数据
-docs/         架构、验证范围、来源、测试及历史记录索引
-tools/        完整性检查、资源还原、SDK 准备与本机检查工具
-```
-
-`bridge/` 保留原应用目录结构，使跨模块导入、端侧测试和机器人部署脚本可继续找到原文件；各硬件目录负责说明入口与平台专用材料，避免复制多套共用运行时。
-
-## 下载完整工程材料
-
-[Release v2026.11.20](https://github.com/LeyiGitHub/impo-device-integrations/releases/tag/v2026.11.20) 包含完整原始归档、两份 ARCS SDK、ESP-IDF 缓存，以及本仓库源码快照。大型生成资源和二进制按 [资产清单](artifacts/README.md) 管理，下载后可用还原工具补齐；各文件附 SHA256。
-
-上游 SDK 与我们的改动分别记录。第三方许可与版权见 [THIRD_PARTY.md](THIRD_PARTY.md)；仓库没有统一变更原项目许可。协作约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。

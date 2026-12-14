@@ -1,3 +1,5 @@
+# LEGACY / 历史桥接方案，已暂时放弃。对应设备最终采用原生 IMPO 直连。
+# Retained for reference; not a current deployment entry. See docs/CONNECTION_STATUS.md.
 """Run an independent Xiaowei relay, token broker and paired Impo source.
 
 Usage: python -m impo_devices.xiaowei_service --config PRIVATE_CONFIG.json

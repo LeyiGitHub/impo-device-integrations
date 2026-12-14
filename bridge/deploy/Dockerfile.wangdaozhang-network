@@ -1,3 +1,5 @@
+# LEGACY: 历史盒子桥接构建入口，已暂时放弃；最终使用设备侧原生 IMPO 直连。
+# See docs/CONNECTION_STATUS.md. Do not use this as the current deployment guide.
 # Build only from a curated source context. Never include .impo-devices/.bridge.
 FROM lifelikecloud-dev-acr-registry.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-ls26-adapter@sha256:9de902d9822f12f7a87e96c24cf01ab578ada227bbbf85cad118a7cb6bfe196c
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH=/opt/impo-ls26/venv/bin:$PATH

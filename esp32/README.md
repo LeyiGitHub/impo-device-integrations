@@ -1,5 +1,7 @@
 # ESP32 如何接入 IMPO
 
+> **方案状态（2026-12-14）：** ESP32 最终采用原生直连；小蜘蛛旧 Mac 网关已暂时放弃。当前入口为 [Watcher](../current/firmware/watcher/)、[EchoEar](../current/firmware/echoear/) 和 [小蜘蛛原生固件](https://github.com/LeyiGitHub/impo-esp32-spider/tree/main/firmware/native)。本页 Cube 为历史实验且设备已恢复原固件，StackChan 只有源码参考。见 [完整状态](../docs/CONNECTION_STATUS.md)。
+
 已有工作分成两部分：**Cube 的原生 IMPO 移植**，以及 **Stackchan 定制工程中的硬件功能基础**。两者的验证范围分别记录。
 
 ## Cube：原生接入

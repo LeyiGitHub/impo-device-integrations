@@ -1,5 +1,7 @@
 # 当前接续状态
 
+> **阅读前先确认方案状态：** 本文包含旧聆思 / ESP32 桥接方案及历史日志；相关设备最终采用原生 IMPO 直连，旧 Mac/USB/ACK 业务桥接已暂时放弃。以 [接入方式状态](../../docs/CONNECTION_STATUS.md) 为准；本文保留其他设备与历史验收范围。
+
 2026-11-27 12:57 正式 IMPO 控制 Reachy 播放通过：仅一次 speaker.play_effect(dance1)，同一 playback_id 的正式状态及机器人独立只读账本均为 completed、physical_playback_verified=true、1/1，耗时1178ms；确认唯一新增 invoke、未补播、未调整音量，结束standby且无收音/播放/错误。人工听感未确认；完整证据见[Reachy说明](../REACHY_MOBILE.md)及 `.bridge/reachy-impo-play-20261127/`。下方12:53只读验收的“未正式播放”限制现已由本次短音效测试补齐，其他格式、长列表和多机场景仍需分别验证。
 
 2026-11-27 正式 IMPO 只读验收补充：新会话实际发现瑞奇 online=true、bridge16、48命令，扬声器能力标志已更新为 true（camera=true、microphone=false）。正式 speaker.catalogue 和 reachy.sensors(kind=imu) 各一次均成功；不是凭本地清单推断平台可见。原生环回播放验证与正式只读验收分开保留，完整 IMPO 播放及多机流程未在本轮重演。[本次会话](https://impo.ai/app/tasks/47c66cb3-59b3-4652-b802-774dbbbe3677)。

@@ -1,5 +1,7 @@
 # Impo 集成工程
 
+> **方案状态更新（2026-12-14）：** 聆思盒子与 ESP32 最终采用原生直连，旧 Mac/USB/ACK 小微、王道长和球球/小蜘蛛桥接已暂时放弃。下文保留历史日志与实现，不代表当前推荐。以 [接入方式状态](../docs/CONNECTION_STATUS.md) 和 [设备索引](../docs/DEVICE_REPOSITORIES_20261214.md) 为入口。
+
 新设备接入从[《IMPO 设备接入指南》](docs/IMPO%20设备接入指南.md)开始，按设备条件选择固件直连、Linux 服务、Android 应用、局域网或云端桥接，并查看实施步骤与实机验收方法。
 
 2026-12-03 新接 EchoEar-2ST 已备份并更新为独立 Impo 0.1.2，命名喵伴，唤醒词“你好喵伴”。触摸配对、YXCJ连接和Online已确认；声学唤醒及一轮语音回复输出有日志，首轮连接校验失败原因仍待查，现场听感及长稳待验。详见 [EchoEar 接入记录](docs/ECHOEAR_IMPO_ACCEPTANCE.md)。

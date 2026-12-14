@@ -6,8 +6,8 @@
   },
   {
     "path": "current/README.md",
-    "bytes": 21857,
-    "sha256": "c5d36234a748662244be8d377c7d65b812d87dd92d1ab70ef418286357477ce1"
+    "bytes": 22216,
+    "sha256": "6c12de89b39a2e29acbcf1acd09881258092fbb0b7a48e094a8b7f16c8418762"
   },
   {
     "path": "current/camera_capture_remote.py",
@@ -141,13 +141,13 @@
   },
   {
     "path": "current/deploy/Dockerfile.wangdaozhang-network",
-    "bytes": 824,
-    "sha256": "e54660738dd8de58bd9b35548da2dc99ddc539126792c88f8596d27a1073b6b8"
+    "bytes": 1010,
+    "sha256": "70d2896c640393a420017a52034b77f0169172d375f40f7b39a05bef9d609802"
   },
   {
     "path": "current/deploy/Dockerfile.xiaowei-network",
-    "bytes": 762,
-    "sha256": "b23bd78e9931d306b263c89abe9b30bd4505c26a5f4db4f00c68db67781bb555"
+    "bytes": 948,
+    "sha256": "0eb1f75044e5b5c3b5cf48cfdf9fefb76b0fc2743063bacbaa856a7b0ea49c7b"
   },
   {
     "path": "current/deploy/Dockerfile.xiaoxin",
@@ -471,8 +471,8 @@
   },
   {
     "path": "current/docs/CURRENT_STATUS.md",
-    "bytes": 83222,
-    "sha256": "c99e7303ae0733b96db8349edb1c2c735793a5461595ae81b8e621fbc2888370"
+    "bytes": 83530,
+    "sha256": "b377adc422b9ab0f08dd9ecc0a197c5bc2712da1c274f19e66fc8171c73d2111"
   },
   {
     "path": "current/docs/DEVICE_SERVICE_AUDIT.md",
@@ -506,8 +506,8 @@
   },
   {
     "path": "current/docs/IMPO 设备接入指南.md",
-    "bytes": 17107,
-    "sha256": "f9aaac1f8f67adf4e190b9c7d94d0a3a1e712dd132ce5f6aeeb77c7c0a806811"
+    "bytes": 17415,
+    "sha256": "f65928f6d6361c5ec5183a641c836cafbbfbbb48ef9779594c8f6d30481e2226"
   },
   {
     "path": "current/docs/IMPO_DEVICE_ROUTE_AUDIT_20261211.md",
@@ -941,8 +941,8 @@
   },
   {
     "path": "current/firmware/wangdaozhang/README.md",
-    "bytes": 10647,
-    "sha256": "ec813721e32db294994b8b86137126e05fa5fe0dfe42dc9d1ecc645482c1731b"
+    "bytes": 10959,
+    "sha256": "9fd158a25ecfb0d44a4f09d206f65682014443e93a04897132d9ea212343fa8a"
   },
   {
     "path": "current/firmware/wangdaozhang/SOURCES.json",
@@ -1106,8 +1106,8 @@
   },
   {
     "path": "current/firmware/xiaowei/README.md",
-    "bytes": 1066,
-    "sha256": "413be7d4fa0e3d8b706b6ea90462e0c885cf373113f384d5e37a698a91a5d0b8"
+    "bytes": 1378,
+    "sha256": "8ebf8570a36c3e0ac1b4980d31b48cf4c0fc7ed463cf4f192ea963c13d27e608"
   },
   {
     "path": "current/firmware/xiaowei/SOURCES.json",
@@ -1561,13 +1561,13 @@
   },
   {
     "path": "current/impo_devices/motutu_link.py",
-    "bytes": 7034,
-    "sha256": "a99f9679e7434fc88a02515af547245dff75ebfb50cde94990d7a9fa5c91ad20"
+    "bytes": 7219,
+    "sha256": "7dcfcb368fe7f331cfcb9fbebe6a25ae74d6b7e5f6c3e008fe3d2a9b9b8e521b"
   },
   {
     "path": "current/impo_devices/motutu_usb.py",
-    "bytes": 9401,
-    "sha256": "ba9e3d670e7959c33d928bf531dc106831c2f3d068acc8ea22faea6eee7a2b45"
+    "bytes": 9586,
+    "sha256": "12be00ca580d27083407ea17e715277677918ce1fb11374748447c4ade993b73"
   },
   {
     "path": "current/impo_devices/phone.py",
@@ -1646,8 +1646,8 @@
   },
   {
     "path": "current/impo_devices/wangdaozhang_service.py",
-    "bytes": 20679,
-    "sha256": "d4b425cbd161e99e07a35e3807b2bb32406730b61265128cf498359edbff1c3c"
+    "bytes": 20864,
+    "sha256": "80924ce98bb7075957977528ebc9f3f4a310f285e2c420278a856f453b13fffb"
   },
   {
     "path": "current/impo_devices/wangdaozhang_story.py",
@@ -1676,8 +1676,8 @@
   },
   {
     "path": "current/impo_devices/xiaowei_service.py",
-    "bytes": 12759,
-    "sha256": "c406096abb1f48613fb53315397afcfb6651aff86e6b4d9614c049909ce802e1"
+    "bytes": 12944,
+    "sha256": "1a331adab4a12bd2bd0865eba5b9d2ed6625b5f3ccbd00fcc035719f52424bd6"
   },
   {
     "path": "current/impo_devices/xiaowei_story.py",
@@ -3371,8 +3371,8 @@
   },
   {
     "path": "docs/DEVICE_REPOSITORIES_20261214.md",
-    "bytes": 5093,
-    "sha256": "ed14282a2e0566131ec040b183a8989dbdcc7b450ab472af993d1b01940abc09"
+    "bytes": 5323,
+    "sha256": "76ecbefcd36a593e8f874c2bfff75ce527bc8e6cfdbc750ea31df753eba24492"
   },
   {
     "path": "current/impo-arcs-mini-firmware/.gitattributes",
@@ -4823,5 +4823,45 @@
     "path": "current/impo-arcs-mini-firmware/ARCHIVE_STATUS_20261214.md",
     "bytes": 425,
     "sha256": "6b274c8ea021f10e2c319acf2885c81a5c08b9c868cb3269e5470cf165bccb69"
+  },
+  {
+    "path": "README.md",
+    "bytes": 2553,
+    "sha256": "c3294a085cdfa851dd0d7941b71c39604995af2600a16e2fbb3ec3bdae4f81ef"
+  },
+  {
+    "path": "bridge/README.md",
+    "bytes": 3431,
+    "sha256": "94cfaf6ca2b19ba4ecc10376ea38f41c06cb9198958e2a6e5e5b14f00c3acf9f"
+  },
+  {
+    "path": "bridge/deploy/Dockerfile.wangdaozhang-network",
+    "bytes": 1010,
+    "sha256": "70d2896c640393a420017a52034b77f0169172d375f40f7b39a05bef9d609802"
+  },
+  {
+    "path": "bridge/impo_devices/wangdaozhang_service.py",
+    "bytes": 20864,
+    "sha256": "80924ce98bb7075957977528ebc9f3f4a310f285e2c420278a856f453b13fffb"
+  },
+  {
+    "path": "bridge/impo_devices/xiaowei_service.py",
+    "bytes": 11178,
+    "sha256": "f9b6e6a36c0ddad8ac9ac3b7c9bec6c364b8c2dac470d73e8f50e8e8abd10765"
+  },
+  {
+    "path": "listenai/README.md",
+    "bytes": 4612,
+    "sha256": "a89a3727a4a392eced048f606bbb2a2ff569b7e8740b808441fdb789709ede89"
+  },
+  {
+    "path": "docs/CONNECTION_STATUS.md",
+    "bytes": 3242,
+    "sha256": "1bc4f0f6ae4777257bc0132059c544843dafb518e470cb073f48d2feeee67cec"
+  },
+  {
+    "path": "esp32/README.md",
+    "bytes": 3787,
+    "sha256": "1008d430c2dcd91403d8f8fcddbeee515dc4cf1318fddfe614e4692bca75677b"
   }
 ]
