@@ -1,0 +1,16 @@
+{
+  "name": "IMPO 摄像头取流",
+  "slug": "impo_camera_stream",
+  "description": "Local Xiaomi camera stream for explicit IMPO snapshots. Configure the camera through the authenticated HA ingress page.",
+  "version": "0.1.0",
+  "arch": ["aarch64"],
+  "startup": "application",
+  "boot": "auto",
+  "init": false,
+  "host_network": true,
+  "ingress": true,
+  "ingress_port": 1986,
+  "panel_icon": "mdi:camera",
+  "options": {},
+  "schema": {}
+}

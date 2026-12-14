@@ -1,0 +1,764 @@
+[
+  {
+    "name": "device.health",
+    "description": "读取实机型号、Android 版本、API、前台状态、语音来源和本次请求编号。",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "display.show_image",
+    "description": "展示一张不超过 192 KiB 及 4 百万像素的 JPEG，参数为图片原始字节的标准 base64。成功表示电视应用已设置图片。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "jpeg_base64": {
+          "type": "string",
+          "description": "实际 JPEG 的 base64，无 data URI 前缀。"
+        }
+      },
+      "required": [
+        "jpeg_base64"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "speaker.say",
+    "description": "由电视通过 IMPO TTS 合成指定短句并播放。playback_started 表示播放器已起播，不代表人已听到。超时请勿补播。",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "要逐字朗读的短句，最多80字。"
+        }
+      },
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "display.show_url",
+    "description": "由电视直接下载 HTTPS 公开图片，JPEG、PNG 或 WebP，最大 2 MiB、4194304 像素。返回 downloading 后通过 device.health 查询结果。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "图片文件的公开 HTTPS 地址。"
+        },
+        "fallback_url": {
+          "type": "string",
+          "description": "可选。用户所需同主题的另一张公开 HTTPS 图片，主图下载或解码失败时使用。"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "video.play_url",
+    "description": "播放网络短片，后台待播。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ]
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "video.status",
+    "description": "查询最近视频的播放编号、状态和错误原因。",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "required": []
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "home.update",
+    "description": "Replace up to 8 persistent household cards with verified content supplied by Impo. Show home after updating.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 600
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 120
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "cards"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "home.show",
+    "description": "Show the saved household home screen. Pause an active slideshow or video. Audio may continue.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "home.status",
+    "description": "Read the current display mode and saved household cards with their update time.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "gallery.start",
+    "description": "Start a slideshow through Impo. Items use public HTTPS images or asset: IDs from gallery.add_photo. Omit items to use the saved album. No phone taps required.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "source"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "interval_seconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 3600
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "gallery.control",
+    "description": "Control the saved album. Page numbers are 1-based. Stop returns home; pause never auto-resumes.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "next",
+            "previous",
+            "goto",
+            "pause",
+            "resume",
+            "stop"
+          ]
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "gallery.status",
+    "description": "Read the actual album page, running state, image loading result and last request ID.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "story.load",
+    "description": "Save and show a bounded illustrated story. Each page has title and text, optionally an HTTPS image or asset: photo source. Pages are controlled through Impo, with no phone taps.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "image_url": {
+                "type": "string",
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "title",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "pages"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "story.control",
+    "description": "Turn story pages, scroll long page text with text_next/text_previous/text_top, or stop. Query story.status for actual text_scroll_y and text_scroll_max. No phone taps. Confirm image_state before narration.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "next",
+            "previous",
+            "goto",
+            "stop",
+            "text_next",
+            "text_previous",
+            "text_top"
+          ]
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "story.status",
+    "description": "Read story page, page count, image readiness and request ID.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "media.play",
+    "description": "Start a playlist of public HTTPS audio or MP4 video, each at most 32 MiB. Returns a playback_id. Stop an existing playback before starting another. No streaming-site pages, DRM or live streams.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "audio",
+                  "video"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 100
+              }
+            },
+            "required": [
+              "url",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "repeat": {
+          "type": "string",
+          "enum": [
+            "none",
+            "one",
+            "all"
+          ]
+        },
+        "volume_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "media.control",
+    "description": "Control only the matching playback_id. Resume must be explicitly requested. Seek requires position_ms; volume requires volume_percent. Volume is this player only.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "playback_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "pause",
+            "resume",
+            "stop",
+            "next",
+            "previous",
+            "seek",
+            "volume"
+          ]
+        },
+        "position_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "volume_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "playback_id",
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "media.status",
+    "description": "Read actual playback_id, item, state, position, duration, volume, pause reason and seek_pending. Playing and completed are different receipts.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "media.show",
+    "description": "Show current media controls without resuming paused playback. Open the app if it is in the background.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "gallery.add_photo",
+    "description": "Store a real JPEG from the current Impo task in this device private album. Use actual bytes, never fabricate base64. Returns asset_id and source. At most 192 KiB and 4 megapixels. No phone picker required.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "jpeg_base64": {
+          "type": "string",
+          "maxLength": 262144
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "jpeg_base64"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "gallery.assets",
+    "description": "Read only the private JPEG assets imported through gallery.add_photo. Public HTTPS album items are not imported assets; asset count and slideshow item count need not match. Does not export image bytes or scan the phone photo library.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "home.control",
+    "description": "Scroll the household home screen through Impo without touching the host phone. Query home.status for actual scroll_y and scroll_max.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "next",
+            "previous",
+            "top"
+          ]
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "speaker.status",
+    "description": "Read last speech request_id and actual blocked/preparing/playing/completed/failed/interrupted state, plus phone system media volume. Query before retrying unknown speech. Does not speak.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "speaker.volume",
+    "description": "Set PHONE SYSTEM media volume for speech (affects all media on this phone). Only when user explicitly requests or authorizes a volume change. Does not play or retry speech.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "volume_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "volume_percent"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "display.show_text",
+    "description": "Show large white subtitles on a full-screen black background. Long text is paginated at a readable size. rendered confirms the current page drew; queued_for_display means open the app. No automatic page advancement.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "font_size": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 160
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string"
+        },
+        "page": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "integer"
+        },
+        "font_size": {
+          "type": "integer"
+        },
+        "page_text": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "display.status",
+    "description": "Read subtitle text, current page, page count, font size, request ID and actual rendered or queued state.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string"
+        },
+        "page": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "integer"
+        },
+        "font_size": {
+          "type": "integer"
+        },
+        "page_text": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "display.control",
+    "description": "Turn large subtitle pages, change font size, or clear and return home. goto uses a 1-based page; size uses font_size. Does not resume paused media.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "next",
+            "previous",
+            "goto",
+            "size",
+            "clear"
+          ]
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "font_size": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 160
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string"
+        },
+        "page": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "integer"
+        },
+        "font_size": {
+          "type": "integer"
+        },
+        "page_text": {
+          "type": "string"
+        }
+      }
+    }
+  }
+]

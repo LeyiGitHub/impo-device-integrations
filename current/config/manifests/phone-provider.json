@@ -1,0 +1,32 @@
+{
+  "minFirmware": "0.1.0",
+  "systemPrompt": "This gadget controls only its explicitly configured target. Report submitted, device receipt, execution and unknown separately. Never claim sound or physical completion without actual evidence. Do not retry uncertain physical effects. Location freshness depends on sampling evidence, never query time.",
+  "commands": [
+    {
+      "name": "phone.alert",
+      "description": "Submit ONE critical iOS seeking notification to the bound iPhone. submitted does not prove delivery or actual sound. Do not retry unknown outcomes.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "phone.locate",
+      "description": "Read evidence for the bound iPhone. Sampling time can be unknown; state update and query times are not GPS fix times. At most one optional refresh; old data remains old.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "refresh": {
+            "type": "boolean",
+            "description": "Try one bounded location refresh, otherwise read existing evidence."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "events": []
+}

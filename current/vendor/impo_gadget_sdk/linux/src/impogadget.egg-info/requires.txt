@@ -1,0 +1,5 @@
+cryptography>=3.3.2
+websockets>=13
+
+[test]
+pytest

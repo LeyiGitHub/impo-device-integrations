@@ -1,0 +1,26 @@
+# Linux Docker Engine >=23.0 only. Phone HTTP integration; no Bluetooth/USB.
+# Existing trusted HTTPS/VPN frontend must reach the loopback port below.
+# On the VERIFIED Linux host, set a matching platform-specific digest from
+# home-assistant-images.json. Verified in the isolated impo-ha arm64 VM on Mac.
+services:
+  home-assistant:
+    image: ${HA_IMAGE:?Set the verified official platform-specific digest}
+    platform: ${HA_PLATFORM:?Set linux/amd64 or linux/arm64 after uname -m}
+    restart: unless-stopped
+    stop_grace_period: 60s
+    ports:
+      - "127.0.0.1:8123:8123"
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - type: bind
+        source: ${HA_CONFIG_DIR:?Set an absolute private directory on the Linux host}
+        target: /config
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8123/', timeout=4).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s

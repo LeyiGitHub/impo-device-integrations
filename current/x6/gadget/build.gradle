@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application' version '8.5.2'
+    id 'com.chaquo.python' version '15.0.1'
+}
+
+android {
+    namespace 'app.x6.gadget'
+    buildFeatures { buildConfig true }
+    compileSdk 34
+    buildToolsVersion '34.0.0'
+
+    defaultConfig {
+        applicationId 'app.x6.gadget'
+        minSdk 21
+        targetSdk 34
+        versionCode 6
+        versionName '0.2.1'
+        ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    // Local device trial; keep account tokens in a non-debuggable application.
+    buildTypes {
+        pilot {
+            initWith release
+            debuggable false
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
+        }
+    }
+    sourceSets.main.assets.srcDir('../third-party')
+}
+
+chaquopy {
+    defaultConfig {
+        version = '3.10'
+        if (System.getenv('X6_BUILD_PYTHON')) {
+            buildPython(System.getenv('X6_BUILD_PYTHON'))
+        }
+        pip {
+            // These versions have Android wheels for both API 21 ARM ABIs.
+            install 'cryptography==3.4.8'
+            install 'cffi==1.15.1'
+            install 'pycparser==2.22'
+            install 'websockets==13.1'
+            install 'certifi==2026.1.4'
+        }
+    }
+}

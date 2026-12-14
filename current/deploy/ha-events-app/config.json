@@ -1,0 +1,14 @@
+{
+  "name": "IMPO 家庭事件网关",
+  "slug": "impo_ha_events",
+  "description": "Personal IMPO gateway with explicit camera snapshots and historical events. Automatic person notifications stay paused unless separately enabled.",
+  "version": "0.1.0",
+  "arch": ["aarch64"],
+  "startup": "application",
+  "boot": "auto",
+  "init": false,
+  "homeassistant_api": true,
+  "options": {},
+  "schema": {},
+  "host_network": false
+}

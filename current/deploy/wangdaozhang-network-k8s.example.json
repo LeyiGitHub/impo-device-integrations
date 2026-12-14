@@ -1,0 +1,304 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolume",
+      "metadata": {
+        "name": "impo-wangdaozhang-state"
+      },
+      "spec": {
+        "capacity": {
+          "storage": "1Gi"
+        },
+        "volumeMode": "Filesystem",
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "persistentVolumeReclaimPolicy": "Retain",
+        "storageClassName": "",
+        "hostPath": {
+          "path": "/var/lib/REPLACE_WITH_DEDICATED_STATE_DIRECTORY",
+          "type": "DirectoryOrCreate"
+        },
+        "nodeAffinity": {
+          "required": {
+            "nodeSelectorTerms": [
+              {
+                "matchExpressions": [
+                  {
+                    "key": "kubernetes.io/hostname",
+                    "operator": "In",
+                    "values": [
+                      "REPLACE_WITH_APPROVED_NODE"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "impo-wangdaozhang-state",
+        "namespace": "test"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "volumeName": "impo-wangdaozhang-state",
+        "storageClassName": "",
+        "resources": {
+          "requests": {
+            "storage": "1Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "impo-wangdaozhang",
+        "namespace": "test",
+        "labels": {
+          "app.kubernetes.io/name": "impo-wangdaozhang"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "impo-wangdaozhang"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "impo-wangdaozhang"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "imagePullSecrets": [
+              {
+                "name": "acr-pull-secret"
+              }
+            ],
+            "nodeSelector": {
+              "kubernetes.io/hostname": "REPLACE_WITH_APPROVED_NODE"
+            },
+            "securityContext": {
+              "runAsUser": 10001,
+              "runAsGroup": 10001,
+              "fsGroup": 10001,
+              "runAsNonRoot": true,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "bridge",
+                "image": "lifelikecloud-dev-acr-registry-vpc.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-wangdaozhang@sha256:a04172c94f040010c082ff2aa420a69fa1376a5b093ee20ba263a8f2a64c9f4d",
+                "command": [
+                  "/bin/sh",
+                  "-c"
+                ],
+                "args": [
+                  "umask 077; while [ ! -f /var/lib/impo/activation-approved ]; do sleep 2; done; exec python -m impo_devices.wangdaozhang_service --config /var/lib/impo/devices.json"
+                ],
+                "ports": [
+                  {
+                    "containerPort": 8771,
+                    "name": "http"
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "500m",
+                    "memory": "512Mi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "state",
+                    "mountPath": "/var/lib/impo"
+                  },
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/impo-wangdaozhang/healthz",
+                    "port": 8771
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 2
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/impo-wangdaozhang/healthz",
+                    "port": 8771
+                  },
+                  "initialDelaySeconds": 600,
+                  "periodSeconds": 15,
+                  "timeoutSeconds": 3
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "state",
+                "persistentVolumeClaim": {
+                  "claimName": "impo-wangdaozhang-state"
+                }
+              },
+              {
+                "name": "tmp",
+                "emptyDir": {
+                  "sizeLimit": "32Mi"
+                }
+              }
+            ],
+            "initContainers": [
+              {
+                "name": "state-owner",
+                "image": "lifelikecloud-dev-acr-registry-vpc.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-wangdaozhang@sha256:a04172c94f040010c082ff2aa420a69fa1376a5b093ee20ba263a8f2a64c9f4d",
+                "command": [
+                  "python",
+                  "-c",
+                  "import os; os.chmod(\"/var/lib/impo\",0o700); os.chown(\"/var/lib/impo\",10001,10001)"
+                ],
+                "securityContext": {
+                  "runAsUser": 0,
+                  "runAsGroup": 0,
+                  "runAsNonRoot": false,
+                  "allowPrivilegeEscalation": false,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ],
+                    "add": [
+                      "CHOWN",
+                      "FOWNER"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "10m",
+                    "memory": "32Mi"
+                  },
+                  "limits": {
+                    "cpu": "100m",
+                    "memory": "64Mi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "state",
+                    "mountPath": "/var/lib/impo"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "impo-wangdaozhang",
+        "namespace": "test"
+      },
+      "spec": {
+        "selector": {
+          "app.kubernetes.io/name": "impo-wangdaozhang"
+        },
+        "ports": [
+          {
+            "port": 8771,
+            "targetPort": 8771,
+            "name": "http"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "Ingress",
+      "metadata": {
+        "name": "impo-wangdaozhang",
+        "namespace": "test",
+        "annotations": {
+          "alb.ingress.kubernetes.io/listen-ports": "[{\"HTTP\":80},{\"HTTPS\":443}]",
+          "alb.ingress.kubernetes.io/ssl-redirect": "true",
+          "alb.ingress.kubernetes.io/order": "1",
+          "alb.ingress.kubernetes.io/healthcheck-enabled": "true",
+          "alb.ingress.kubernetes.io/healthcheck-path": "/impo-wangdaozhang/healthz",
+          "alb.ingress.kubernetes.io/healthcheck-httpcode": "http_2xx"
+        }
+      },
+      "spec": {
+        "ingressClassName": "alb",
+        "rules": [
+          {
+            "host": "gateway-test.dbpi.cloud",
+            "http": {
+              "paths": [
+                {
+                  "path": "/impo-wangdaozhang",
+                  "pathType": "Prefix",
+                  "backend": {
+                    "service": {
+                      "name": "impo-wangdaozhang",
+                      "port": {
+                        "number": 8771
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "tls": [
+          {
+            "hosts": [
+              "gateway-test.dbpi.cloud"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

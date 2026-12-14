@@ -1,0 +1,142 @@
+--- a/runtime.py
++++ b/runtime.py
+@@ -38,6 +38,7 @@
+ from .tools import DeviceTools
+ from .touch import TouchAttention
+ from .wake import WakeDetector
++from .reachy_voice_routes import VoiceRoutes
+ from .story_playback import StoryPlayback
+ from .vision import YuNetDetector
+ 
+@@ -85,6 +86,7 @@
+         self.speech = False
+         self.capture_frames = self.wake_count = 0
+         self.wake_detector = None
++        self.voice_routes = VoiceRoutes(self) if getattr(settings, "dual_wake_enabled", False) else None
+         self.enrollment = None
+         self.enrollment_samples = []
+         self.enrollment_remaining = 0
+@@ -309,7 +311,12 @@
+ 
+         self.spawn(later())
+ 
+-    async def wake(self, source="keyword"):
++    async def wake(self, source="keyword", keyword=None):
++        if self.voice_routes:
++            return await self.voice_routes.wake(keyword, source)
++        return await self._wake_lifelike(source)
++
++    async def _wake_lifelike(self, source="keyword"):
+         if self.editor.active or self.enrollment is not None:
+             return
+         # A fresh human interruption owns the robot ahead of a local game.
+@@ -353,6 +360,8 @@
+     async def sleep(self, reason="IDLE_TIMEOUT"):
+         if self.editor.active:
+             return
++        if self.voice_routes:
++            await self.voice_routes.sleep()
+         if self.local_game.active:
+             await self.local_game.stop()
+         self.interaction_revision += 1
+@@ -396,6 +405,8 @@
+         return {"status": "deferred", "policy": "after_playback"}
+ 
+     async def on_state(self, state, seen_active):
++        if self.voice_routes and self.voice_routes.route == "impo":
++            return  # LifeLike callbacks never own the selected IMPO conversation.
+         if "quiet_gate" in state:
+             gate = state["quiet_gate"]
+             scope, epoch = gate.get("control_session_id"), gate.get("epoch", 0)
+@@ -492,12 +503,16 @@
+             # Keep KWS available during an external application's playback, not
+             # just standby. Never spot keywords in our own local/TTS output.
+             was_active = self.idle.active
+-            if not self.player.playing() and self.wake_detector.accept(frame):
+-                await self.wake()
++            keyword = self.wake_detector.accept(frame) if not self.player.playing() else None
++            if keyword:
++                await self.wake(keyword=keyword)
+             # The frame which first wakes us stays local, as in the original
+             # privacy window. An active re-wake does not reset that window.
+             if was_active and self.idle.active and not self._non_interruptible_playback:
+-                self.gateway.put_audio(pcm)
++                if self.voice_routes and self.voice_routes.route == "impo":
++                    self.voice_routes.observe(pcm, speech)
++                else:
++                    self.gateway.put_audio(pcm)
+ 
+     async def idle_loop(self):
+         while True:
+@@ -506,6 +521,8 @@
+                 await asyncio.sleep(0.05)
+                 continue
+             self.idle.observe(speech=self.speech, playing=self.player.playing())
++            if self.voice_routes and self.voice_routes.route == "impo" and self.voice_routes.busy:
++                self.idle.last_activity = time.monotonic()
+             if self.enrollment is None and not self.local_game.active and self.idle.expired():
+                 await self.sleep()
+             if (
+@@ -663,6 +680,8 @@
+             "response_state": (
+                 "standby"
+                 if not self.idle.active
++                else self.voice_routes.phase
++                if self.voice_routes and self.voice_routes.route == "impo"
+                 else "quiet_listening"
+                 if self.feedback.active
+                 else "speaking"
+@@ -674,6 +693,9 @@
+             "touch_attention": self.touch.status,
+             "mode": self.settings.mode,
+             "wake_phrase": self.settings.wake_phrase,
++            "wake_phrases": {"悟空悟空": "lifelike", "瑞奇": "impo"} if self.voice_routes else {self.settings.wake_phrase: "lifelike"},
++            "active_voice_route": (self.voice_routes.route or "standby") if self.voice_routes else ("lifelike" if self.idle.active else "standby"),
++            "impo_voice": self.voice_routes.status() if self.voice_routes else {"enabled": False},
+             "wake_count": self.wake_count,
+             "wake_replies": self.wake_replies.status(),
+             "editor": self.editor.status,
+@@ -976,6 +998,8 @@
+                         raise RuntimeError("Runtime worker unexpectedly ended")
+                 await asyncio.sleep(0.1)
+         finally:
++            if self.voice_routes:
++                await self.voice_routes.sleep()
+             await self.local_game.stop()
+             await self.sound_reaction.cancel("shutdown")
+             await self.editor.stop()
+--- a/config.py
++++ b/config.py
+@@ -38,6 +38,7 @@
+     gateway_url: str = "http://192.168.31.43:18080"
+     hardware_id: str = "177fe112c53d21fd"
+     wake_phrase: str = "大圣大圣"
++    dual_wake_enabled: bool = False
+     idle_exit_timeout_ms: int = 60000
+     mode: str = "duplex"
+     input_channel: int = 0
+@@ -97,6 +98,10 @@
+         return obj
+ 
+     def validate(self):
++        if type(self.dual_wake_enabled) is not bool:
++            raise ValueError("dual_wake_enabled must be a boolean")
++        if self.dual_wake_enabled and self.wake_phrase != "悟空悟空":
++            raise ValueError("Dual routing preserves 悟空悟空 as the LifeLike primary phrase")
+         if type(self.impo_bridge_enabled) is not bool:
+             raise ValueError("impo_bridge_enabled must be a boolean")
+         url = urlsplit(self.gateway_url)
+--- a/wake.py
++++ b/wake.py
+@@ -32,7 +32,8 @@
+         self.stream.accept_waveform(16000, np.asarray(pcm, dtype=np.float32))
+         while self.detector.is_ready(self.stream):
+             self.detector.decode_stream(self.stream)
+-            if self.detector.get_result(self.stream):
++            keyword = self.detector.get_result(self.stream)
++            if keyword:
+                 self.reset()
+-                return True
+-        return False
++                return keyword
++        return None

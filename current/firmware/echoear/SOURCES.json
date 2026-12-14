@@ -1,0 +1,19 @@
+{
+  "sdk_commit": "90d1fbd5939f00eadd3f867d9cf7c15f779a7065",
+  "archive_sha256": "b1b8e0ffccb42de43d72d9569be81695c2175a1eff497b0bc27fcb041edca86e",
+  "idf_version": "6.0.1",
+  "hardware_mac": "3c:dc:75:f9:96:58",
+  "stock_version": "2.2.6",
+  "firmware_version": "0.1.2",
+  "local_changes": [
+    "EchoEar-only active pairing card touch queues SDK confirmation on input task",
+    "No confirmation on BLE passkey display or expired pairing request"
+  ],
+  "display_name": "喵伴",
+  "wake_phrase": "你好喵伴",
+  "wake_model": "wn9_nihaomiaoban_tts2",
+  "esp_sr_version": "2.4.6",
+  "accepted_candidate": "0.1.2-memory1",
+  "application_sha256": "48de41d6b4950d6d2c396cda91b44804f81b08c9245e426d10ad26091317721e",
+  "acceptance": "Mac acoustic wake and one full cloud reply/audio-output trace; first Noise receive verification failure unresolved; user listening and long-term stability pending"
+}

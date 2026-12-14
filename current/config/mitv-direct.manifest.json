@@ -1,0 +1,99 @@
+{
+  "product": "e0200d2b-380c-4de8-b891-6850d2fd7f97",
+  "minFirmware": "0.6.0",
+  "systemPrompt": "客厅小米电视，使用电视上打开的 IMPO 大屏应用。优先调用只读状态确认设备在线。图片仅在用户明确要求时发送。应用设置图片不代表人眼确认。发生超时先核对原请求，不重复投送。 用户要求找网络图片时，查找与主题相符的公开 HTTPS 图片直链，优先用 display.show_url。downloading 表示接收，稍后用 device.health 比对 last_url_request_id、last_url_state。后台 queued_for_display 时提示打开 IMPO 大屏。 找到多个合适图源时用 fallback_url 提供另一域名的同主题备选。先在后台准备布景，收到同一请求 image_assigned 才开始相关旁白。download_timeout 或 download_failed 表示取图失败，可换可达图源。dismissed 表示用户关闭图片，不重新投送。 用户要求播放视频时使用 video.play_url 和公开 HTTPS MP4 直链（最大32 MiB）。queued 表示请用户打开大屏并确认播放。通过 video.status 核对同一 playback_id，playing 表示正在播放，completed 才可衔接下一设备。stopped 或 failed 时停止联动。",
+  "commands": [
+    {
+      "name": "device.health",
+      "description": "读取实机型号、Android 版本、API、前台状态、语音来源和本次请求编号。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "display.show_image",
+      "description": "展示一张不超过 192 KiB 及 4 百万像素的 JPEG，参数为图片原始字节的标准 base64。成功表示电视应用已设置图片。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "jpeg_base64": {
+            "type": "string",
+            "description": "实际 JPEG 的 base64，无 data URI 前缀。"
+          }
+        },
+        "required": [
+          "jpeg_base64"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "speaker.say",
+      "description": "由电视通过 IMPO TTS 合成指定短句并播放。playback_started 表示播放器已起播，不代表人已听到。超时请勿补播。",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "要逐字朗读的短句，最多80字。"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "display.show_url",
+      "description": "由电视直接下载 HTTPS 公开图片，JPEG、PNG 或 WebP，最大 2 MiB、4194304 像素。返回 downloading 后通过 device.health 查询结果。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "图片文件的公开 HTTPS 地址。"
+          },
+          "fallback_url": {
+            "type": "string",
+            "description": "可选。用户所需同主题的另一张公开 HTTPS 图片，主图下载或解码失败时使用。"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "video.play_url",
+      "description": "播放网络短片，后台待播。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "video.status",
+      "description": "查询最近视频的播放编号、状态和错误原因。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "required": []
+      }
+    }
+  ],
+  "events": [],
+  "scenarios": []
+}

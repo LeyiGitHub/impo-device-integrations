@@ -1,0 +1,9 @@
+dist/
+gadget/.gradle/
+gadget/build/
+*.local.json
+*pairing*.json
+!tests/upstream/vectors/link_pairing_v5.json
+legacy/.gradle/
+legacy/build/
+legacy/local.properties

@@ -1,0 +1,4 @@
+config ECHOEAR_SENSOR
+    bool "EchoEar passive MiBeacon relay"
+    depends on IMPO_BOARD_ECHOEAR_2ST && BT_NIMBLE_ROLE_OBSERVER
+    default n

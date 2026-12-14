@@ -1,0 +1,2 @@
+# Current SDK identifies the owner through phone pairing and describes the
+# Watcher in firmware. The legacy product UUID is retained in SOURCES.json.

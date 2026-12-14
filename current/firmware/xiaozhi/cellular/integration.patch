@@ -1,0 +1,2331 @@
+diff --git a/esp32/AGENTS.md b/esp32/AGENTS.md
+index 55fc967..1ba1dd1 100644
+--- a/esp32/AGENTS.md
++++ b/esp32/AGENTS.md
+@@ -45,6 +45,7 @@ before adding a feature to one.
+ 
+ | Board | Target | Overlay(s) after `sdkconfig.defaults` | Helper |
+ |---|---|---|---|
++| Xingzhi Cube 1.54 TFT ML307 (local experimental) | `esp32s3` | `devices/sdkconfig.impo;devices/sdkconfig.impo-xingzhi-cube-154-ml307` | `tools/impo/board.sh build cube154` |
+ | ESP32-C5 DevKitC-1 (default) | `esp32c5` | none | `tools/board.sh devkit` |
+ | ESP32-C6 devkit without PSRAM | `esp32c6` | `devices/sdkconfig.c6-nopsram` | `tools/board.sh c6-nopsram` |
+ | Espressif ESP32-S3-DevKitC-1 v1.1 (N8R8) | `esp32s3` | `devices/sdkconfig.espressif-s3-devkitc-1` | `tools/board.sh espressif-s3-devkitc-1` |
+@@ -574,3 +575,14 @@ Two tests skip quietly when their inputs are missing; check the summary for
+ 2. The host tests pass.
+ 3. If you flashed, the boot log reaches `starting`, and the log shows no
+    panic or reboot loop.
++
++## Local experimental Xingzhi Cube 1.54 TFT ML307
++
++`tools/impo/board.sh build cube154` builds the isolated Wi-Fi port. Hardware
++reference: xiaozhi-esp32-customized@5f250ec6, matching `xingzhi-cube-1.54tft-ml307`
++board config. ESP32-S3, 16 MiB Flash, 8 MiB octal PSRAM, ST7789 240x240,
++separate I2S buses and BOOT/Vol+/Vol-. This is not the 1.83-inch NV3023 board.
++No modem, battery gauge, camera or motion capability is registered. Native
++USB 303a:1001 is shared by many boards: explicitly check the device MAC.
++No physical acceptance is implied by this entry. Before any flash, follow
++the parent project docs/XIAOZHI_IMPO_PLAN.md backup and recovery gate.
+diff --git a/esp32/README.md b/esp32/README.md
+index 1ed9997..520fe49 100644
+--- a/esp32/README.md
++++ b/esp32/README.md
+@@ -170,6 +170,7 @@ status screen.
+ 
+ | Board | What you get | Build it |
+ |---|---|---|
++| Xingzhi Cube 1.54 TFT ML307 (local experimental) | 240×240 UI, BOOT PTT, Vol+/Vol− menu; voice acceptance pending | `tools/impo/board.sh build cube154` |
+ | ESP32-C5 DevKitC-1 | Status light and button | `idf.py build` |
+ | ESP32-C6 devkit without PSRAM | Status light and button | `tools/board.sh c6-nopsram build` |
+ | Espressif ESP32-S3-DevKitC-1 | Status light and button | `tools/board.sh espressif-s3-devkitc-1 build` |
+@@ -342,3 +343,14 @@ their upstream licenses:
+ 
+ ESP-IDF components fetched at build time (into `managed_components/`) are
+ under their own licenses.
++
++## Local experimental Xingzhi Cube 1.54 TFT ML307
++
++`tools/impo/board.sh build cube154` builds the isolated Wi-Fi port. Hardware
++reference: xiaozhi-esp32-customized@5f250ec6, matching `xingzhi-cube-1.54tft-ml307`
++board config. ESP32-S3, 16 MiB Flash, 8 MiB octal PSRAM, ST7789 240x240,
++separate I2S buses and BOOT/Vol+/Vol-. This is not the 1.83-inch NV3023 board.
++No modem, battery gauge, camera or motion capability is registered. Native
++USB 303a:1001 is shared by many boards: explicitly check the device MAC.
++No physical acceptance is implied by this entry. Before any flash, follow
++the parent project docs/XIAOZHI_IMPO_PLAN.md backup and recovery gate.
+diff --git a/esp32/components/camera/idf_component.yml b/esp32/components/camera/idf_component.yml
+index bd570c2..56f4a8c 100644
+--- a/esp32/components/camera/idf_component.yml
++++ b/esp32/components/camera/idf_component.yml
+@@ -17,9 +17,11 @@ dependencies:
+   espressif/esp32-camera:
+     version: "~2.1.8"
+     rules:
+-      - if: "$CONFIG{CAMERA_DVP} == True"
++      # The Cube and AIPI have no camera. IDF kconfig 3.14 omits inactive internal
++      # CAMERA_DVP from sdkconfig.json, so short-circuit on their stable board IDs.
++      - if: "$CONFIG{IMPO_BOARD_ID} not in [\"xingzhi_cube_154_ml307\", \"aipi\"] && $CONFIG{CAMERA_DVP} == True"
+   # Espressif's SIMD JPEG encoder, for sensors that hand over raw pixels.
+   espressif/esp_new_jpeg:
+     version: "~1.0"
+     rules:
+-      - if: "$CONFIG{CAMERA_DVP} == True"
++      - if: "$CONFIG{IMPO_BOARD_ID} not in [\"xingzhi_cube_154_ml307\", \"aipi\"] && $CONFIG{CAMERA_DVP} == True"
+diff --git a/esp32/components/impo/CMakeLists.txt b/esp32/components/impo/CMakeLists.txt
+index 7006df2..6b9c7b6 100644
+--- a/esp32/components/impo/CMakeLists.txt
++++ b/esp32/components/impo/CMakeLists.txt
+@@ -69,6 +69,8 @@ if(CONFIG_IMPO_ENABLED)
+         list(APPEND srcs "boards/board_waveshare_s3_175c.c" "boards/impo_lcd_bands.c")
+     elseif(CONFIG_IMPO_BOARD_WAVESHARE_S3_216)
+         list(APPEND srcs "boards/board_waveshare_s3_216.c" "boards/impo_lcd_bands.c")
++    elseif(CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307)
++        list(APPEND srcs "boards/board_xingzhi_cube_154_ml307.c")
+     elseif(CONFIG_IMPO_BOARD_AIPI)
+         list(APPEND srcs "boards/board_aipi.c")
+     elseif(CONFIG_IMPO_BOARD_ESPRESSIF_SPARKBOT)
+diff --git a/esp32/components/impo/Kconfig b/esp32/components/impo/Kconfig
+index 76528da..6d28fe3 100644
+--- a/esp32/components/impo/Kconfig
++++ b/esp32/components/impo/Kconfig
+@@ -39,6 +39,10 @@ menu "Impo"
+             bool "Waveshare ESP32-S3-Touch-AMOLED-2.16"
+             depends on IDF_TARGET_ESP32S3
+ 
++        config IMPO_BOARD_XINGZHI_CUBE_154_ML307
++            bool "Xingzhi Cube 1.54 TFT ML307 (experimental Wi-Fi port)"
++            depends on IDF_TARGET_ESP32S3
++
+         config IMPO_BOARD_AIPI
+             bool "AIPI Lite (ESP32-S3, two buttons, no touch)"
+             depends on IDF_TARGET_ESP32S3
+@@ -115,6 +119,7 @@ menu "Impo"
+         default "waveshare_s3_175c" if IMPO_BOARD_WAVESHARE_S3_175C
+         default "waveshare_s3_175" if IMPO_BOARD_WAVESHARE_S3_175
+         default "waveshare_s3_216" if IMPO_BOARD_WAVESHARE_S3_216
++        default "xingzhi_cube_154_ml307" if IMPO_BOARD_XINGZHI_CUBE_154_ML307
+         default "aipi" if IMPO_BOARD_AIPI
+         default "espressif_sparkbot" if IMPO_BOARD_ESPRESSIF_SPARKBOT
+         default "espressif_box_3" if IMPO_BOARD_ESPRESSIF_BOX_3
+@@ -189,6 +194,15 @@ menu "Impo"
+             GPIO, and set that GPIO here. -1 leaves push-to-talk recording
+             silence.
+ 
++    config IMPO_VOICE_SAVE_NOTES
++        bool "Save and automatically resend voice notes"
++        depends on IMPO_ENABLED
++        default y
++        help
++            Keep offline or unacknowledged recordings and submit them later.
++            Disable when an input whose acceptance is unknown must never be
++            automatically resubmitted, or old inputs must not replay on reconnect.
++
+     config IMPO_HATCH
+         bool "Impo's own voice session"
+         depends on IMPO_ENABLED
+diff --git a/esp32/components/impo/boards/board_xingzhi_cube_154_ml307.c b/esp32/components/impo/boards/board_xingzhi_cube_154_ml307.c
+new file mode 100644
+index 0000000..c673a4b
+--- /dev/null
++++ b/esp32/components/impo/boards/board_xingzhi_cube_154_ml307.c
+@@ -0,0 +1,292 @@
++/*
++ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++/* Xingzhi Cube 1.54 TFT ML307, experimental Impo Wi-Fi port.
++ * Hardware evidence: live SKU xingzhi-cube-1.54tft-ml307, ESP32-S3 rev0.2,
++ * 16 MiB quad flash, 8 MiB octal PSRAM, USB 303a:1001.
++ * Pin/format reference: xiaozhi-esp32-customized@5f250ec61465175bc8e91e795d15e52c12f0561f
++ * main/boards/xingzhi-cube-1.54tft-ml307/{config.h,*.cc},
++ * main/audio/codecs/no_audio_codec.cc. This is a board reference, NOT a
++ * claim that the running 2.5.3 firmware was built from that commit.
++ * SDK API/display glue: impo-gadget-sdk@f5542944, board_aipi.c and
++ * board_m5stack_stickc_plus2.c (Apache-2.0 upstream, retained separately).
++ * No ES8311/ES7210/I2C codec: separate 32-bit mono I2S RX and TX.
++ * GPIO11/12 belong to ML307 and are deliberately untouched by this Wi-Fi port.
++ * Physical microphone/amp part numbers and PCB revision remain unverified.
++ */
++#include <math.h>
++#include <stdatomic.h>
++#include "driver/i2s_std.h"
++#include "driver/ledc.h"
++#include "driver/rtc_io.h"
++#include "driver/spi_master.h"
++#include "esp_check.h"
++#include "esp_codec_dev_defaults.h"
++#include "esp_lcd_panel_io.h"
++#include "esp_lcd_panel_ops.h"
++#include "esp_lcd_panel_vendor.h"
++#include "esp_lv_adapter.h"
++#include "esp_sleep.h"
++#include "freertos/FreeRTOS.h"
++#include "freertos/task.h"
++#include "impo_audio.h"
++#include "impo_board.h"
++#include "impo_mem.h"
++#include "cube_pcm.h"
++
++#define LCD_RES 240
++#define LCD_HOST SPI3_HOST
++#define LCD_SCLK GPIO_NUM_9
++#define LCD_MOSI GPIO_NUM_10
++#define LCD_CS GPIO_NUM_14
++#define LCD_DC GPIO_NUM_8
++#define LCD_RST GPIO_NUM_18
++#define LCD_BL GPIO_NUM_13
++#define DRAW_LINES 16
++#define POWER_HOLD GPIO_NUM_21
++#define TALK_GPIO GPIO_NUM_0
++#define MENU_GPIO GPIO_NUM_40
++#define UP_GPIO GPIO_NUM_39
++
++static const char *TAG = "cube_board";
++static esp_lcd_panel_handle_t s_panel;
++static impo_gpio_button_t s_talk, s_menu, s_up;
++static i2s_chan_handle_t s_tx, s_rx;
++static bool s_tx_on, s_rx_on;
++static atomic_int s_gain_q8 = 256;
++static atomic_bool s_logged_tx_signal;
++
++static esp_err_t init(void)
++{
++    ESP_RETURN_ON_ERROR(rtc_gpio_init(POWER_HOLD), TAG, "power hold");
++    ESP_RETURN_ON_ERROR(rtc_gpio_hold_dis(POWER_HOLD), TAG, "power hold release");
++    ESP_RETURN_ON_ERROR(rtc_gpio_set_direction(POWER_HOLD, RTC_GPIO_MODE_OUTPUT_ONLY), TAG, "power direction");
++    ESP_RETURN_ON_ERROR(rtc_gpio_set_level(POWER_HOLD, 1), TAG, "power on");
++    ESP_RETURN_ON_ERROR(rtc_gpio_hold_en(POWER_HOLD), TAG, "power hold on");
++    ESP_RETURN_ON_ERROR(impo_gpio_button_init(&s_talk, TALK_GPIO), TAG, "talk");
++    ESP_RETURN_ON_ERROR(impo_gpio_button_init(&s_menu, MENU_GPIO), TAG, "menu");
++    return impo_gpio_button_init(&s_up, UP_GPIO);
++}
++
++static lv_display_t *display_start(lv_indev_t **touch)
++{
++    *touch = NULL;
++    const ledc_timer_config_t timer = {
++        .speed_mode = LEDC_LOW_SPEED_MODE, .duty_resolution = LEDC_TIMER_10_BIT,
++        .timer_num = LEDC_TIMER_0, .freq_hz = 20000, .clk_cfg = LEDC_AUTO_CLK,
++    };
++    const ledc_channel_config_t backlight = {
++        .gpio_num = LCD_BL, .speed_mode = LEDC_LOW_SPEED_MODE,
++        .channel = LEDC_CHANNEL_0, .timer_sel = LEDC_TIMER_0, .duty = 0,
++    };
++    if (ledc_timer_config(&timer) != ESP_OK || ledc_channel_config(&backlight) != ESP_OK) return NULL;
++    const spi_bus_config_t bus = {
++        .sclk_io_num = LCD_SCLK, .mosi_io_num = LCD_MOSI, .miso_io_num = GPIO_NUM_NC,
++        .quadwp_io_num = GPIO_NUM_NC, .quadhd_io_num = GPIO_NUM_NC,
++        .max_transfer_sz = LCD_RES * DRAW_LINES * 2,
++    };
++    if (spi_bus_initialize(LCD_HOST, &bus, SPI_DMA_CH_AUTO) != ESP_OK) return NULL;
++    esp_lcd_panel_io_handle_t io;
++    const esp_lcd_panel_io_spi_config_t io_cfg = {
++        .cs_gpio_num = LCD_CS, .dc_gpio_num = LCD_DC, .spi_mode = 3,
++        .pclk_hz = 40 * 1000 * 1000, .trans_queue_depth = 10,
++        .lcd_cmd_bits = 8, .lcd_param_bits = 8,
++    };
++    if (esp_lcd_new_panel_io_spi(LCD_HOST, &io_cfg, &io) != ESP_OK) return NULL;
++    const esp_lcd_panel_dev_config_t panel_cfg = {
++        .reset_gpio_num = LCD_RST, .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
++        .bits_per_pixel = 16,
++    };
++    if (esp_lcd_new_panel_st7789(io, &panel_cfg, &s_panel) != ESP_OK) return NULL;
++    if (esp_lcd_panel_reset(s_panel) != ESP_OK || esp_lcd_panel_init(s_panel) != ESP_OK
++        || esp_lcd_panel_swap_xy(s_panel, false) != ESP_OK
++        || esp_lcd_panel_mirror(s_panel, false, false) != ESP_OK
++        || esp_lcd_panel_invert_color(s_panel, true) != ESP_OK
++        || esp_lcd_panel_disp_on_off(s_panel, true) != ESP_OK) return NULL;
++
++    esp_lv_adapter_config_t adapter = ESP_LV_ADAPTER_DEFAULT_CONFIG();
++    adapter.task_core_id = IMPO_UI_CORE;
++    adapter.task_priority = IMPO_UI_PRIORITY;
++    if (esp_lv_adapter_init(&adapter) != ESP_OK) return NULL;
++    const esp_lv_adapter_display_config_t cfg = {
++        .panel = s_panel, .panel_io = io,
++        .profile = {
++            .interface = ESP_LV_ADAPTER_PANEL_IF_OTHER,
++            .rotation = ESP_LV_ADAPTER_ROTATE_0,
++            .hor_res = LCD_RES, .ver_res = LCD_RES, .buffer_height = DRAW_LINES,
++            .use_psram = false, .require_double_buffer = true,
++        },
++        .tear_avoid_mode = ESP_LV_ADAPTER_TEAR_AVOID_MODE_NONE,
++    };
++    lv_display_t *display = esp_lv_adapter_register_display(&cfg);
++    return display && esp_lv_adapter_start() == ESP_OK ? display : NULL;
++}
++
++static bool display_lock(int timeout_ms) { return esp_lv_adapter_lock(timeout_ms) == ESP_OK; }
++static void set_brightness(int pct)
++{
++    ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, pct * 1023 / 100);
++    ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
++}
++static void panel_sleep(bool sleep) { esp_lcd_panel_disp_sleep(s_panel, sleep); }
++
++/* Each esp_codec_dev has its own data interface; neither can disable the
++ * other's controller. Software output volume is supplied by esp_codec_dev. */
++static int tx_enable(const audio_codec_data_if_t *h, esp_codec_dev_type_t type, bool on)
++{
++    (void)h; (void)type;
++    if (s_tx_on == on) return ESP_CODEC_DEV_OK;
++    esp_err_t err = on ? i2s_channel_enable(s_tx) : i2s_channel_disable(s_tx);
++    if (err != ESP_OK) {
++        ESP_LOGE(TAG, "speaker I2S enable=%d: %s", on, esp_err_to_name(err));
++        return ESP_CODEC_DEV_DRV_ERR;
++    }
++    s_tx_on = on;
++    if (on) atomic_store(&s_logged_tx_signal, false);
++    return ESP_CODEC_DEV_OK;
++}
++static int rx_enable(const audio_codec_data_if_t *h, esp_codec_dev_type_t type, bool on)
++{
++    (void)h; (void)type;
++    if (s_rx_on == on) return ESP_CODEC_DEV_OK;
++    esp_err_t err = on ? i2s_channel_enable(s_rx) : i2s_channel_disable(s_rx);
++    if (err != ESP_OK) return ESP_CODEC_DEV_DRV_ERR;
++    s_rx_on = on;
++    return ESP_CODEC_DEV_OK;
++}
++
++static int mic_read(const audio_codec_data_if_t *h, uint8_t *data, int size)
++{
++    (void)h;
++    if (size <= 0 || size % 4) return ESP_CODEC_DEV_READ_FAIL;
++    int16_t *out = (int16_t *)data;
++    int gain_q8 = atomic_load(&s_gain_q8);
++    for (int frames = size / 4; frames > 0;) {
++        int32_t raw[IMPO_AUDIO_CHUNK];
++        int n = frames > IMPO_AUDIO_CHUNK ? IMPO_AUDIO_CHUNK : frames;
++        size_t got = 0;
++        if (i2s_channel_read(s_rx, raw, n * sizeof(*raw), &got, 1000) != ESP_OK
++            || got != n * sizeof(*raw)) return ESP_CODEC_DEV_READ_FAIL;
++        for (int i = 0; i < n; ++i) {
++            int16_t pcm = cube_mic_pcm(raw[i], gain_q8);
++            *out++ = pcm;
++            *out++ = pcm; /* shared layer expects two slots, one physical mic */
++        }
++        frames -= n;
++    }
++    return ESP_CODEC_DEV_OK;
++}
++static int spk_write(const audio_codec_data_if_t *h, uint8_t *data, int size)
++{
++    (void)h;
++    if (size <= 0 || size % 4) return ESP_CODEC_DEV_WRITE_FAIL;
++    const int16_t *in = (const int16_t *)data;
++    for (int frames = size / 4; frames > 0;) {
++        /* Duplicate mono into both physical I2S slots. This accommodates
++         * amplifier L/R selection without guessing or driving a CTRL pin.
++         * Bound the stack below the former mono buffer's size. */
++        int32_t raw[128 * 2];
++        int n = frames > 128 ? 128 : frames;
++        int peak = 0;
++        for (int i = 0; i < n; ++i) {
++            int v = in[i * 2];
++            int magnitude = v < 0 ? -v : v;
++            if (magnitude > peak) peak = magnitude;
++            raw[2 * i] = raw[2 * i + 1] = cube_speaker_pcm(in[i * 2]);
++        }
++        size_t wrote = 0;
++        size_t bytes = n * 2 * sizeof(*raw);
++        esp_err_t err = i2s_channel_write(s_tx, raw, bytes, &wrote, 1000);
++        if (err != ESP_OK || wrote != bytes) {
++            ESP_LOGE(TAG, "speaker I2S write: %s, %u/%u bytes", esp_err_to_name(err),
++                     (unsigned)wrote, (unsigned)bytes);
++            return ESP_CODEC_DEV_WRITE_FAIL;
++        }
++        if (peak && !atomic_exchange(&s_logged_tx_signal, true)) {
++            ESP_LOGI(TAG, "speaker nonzero PCM reached I2S: peak16=%d, TX=%d, bytes=%u; audible unverified",
++                     peak, s_tx_on, (unsigned)wrote);
++        }
++        frames -= n;
++        in += n * 2;
++    }
++    return ESP_CODEC_DEV_OK;
++}
++static void set_mic_gain(esp_codec_dev_handle_t mic, int db)
++{
++    (void)mic;
++    atomic_store(&s_gain_q8, (int)(256.0f * powf(10.0f, db / 20.0f)));
++}
++static esp_err_t audio_init(esp_codec_dev_handle_t *spk, esp_codec_dev_handle_t *mic)
++{
++    /* Both buses run at Impo's 16 kHz. Its official voice path converts to
++     * 24 kHz dictation and resamples returned audio; never relabel 16 as 24. */
++    i2s_chan_config_t chan = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
++    chan.auto_clear = true;
++    ESP_RETURN_ON_ERROR(i2s_new_channel(&chan, &s_tx, NULL), TAG, "speaker channel");
++    chan.id = I2S_NUM_1;
++    ESP_RETURN_ON_ERROR(i2s_new_channel(&chan, NULL, &s_rx), TAG, "mic channel");
++    i2s_std_config_t cfg = {
++        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(IMPO_AUDIO_RATE),
++        .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO),
++        .gpio_cfg = { .mclk = I2S_GPIO_UNUSED, .bclk = GPIO_NUM_15, .ws = GPIO_NUM_16,
++                      .dout = GPIO_NUM_7, .din = I2S_GPIO_UNUSED },
++    };
++    cfg.slot_cfg.slot_mask = I2S_STD_SLOT_BOTH;
++    ESP_RETURN_ON_ERROR(i2s_channel_init_std_mode(s_tx, &cfg), TAG, "speaker I2S");
++    cfg.gpio_cfg.bclk = GPIO_NUM_5;
++    cfg.gpio_cfg.ws = GPIO_NUM_4;
++    cfg.gpio_cfg.dout = I2S_GPIO_UNUSED;
++    cfg.gpio_cfg.din = GPIO_NUM_6;
++    cfg.slot_cfg.slot_mode = I2S_SLOT_MODE_MONO;
++    cfg.slot_cfg.slot_mask = I2S_STD_SLOT_LEFT;
++    ESP_RETURN_ON_ERROR(i2s_channel_init_std_mode(s_rx, &cfg), TAG, "mic I2S");
++    static const audio_codec_data_if_t out_if = { .enable = tx_enable, .write = spk_write };
++    static const audio_codec_data_if_t in_if = { .enable = rx_enable, .read = mic_read };
++    esp_codec_dev_cfg_t out = { .dev_type = ESP_CODEC_DEV_TYPE_OUT, .data_if = &out_if };
++    esp_codec_dev_cfg_t in = { .dev_type = ESP_CODEC_DEV_TYPE_IN, .data_if = &in_if };
++    *spk = esp_codec_dev_new(&out);
++    *mic = esp_codec_dev_new(&in);
++    return *spk && *mic ? ESP_OK : ESP_FAIL;
++}
++
++static unsigned poll_buttons(void)
++{
++    unsigned events = impo_gpio_button_poll(&s_talk) | (impo_gpio_button_poll(&s_menu) << 2);
++    if (impo_gpio_button_poll(&s_up) & IMPO_BTN_TALK_PRESS) events |= IMPO_BTN_UP;
++    return events;
++}
++static esp_err_t power_off(void)
++{
++    set_brightness(0);
++    esp_lcd_panel_disp_on_off(s_panel, false);
++    ESP_RETURN_ON_ERROR(rtc_gpio_hold_dis(POWER_HOLD), TAG, "power hold release");
++    ESP_RETURN_ON_ERROR(rtc_gpio_set_level(POWER_HOLD, 0), TAG, "power off");
++    ESP_RETURN_ON_ERROR(rtc_gpio_hold_en(POWER_HOLD), TAG, "power off hold");
++    esp_deep_sleep_start();
++    return ESP_FAIL;
++}
++static const impo_board_t s_board = {
++    .name = "Xingzhi Cube 1.54 TFT ML307 (4G experimental)",
++    .width = LCD_RES, .height = LCD_RES, .round = false, .touch = false,
++    .diagonal_in = 1.54f, .talk_button = "boot", .aux_button = "Vol+",
++    .talk_hint = { LV_ALIGN_BOTTOM_LEFT, 8, -8 },
++    .aux_hint = { LV_ALIGN_BOTTOM_RIGHT, -8, -8 }, .frame_ms = 40,
++    .init = init, .display_start = display_start, .display_lock = display_lock,
++    .display_unlock = esp_lv_adapter_unlock, .set_brightness = set_brightness,
++    .panel_sleep = panel_sleep, .audio_init = audio_init, .mic_slot = 0,
++    .set_mic_gain = set_mic_gain, .poll_buttons = poll_buttons, .power_off = power_off,
++    /* No unverified battery gauge, camera, modem or movement capabilities. */
++};
++const impo_board_t *impo_board_get(void) { return &s_board; }
+diff --git a/esp32/components/impo/boards/cube_pcm.h b/esp32/components/impo/boards/cube_pcm.h
+new file mode 100644
+index 0000000..5a6f8dd
+--- /dev/null
++++ b/esp32/components/impo/boards/cube_pcm.h
+@@ -0,0 +1,18 @@
++/* SPDX-License-Identifier: MIT */
++#pragma once
++#include <stdint.h>
++#include <limits.h>
++
++/* The reference NoAudioCodec uses 32-bit LEFT slots. Impo uses 16-bit
++ * interleaved stereo at 16 kHz. Conversion changes packing, never duration. */
++static inline int16_t cube_mic_pcm(int32_t raw, int gain_q8)
++{
++    int64_t value = ((int64_t)raw * gain_q8) / (65536LL * 256);
++    return value > INT16_MAX ? INT16_MAX : value < INT16_MIN ? INT16_MIN : (int16_t)value;
++}
++
++static inline int32_t cube_speaker_pcm(int16_t pcm)
++{
++    /* Multiplication avoids undefined left-shift of a negative value. */
++    return (int32_t)pcm * 65536;
++}
+diff --git a/esp32/components/impo/cube_link_rx.h b/esp32/components/impo/cube_link_rx.h
+new file mode 100644
+index 0000000..e4c54e8
+--- /dev/null
++++ b/esp32/components/impo/cube_link_rx.h
+@@ -0,0 +1,99 @@
++// Cube-only bridge from the registered Link task to the existing voice task.
++// The callback never blocks Link or mutates the voice state. A bounded queue
++// copies frames; overflow fails the connection rather than losing audio/events.
++#pragma once
++
++struct cube_rx_packet {
++    uintptr_t token;
++    int status;
++    bool end;
++    size_t len;
++    uint8_t data[1];
++};
++
++static QueueHandle_t cube_rx_queue;
++static std::atomic<uintptr_t> cube_rx_tokens[MAX_STREAMS]{};
++static uintptr_t cube_rx_serial;  // voice task only
++static std::atomic<size_t> cube_rx_bytes{0};
++static std::atomic<bool> cube_rx_failed{false};
++static constexpr size_t CUBE_RX_LIMIT = 1024 * 1024;
++
++static bool cube_rx_init()
++{
++    if (!cube_rx_queue)
++        cube_rx_queue = xQueueCreateWithCaps(128, sizeof(cube_rx_packet *), MALLOC_CAP_SPIRAM);
++    return cube_rx_queue != nullptr;
++}
++
++static uintptr_t cube_rx_activate(size_t slot)
++{
++    // Bottom three bits are the slot; the remaining bits prevent late frames
++    // from a cancelled stream being adopted by a new stream in the same slot.
++    cube_rx_serial = (cube_rx_serial + 1) & (UINTPTR_MAX >> 3);
++    if (!cube_rx_serial) ++cube_rx_serial;
++    uintptr_t token = (cube_rx_serial << 3) | slot;
++    cube_rx_tokens[slot].store(token);
++    return token;
++}
++
++static bool cube_rx_current(uintptr_t token)
++{
++    size_t slot = token & 7;
++    return token && slot < MAX_STREAMS && cube_rx_tokens[slot].load() == token;
++}
++
++static void cube_rx_release(cube_rx_packet *p)
++{
++    cube_rx_bytes.fetch_sub(sizeof(cube_rx_packet) + p->len);
++    heap_caps_free(p);
++}
++
++static void cube_rx_callback(void *ctx, int status, const uint8_t *data, size_t len, bool end)
++{
++    uintptr_t token = reinterpret_cast<uintptr_t>(ctx);
++    if (!cube_rx_current(token)) return;
++    if (!cube_rx_queue || len > SCRATCH || (len && !data)) {
++        cube_rx_failed.store(true);
++        return;
++    }
++    size_t bytes = sizeof(cube_rx_packet) + len;
++    size_t previous = cube_rx_bytes.fetch_add(bytes);
++    if (previous > CUBE_RX_LIMIT - bytes) {
++        cube_rx_bytes.fetch_sub(bytes);
++        cube_rx_failed.store(true);
++        return;
++    }
++    auto *p = static_cast<cube_rx_packet *>(heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
++    if (!p) {
++        cube_rx_bytes.fetch_sub(bytes);
++        cube_rx_failed.store(true);
++        return;
++    }
++    p->token = token;
++    p->status = status;
++    p->end = end;
++    p->len = len;
++    if (len) memcpy(p->data, data, len);
++    if (!cube_rx_current(token)) {
++        cube_rx_release(p);
++    } else if (xQueueSend(cube_rx_queue, &p, 0) != pdTRUE) {
++        cube_rx_release(p);
++        cube_rx_failed.store(true);
++    }
++}
++
++static cube_rx_packet *cube_rx_take()
++{
++    cube_rx_packet *p = nullptr;
++    if (cube_rx_queue) xQueueReceive(cube_rx_queue, &p, 0);
++    return p;
++}
++
++static void cube_rx_clear()
++{
++    for (auto &token : cube_rx_tokens) token.store(0);
++    while (auto *p = cube_rx_take()) cube_rx_release(p);
++    // An already-running callback may enqueue a stale frame after this drain.
++    // Its cookie is invalid and poll drops it; never reset the byte counter.
++    cube_rx_failed.store(false);
++}
+diff --git a/esp32/components/impo/idf_component.yml b/esp32/components/impo/idf_component.yml
+index fe0d71e..24639ab 100644
+--- a/esp32/components/impo/idf_component.yml
++++ b/esp32/components/impo/idf_component.yml
+@@ -29,7 +29,7 @@ dependencies:
+   espressif/esp_lvgl_adapter:
+     version: "0.6.4"
+     rules:
+-      - if: "$CONFIG{IMPO_BOARD_ID} in [\"waveshare_s3_175c\", \"waveshare_s3_175\", \"waveshare_s3_216\", \"aipi\", \"espressif_sparkbot\", \"m5stack_cardputer_adv\", \"sensecap_watcher\", \"m5stack_sticks3\", \"m5stack_stickc_plus2\", \"m5stack_stopwatch\", \"fnk0104b\", \"vn_s3_183\", \"ai_passport\"]"
++      - if: "$CONFIG{IMPO_BOARD_ID} in [\"waveshare_s3_175c\", \"waveshare_s3_175\", \"waveshare_s3_216\", \"aipi\", \"espressif_sparkbot\", \"m5stack_cardputer_adv\", \"sensecap_watcher\", \"m5stack_sticks3\", \"m5stack_stickc_plus2\", \"m5stack_stopwatch\", \"fnk0104b\", \"vn_s3_183\", \"xingzhi_cube_154_ml307\", \"ai_passport\"]"
+   78/esp_lcd_nv3023:
+     version: "1.0.1"
+     rules:
+diff --git a/esp32/components/impo/impo_chat.c b/esp32/components/impo/impo_chat.c
+index 7536308..0ea6392 100644
+--- a/esp32/components/impo/impo_chat.c
++++ b/esp32/components/impo/impo_chat.c
+@@ -44,7 +44,7 @@ bool impo_hatch_configured(void)
+ 
+ void impo_hatch_test(void)
+ {
+-    if (!impo_hatch_configured() || !impo_wifi_connected()) {
++    if (!impo_hatch_configured() || !impo_link_network_ready()) {
+         return;
+     }
+     impo_hatch_report(IMPO_HATCH_TESTING, "Connecting...");
+@@ -68,9 +68,9 @@ void impo_hatch_status(impo_hatch_status_t *out)
+     out->state = s_result;
+     strlcpy(out->detail, s_detail, sizeof(out->detail));
+     portEXIT_CRITICAL(&s_lock);
+-    if (!impo_wifi_connected() && out->state != IMPO_HATCH_TESTING) {
++    if (!impo_link_network_ready() && out->state != IMPO_HATCH_TESTING) {
+         out->state = IMPO_HATCH_OFFLINE;
+-        strlcpy(out->detail, "Waiting for Wi-Fi", sizeof(out->detail));
++        strlcpy(out->detail, "Waiting for network", sizeof(out->detail));
+     } else if (out->state == IMPO_HATCH_UNTESTED && !out->detail[0]) {
+         strlcpy(out->detail, "Connects when you talk", sizeof(out->detail));
+     }
+diff --git a/esp32/components/impo/impo_chat.h b/esp32/components/impo/impo_chat.h
+index 2a6e90b..1b9b206 100644
+--- a/esp32/components/impo/impo_chat.h
++++ b/esp32/components/impo/impo_chat.h
+@@ -138,6 +138,10 @@ void impo_hatch_text_cancel(void);
+ /* Speaks `text` through the gateway's text to speech, outside any turn (speaker.say).
+  * False when Hatch isn't set up or is busy; the speech itself may still fail later. */
+ bool impo_hatch_say(const char *text);
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++/* Stop local say playback, invalidate queued starts and cancel its TTS stream. */
++void impo_hatch_say_stop(void);
++#endif
+ 
+ /*
+  * Prints one "@chat" line per call (more if `text` is long): the type, then the
+diff --git a/esp32/components/impo/impo_chat_link.c b/esp32/components/impo/impo_chat_link.c
+index b98ab79..a990b28 100644
+--- a/esp32/components/impo/impo_chat_link.c
++++ b/esp32/components/impo/impo_chat_link.c
+@@ -777,9 +777,9 @@ void impo_hatch_status(impo_hatch_status_t *out)
+     if (!impo_link_hatch_linked()) {
+         out->state = IMPO_HATCH_NOT_SET;
+         strlcpy(out->detail, "Pair in the Impo app", sizeof(out->detail));
+-    } else if (!impo_wifi_connected()) {
++    } else if (!impo_link_network_ready()) {
+         out->state = IMPO_HATCH_OFFLINE;
+-        strlcpy(out->detail, "Waiting for Wi-Fi", sizeof(out->detail));
++        strlcpy(out->detail, "Waiting for network", sizeof(out->detail));
+     } else if (impo_link_req_ready()) {
+         out->state = IMPO_HATCH_REACHABLE;
+         strlcpy(out->detail, "Through Home Link, text replies", sizeof(out->detail));
+@@ -817,7 +817,7 @@ const char *impo_hatch_state_name(impo_hatch_state_t state)
+ 
+ bool impo_hatch_ready(void)
+ {
+-    return s_events && impo_link_hatch_linked() && impo_wifi_connected() && impo_link_req_ready();
++    return s_events && impo_link_hatch_linked() && impo_link_network_ready() && impo_link_req_ready();
+ }
+ 
+ void impo_hatch_turn_begin(void)
+diff --git a/esp32/components/impo/impo_chat_session.cpp b/esp32/components/impo/impo_chat_session.cpp
+index b2c58ed..09e6093 100644
+--- a/esp32/components/impo/impo_chat_session.cpp
++++ b/esp32/components/impo/impo_chat_session.cpp
+@@ -92,7 +92,11 @@ static const char *TAG = "impo_chat_session";
+ #define SCRATCH (64 * 1024)                /* inbound frames reassemble up to this */
+ #define NDJSON_LINE_MAX (16 * 1024)               /* one NDJSON line / the chat ack */
+ #define SUB_LINE_MAX (256 * 1024)          /* an event line grows its buffer up to this */
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++#define CHAT_PART (8 * 1024)
++#else
+ #define CHAT_PART (16 * 1024)              /* one body chunk of a long typed message */
++#endif
+ #define MP3_BUF (512 * 1024)
+ #define MP3_HOLD (1441 + 4)               /* the largest MP3 frame and the next header */
+ #define MP3_POLL_ROOM (SCRATCH + 8192)     /* stop reading the socket below this much MP3 room */
+@@ -188,6 +192,9 @@ struct stream_t {
+ 
+ #define MAX_STREAMS 6
+ static stream_t s_streams[MAX_STREAMS];
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++#include "cube_link_rx.h"
++#endif
+ 
+ /*
+  * speaker.say: a text spoken outside any turn. Its WAV streams from its own
+@@ -196,6 +203,11 @@ static stream_t s_streams[MAX_STREAMS];
+  */
+ #define SAY_MSG (-2)
+ #define SAY_POLL_ROOM (SCRATCH + 4096)   /* stop reading the socket below this much room */
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++static std::atomic<uint32_t> s_say_epoch{0};
++static std::atomic<bool> s_say_stop_requested{false};
++static uint32_t s_say_live_epoch; // session task only
++#endif
+ static int64_t s_say_id;                 /* the stream, or 0 */
+ 
+ /* ---- The current turn ---- */
+@@ -651,6 +663,9 @@ static bool alive(const stream_t *s, int64_t id)
+ static void close_stream(stream_t *s)
+ {
+     if (s) {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++        cube_rx_tokens[s - s_streams].store(0);
++#endif
+         s->kind = K_NONE;
+     }
+ }
+@@ -661,6 +676,10 @@ static bool send_reset(int64_t id)
+         return true;
+     }
+     close_stream(find_stream(id));
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    impo_link_req_cancel(id);
++    return true;
++#endif
+     ResetView rv{ ResetCode::Cancelled, StringView("cancelled") };
+     auto r = s_conn.session->StartOutboundReset(ServiceType::Daemon, id, rv, ByteSpan(s_conn.svc, SCRATCH),
+                                                 ByteSpan(s_conn.env, SCRATCH));
+@@ -684,6 +703,27 @@ static int64_t open_stream(kind_t kind, const char *verb, const char *path, cons
+     }
+     char req_id[40];
+     snprintf(req_id, sizeof(req_id), "impo-%08lx-%08lx", (unsigned long)esp_random(), (unsigned long)esp_random());
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    const char *link_headers[9];
++    size_t lh = 0;
++    link_headers[lh++] = "x-request-id"; link_headers[lh++] = req_id;
++    link_headers[lh++] = "x-app-id"; link_headers[lh++] = "hatch-web";
++    if (content_type) { link_headers[lh++] = "Content-Type"; link_headers[lh++] = content_type; }
++    if (accept) { link_headers[lh++] = "Accept"; link_headers[lh++] = accept; }
++    link_headers[lh] = nullptr;
++    uintptr_t token = cube_rx_activate(slot - s_streams);
++    int64_t link_id = impo_link_req_open(verb, path, link_headers, end_body && !body,
++                                        cube_rx_callback, reinterpret_cast<void *>(token));
++    if (!link_id) { cube_rx_tokens[slot - s_streams].store(0); return 0; }
++    slot->id = link_id; slot->kind = kind; slot->status = 0; slot->msg = -1;
++    slot->len = 0; slot->overflow = false;
++    if (body && !impo_link_req_send(link_id, body, strlen(body), end_body, 5000)) {
++        close_stream(slot); impo_link_req_cancel(link_id); return 0;
++    }
++    s_conn.last_use_us = now_us();
++    ESP_LOGI(TAG, "registered Link stream %lld: %s %s request=%s", (long long)link_id, verb, path, req_id);
++    return link_id;
++#endif
+     HeaderView hdrs[4];
+     size_t nh = 0;
+     hdrs[nh++] = { StringView("x-request-id"), StringView(req_id) };
+@@ -717,12 +757,23 @@ static int64_t open_stream(kind_t kind, const char *verb, const char *path, cons
+     slot->msg = -1;
+     slot->len = 0;
+     slot->overflow = false;
+-    ESP_LOGI(TAG, "stream %lld: %s %s", (long long)id, verb, path);
++    ESP_LOGI(TAG, "stream %lld: %s %s request=%s", (long long)id, verb, path, req_id);
+     return id;
+ }
+ 
+ static bool send_body(int64_t id, const uint8_t *data, size_t len, bool end_body)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    int64_t queued_at = now_us();
++    bool sent = impo_link_req_send(id, data, len, end_body, 5000);
++    int64_t waited_us = now_us() - queued_at;
++    if (waited_us >= 200000) {
++        ESP_LOGW(TAG, "Link send queue: stream=%lld bytes=%u waited=%dms accepted=%d",
++                 (long long)id, (unsigned)len, (int)(waited_us / 1000), sent);
++    }
++    if (sent) s_conn.last_use_us = now_us();
++    return sent;
++#endif
+     BodyChunkView chunk{ ConstByteSpan(data, len), end_body };
+     auto r = s_conn.session->StartOutboundBodyChunk(ServiceType::Daemon, id, chunk, ByteSpan(s_conn.svc, SCRATCH),
+                                                     ByteSpan(s_conn.env, SCRATCH));
+@@ -737,6 +788,11 @@ static bool send_body(int64_t id, const uint8_t *data, size_t len, bool end_body
+ 
+ static void disconnect(const char *why)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    // Only cancel our request streams. Link owns registration and credentials.
++    cube_rx_clear();
++    for (auto &s : s_streams) if (s.kind != K_NONE) impo_link_req_cancel(s.id);
++#endif
+     if (s_conn.tls) {
+         ESP_LOGI(TAG, "disconnect: %s", why);
+         esp_tls_conn_destroy(s_conn.tls);
+@@ -884,10 +940,22 @@ static bool connect_once(char *err, size_t err_cap, int *http_status)
+ 
+ static bool ensure_connected(void)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    if (s_connected) return impo_link_req_ready();
++    if (!impo_link_hatch_linked() || !impo_link_network_ready() || !impo_link_req_ready() || !cube_rx_init())
++        return false;
++    cube_rx_clear();
++    s_conn.last_rx_us = s_conn.last_ping_us = s_conn.last_use_us = now_us();
++    s_connected = true;
++    if (!open_subscription()) { disconnect("Link subscribe failed"); return false; }
++    impo_hatch_report(IMPO_HATCH_REACHABLE, "Registered gadget Link");
++    ESP_LOGI(TAG, "voice uses registered gadget Link; no separate credentials/session");
++    return true;
++#endif
+     if (s_connected) {
+         return true;
+     }
+-    if (!impo_hatch_configured() || !impo_wifi_connected()) {
++    if (!impo_hatch_configured() || !impo_link_network_ready()) {
+         return false;
+     }
+     impo_hatch_report(IMPO_HATCH_TESTING, "Connecting...");
+@@ -1156,6 +1224,11 @@ static bool record_note(void)
+         if (s_turn.note_len == NOTE_PART_BYTES && !send_note_part(false)) {
+             return false;
+         }
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++        // One staged part per task iteration: service stop/end commands and
++        // incoming ACK/reply frames between parts, even with a mic backlog.
++        if (!s_turn.note_len) return true;
++#endif
+     }
+     if (!s_turn.end_requested && s_turn.pcm_bytes < NOTE_MAX_BYTES) {
+         return true;
+@@ -1608,6 +1681,9 @@ static void say_begin(const char *text)
+ 
+ static void say_data(const uint8_t *data, size_t len)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    if (s_say_live_epoch != s_say_epoch.load()) return;
++#endif
+     if (!impo_sound_write(data, len, 50)) {
+         ESP_LOGW(TAG, "say: dropped %u bytes", (unsigned)len);
+     }
+@@ -1616,6 +1692,9 @@ static void say_data(const uint8_t *data, size_t len)
+ static void say_end(bool ok)
+ {
+     s_say_id = 0;
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    if (s_say_live_epoch != s_say_epoch.load()) return;
++#endif
+     if (!ok) {
+         ESP_LOGW(TAG, "say: no speech came back");
+         impo_sound_fail("no speech came back");
+@@ -2006,11 +2085,30 @@ static bool stream_end(stream_t *s, bool ok)
+ 
+ static bool on_http_error(stream_t *s, const ApplicationResponseView &resp)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    /* Report only a machine-readable error code, never a raw error body
++     * that could contain an account, transcript or credential. */
++    char code[80] = "unavailable";
++    cJSON *j = cJSON_ParseWithLength(reinterpret_cast<const char *>(resp.body.data()), resp.body.size());
++    const cJSON *v = j ? cJSON_GetObjectItem(j, "code") : nullptr;
++    if (!cJSON_IsString(v)) v = j ? cJSON_GetObjectItem(j, "error") : nullptr;
++    if (cJSON_IsObject(v)) v = cJSON_GetObjectItem(v, "code");
++    if (cJSON_IsString(v) && v->valuestring[0] && strlen(v->valuestring) < sizeof(code)) {
++        bool identifier = true;
++        for (const unsigned char *p = reinterpret_cast<const unsigned char *>(v->valuestring); *p; ++p)
++            identifier &= isalnum(*p) || *p == '_' || *p == '-' || *p == '.';
++        if (identifier) strlcpy(code, v->valuestring, sizeof(code));
++    }
++    cJSON_Delete(j);
++    ESP_LOGW(TAG, "stream %lld: HTTP %d code=%s error_bytes=%u", (long long)s->id,
++             (int)resp.status, code, (unsigned)resp.body.size());
++#else
+     char body[160];
+     size_t n = resp.body.size() < sizeof(body) - 1 ? resp.body.size() : sizeof(body) - 1;
+     memcpy(body, resp.body.data(), n);
+     body[n] = '\0';
+     ESP_LOGW(TAG, "stream %lld: HTTP %d %s", (long long)s->id, (int)resp.status, body);
++#endif
+     return stream_end(s, false);
+ }
+ 
+@@ -2024,6 +2122,18 @@ static bool on_frame(const DecodedServiceFrame &f)
+     case ServiceFrameKind::Response:
+         s->status = f.response.status;
+         if (f.response.status >= 400) {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++            /* The gateway may send status first and its JSON error in a
++             * later body chunk. Keep the bounded K_CHAT buffer until end. */
++            if (s->kind == K_CHAT) {
++                stream_data(s, f.response.body);
++                if (!f.response.end_body) return true;
++                ApplicationResponseView error{};
++                error.status = s->status;
++                error.body = ConstByteSpan(reinterpret_cast<const uint8_t *>(s->line), s->len);
++                return on_http_error(s, error);
++            }
++#endif
+             return on_http_error(s, f.response);
+         }
+         stream_data(s, f.response.body);
+@@ -2034,6 +2144,14 @@ static bool on_frame(const DecodedServiceFrame &f)
+     case ServiceFrameKind::BodyChunk:
+         stream_data(s, f.body_chunk.data);
+         if (f.body_chunk.end_body && alive(s, f.stream_id)) {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++            if (s->kind == K_CHAT && s->status >= 400) {
++                ApplicationResponseView error{};
++                error.status = s->status;
++                error.body = ConstByteSpan(reinterpret_cast<const uint8_t *>(s->line), s->len);
++                return on_http_error(s, error);
++            }
++#endif
+             return stream_end(s, true);
+         }
+         break;
+@@ -2050,6 +2168,44 @@ static bool on_frame(const DecodedServiceFrame &f)
+ /* Handles whatever the server sent. Returns false if the connection failed. */
+ static bool poll_socket(void)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    if (!impo_link_req_ready() || cube_rx_failed.exchange(false)) {
++        ESP_LOGW(TAG, "registered Link unavailable or voice receive queue overflow");
++        return false;
++    }
++    for (int budget = 0; budget < 8; ++budget) {
++        if (s_turn.tts_msg >= 0 && MP3_BUF - s_turn.mp3_len < MP3_POLL_ROOM) return true;
++        if (s_say_id && impo_sound_room() < SAY_POLL_ROOM) return true;
++        auto *p = cube_rx_take();
++        if (!p) break;
++        bool ok = true;
++        if (cube_rx_current(p->token)) {
++            stream_t *st = &s_streams[p->token & 7];
++            if (p->status < 0) {
++                // Never replay an input whose acceptance is unknown.
++                ok = false;
++            } else {
++                DecodedServiceFrame frame{};
++                frame.stream_id = st->id;
++                if (p->status) {
++                    frame.kind = ServiceFrameKind::Response;
++                    frame.response.status = p->status;
++                    frame.response.body = ConstByteSpan(p->data, p->len);
++                    frame.response.end_body = p->end;
++                } else {
++                    frame.kind = ServiceFrameKind::BodyChunk;
++                    frame.body_chunk.data = ConstByteSpan(p->data, p->len);
++                    frame.body_chunk.end_body = p->end;
++                }
++                s_conn.last_rx_us = now_us();
++                ok = on_frame(frame);
++            }
++        }
++        cube_rx_release(p);
++        if (!ok || !s_connected) return false;
++    }
++    return true;
++#endif
+     static HeaderView hdrs[16];
+     for (int budget = 0; budget < 8; budget++) {
+         /* Hold off while the MP3 buffer is nearly full: TCP pushes back on the VM. */
+@@ -2105,6 +2261,9 @@ static void drop_connection(const char *why)
+ 
+ static void handle(const cmd_t &cmd)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    if (s_say_stop_requested.exchange(false)) say_drop();
++#endif
+     switch (cmd.type) {
+     case CMD_CONNECT:
+         if (s_turn.phase == P_IDLE) {
+@@ -2153,7 +2312,11 @@ static void handle(const cmd_t &cmd)
+     case CMD_WAKE:   /* only ends hatch_task's resting wait */
+         break;
+     case CMD_SAY:
+-        if (s_conn.session) {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++        if (cmd.gen != s_say_epoch.load()) { free(cmd.text); break; }
++        s_say_live_epoch = cmd.gen;
++#endif
++        if (s_connected) {
+             say_begin(cmd.text);
+         } else {
+             ESP_LOGW(TAG, "say: not connected");
+@@ -2167,6 +2330,9 @@ static void hatch_task(void *arg)
+ {
+     (void)arg;
+     for (;;) {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++        if (s_say_stop_requested.exchange(false)) say_drop();
++#endif
+         cmd_t cmd;
+         /* Resting, the socket's keepalive (PING_US) needs no quicker polls.
+          * Resting unconnected, Wi-Fi may nap (impo_wifi_nap): wait for a
+@@ -2180,7 +2346,7 @@ static void hatch_task(void *arg)
+             }
+         }
+         if (!s_connected) {
+-            if (!impo_wifi_connected()) {
++            if (!impo_link_network_ready()) {
+                 s_auto_next_us = 0;
+                 s_auto_backoff_us = AUTO_RETRY_MIN_US;
+             } else if (impo_hatch_configured() && now_us() >= s_auto_next_us) {
+@@ -2197,8 +2363,8 @@ static void hatch_task(void *arg)
+         }
+ 
+         /* Resting, Wi-Fi may nap; don't wait for the server to go quiet. */
+-        if (s_resting && !impo_wifi_connected()) {
+-            drop_connection("Wi-Fi down");
++        if (s_resting && !impo_link_network_ready()) {
++            drop_connection("Network down");
+             continue;
+         }
+         if (!poll_socket()) {
+@@ -2222,6 +2388,11 @@ static void hatch_task(void *arg)
+         }
+         check_turn();
+ 
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++        // The registered Link owns keepalive and reconnect. An idle subscription
++        // may legitimately be quiet; do not create a second websocket here.
++        continue;
++#endif
+         int64_t t = now_us();
+         if (t - s_conn.last_rx_us > DEAD_US) {
+             drop_connection("server went quiet");
+@@ -2307,7 +2478,7 @@ extern "C" void impo_hatch_chat_forget(void)
+ 
+ extern "C" bool impo_hatch_ready(void)
+ {
+-    return s_cmds && impo_hatch_configured() && impo_wifi_connected();
++    return s_cmds && impo_hatch_configured() && impo_link_network_ready();
+ }
+ 
+ extern "C" void impo_hatch_turn_begin(void)
+@@ -2368,6 +2539,9 @@ extern "C" bool impo_hatch_say(const char *text)
+ {
+     char *copy = strdup(text);
+     cmd_t cmd{ CMD_SAY, 0, copy };
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    cmd.gen = s_say_epoch.load();
++#endif
+     if (!copy || !s_cmds || !impo_hatch_configured() || xQueueSend(s_cmds, &cmd, pdMS_TO_TICKS(200)) != pdTRUE) {
+         free(copy);
+         return false;
+@@ -2375,6 +2549,16 @@ extern "C" bool impo_hatch_say(const char *text)
+     return true;
+ }
+ 
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++extern "C" void impo_hatch_say_stop(void)
++{
++    ++s_say_epoch; // invalidate queued starts and in-flight callbacks immediately
++    s_say_stop_requested.store(true);
++    impo_sound_stop();
++    post(CMD_WAKE, 0); // a full command queue is already waking the task
++}
++#endif
++
+ extern "C" void impo_hatch_text_cancel(void)
+ {
+     post(CMD_TEXT_CANCEL, 0);
+diff --git a/esp32/components/impo/impo_commands.c b/esp32/components/impo/impo_commands.c
+index 1818580..bb01d45 100644
+--- a/esp32/components/impo/impo_commands.c
++++ b/esp32/components/impo/impo_commands.c
+@@ -233,7 +233,11 @@ static cJSON *speaker_say(const cJSON *params)
+ static cJSON *speaker_stop(const cJSON *params)
+ {
+     (void)params;
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    impo_hatch_say_stop();
++#else
+     impo_sound_stop();
++#endif
+     return impo_command_ok();
+ }
+ 
+diff --git a/esp32/components/impo/impo_input.c b/esp32/components/impo/impo_input.c
+index de7daef..2d18a64 100644
+--- a/esp32/components/impo/impo_input.c
++++ b/esp32/components/impo/impo_input.c
+@@ -121,7 +121,7 @@ static void set_asleep(bool asleep, const char *why)
+         if (s_input) {
+             xTaskNotifyGive(s_input);   /* out of wait_buttons() */
+         }
+-        if (!asleep && !impo_wifi_connected()) {
++        if (!asleep && !impo_link_network_ready()) {
+             impo_wifi_apply();   /* the screen says reconnecting: don't sit out the backoff */
+         }
+     }
+@@ -708,9 +708,12 @@ static bool console_command(char *line, bool whole)
+  */
+ static void serial_task(void *arg)
+ {
+-    if (impo_console_install(SERIAL_RX) != ESP_OK) {
++    esp_err_t console_err = impo_console_install(SERIAL_RX);
++    if (console_err != ESP_OK) {
++        ESP_LOGW(TAG, "setup console unavailable: %s", esp_err_to_name(console_err));
+         vTaskDelete(NULL);
+     }
++    ESP_LOGI(TAG, "setup console ready");
+     for (;;) {
+         uint8_t c;
+         if (!impo_console_getc(&c)) {
+diff --git a/esp32/components/impo/impo_link.c b/esp32/components/impo/impo_link.c
+index 7c9fb2b..9c572e7 100644
+--- a/esp32/components/impo/impo_link.c
++++ b/esp32/components/impo/impo_link.c
+@@ -176,6 +176,11 @@ void impo_wifi_status(impo_wifi_status_t *out)
+     strlcpy(out->detail, "Starting...", sizeof(out->detail));
+ }
+ 
++bool impo_link_network_ready(void)
++{
++    return s_ops && s_ops->network_ready ? s_ops->network_ready() : impo_wifi_connected();
++}
++
+ bool impo_wifi_connected(void)
+ {
+     impo_wifi_status_t w;
+diff --git a/esp32/components/impo/impo_link.h b/esp32/components/impo/impo_link.h
+index b8e65b1..1c135d3 100644
+--- a/esp32/components/impo/impo_link.h
++++ b/esp32/components/impo/impo_link.h
+@@ -80,9 +80,11 @@ typedef struct {
+     bool (*send_event)(const char *event, cJSON *data);
+     /* The gadget's name, kept and registered again; false if it can't be. */
+     bool (*set_display_name)(const char *name);
++    bool (*network_ready)(void); /* optional non-Wi-Fi bearer readiness */
+ } impo_link_ops_t;
+ 
+ void impo_link_register(const impo_link_ops_t *ops);
++bool impo_link_network_ready(void);
+ 
+ /* Link's status, mirrored from its LED state. */
+ void impo_link_set_state(impo_link_state_t state);
+diff --git a/esp32/components/impo/impo_sound.c b/esp32/components/impo/impo_sound.c
+index 76577b3..8dc7c13 100644
+--- a/esp32/components/impo/impo_sound.c
++++ b/esp32/components/impo/impo_sound.c
+@@ -49,6 +49,9 @@ static uint8_t *s_buf;                    /* IN_CHUNK + MP3_HOLD of input being
+ static int16_t *s_pcm;                    /* a decoded frame */
+ static int16_t *s_pcm16;                  /* and it resampled */
+ 
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++static atomic_bool s_stopped = true; /* A stopped decoder can never revive queued PCM. */
++#endif
+ static atomic_uint s_gen;                 /* the current sound; bytes of an older one are dropped */
+ static atomic_bool s_ended;               /* the producer is done with the current sound */
+ static atomic_bool s_ok;                  /* ... and it was whole */
+@@ -252,6 +255,9 @@ static void decoder_task(void *arg)
+     (void)arg;
+     for (;;) {
+         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++        if (atomic_load(&s_stopped)) continue;
++#endif
+         unsigned gen = atomic_load(&s_gen);
+         atomic_store(&s_decoding, true);
+         decode_one(gen);
+@@ -293,6 +299,9 @@ void impo_sound_begin(const char *source)
+     }
+     xStreamBufferReset(s_in);
+     xStreamBufferReset(s_out);
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    atomic_store(&s_stopped, false);
++#endif
+     set_state("fetching", NULL);
+     xTaskNotifyGive(s_decoder);
+ }
+@@ -304,6 +313,9 @@ size_t impo_sound_room(void)
+ 
+ bool impo_sound_write(const uint8_t *data, size_t len, int wait_ms)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    if (atomic_load(&s_stopped)) return false;
++#endif
+     unsigned gen = atomic_load(&s_gen);
+     TickType_t deadline = xTaskGetTickCount() + pdMS_TO_TICKS(wait_ms);
+     size_t off = 0;
+@@ -322,6 +334,9 @@ bool impo_sound_write(const uint8_t *data, size_t len, int wait_ms)
+ 
+ void impo_sound_end(bool ok)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    if (atomic_load(&s_stopped)) return;
++#endif
+     atomic_store(&s_ok, ok);
+     atomic_store(&s_ended, true);
+     if (!ok && !strcmp(s_state, "fetching")) {
+@@ -331,6 +346,9 @@ void impo_sound_end(bool ok)
+ 
+ void impo_sound_stop(void)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    atomic_store(&s_stopped, true);
++#endif
+     atomic_fetch_add(&s_gen, 1);
+     atomic_store(&s_ended, true);
+     if (s_out) {
+@@ -342,10 +360,16 @@ void impo_sound_stop(void)
+ 
+ size_t impo_sound_read(int16_t *pcm, size_t frames, int wait_ms)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    if (atomic_load(&s_stopped)) return 0;
++#endif
+     if (!s_out) {
+         return 0;
+     }
+     size_t n = xStreamBufferReceive(s_out, pcm, frames * sizeof(int16_t), pdMS_TO_TICKS(wait_ms)) / sizeof(int16_t);
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    if (atomic_load(&s_stopped)) return 0; // stop raced the blocked receive
++#endif
+     if (n && strcmp(s_state, "playing")) {
+         set_state("playing", NULL);
+     }
+@@ -361,6 +385,9 @@ size_t impo_sound_read(int16_t *pcm, size_t frames, int wait_ms)
+ 
+ bool impo_sound_active(void)
+ {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    if (atomic_load(&s_stopped)) return false;
++#endif
+     return s_out && (atomic_load(&s_decoding) || atomic_load(&s_playing) || xStreamBufferBytesAvailable(s_out) > 0);
+ }
+ 
+diff --git a/esp32/components/impo/impo_voice.c b/esp32/components/impo/impo_voice.c
+index 0b1e317..971fbd6 100644
+--- a/esp32/components/impo/impo_voice.c
++++ b/esp32/components/impo/impo_voice.c
+@@ -1,3 +1,4 @@
++#include "impo_link.h"
+ /*
+  * Copyright (c) Meta Platforms, Inc. and affiliates.
+  *
+@@ -53,7 +54,7 @@ static const char *TAG = "impo_voice";
+ #define SETTLE_CHUNKS 10   /* after Impo makes a sound, 200 ms of capture is its own tail */
+ #define REST_BACKSTOP_MS 60000
+ 
+-#if CONFIG_IMPO_HATCH
++#if CONFIG_IMPO_HATCH && CONFIG_IMPO_VOICE_SAVE_NOTES
+ /* A note recorded while Hatch is out of reach is saved in PSRAM, and goes once it's back. */
+ #define HOLD_NOTES 1
+ #else
+@@ -178,6 +179,20 @@ static bool got_event(impo_ptt_t type)
+     return hit;
+ }
+ 
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++/* Stop at the first press: preserve its following release for record().
++ * got_event() drains the whole queue, which would lose a quick press/release. */
++static bool sound_take_press(void)
++{
++    impo_input_event_t ev;
++    while (xQueueReceive(s_queue, &ev, 0) == pdTRUE) {
++        impo_state_poke();
++        if (ev.type == IMPO_PTT_DOWN) return true;
++    }
++    return false;
++}
++#endif
++
+ /* Level stats of a recording, gathered chunk by chunk for the log. */
+ typedef struct {
+     double acc;
+@@ -256,7 +271,11 @@ static bool record(bool barge_in, size_t *held, char *why, size_t cap)
+     if (!s_rec || (impo_hatch_ready() && !s_held_count)) {
+         go_live();
+     }
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    impo_state_set_caption(barge_in ? "STOPPING PLAYBACK" : s_live ? "LISTENING..." : "RECORDING...");
++#else
+     impo_state_set_caption(s_live ? "LISTENING..." : "RECORDING...");
++#endif
+     bool heard = false, ok = true;
+     bool gave_up = false;   /* Hatch failed this note: it's kept, and goes later */
+     char text[96];
+@@ -268,6 +287,9 @@ static bool record(bool barge_in, size_t *held, char *why, size_t cap)
+         for (int i = 0; i < SETTLE_CHUNKS; i++) {
+             impo_audio_read(s_chunk, IMPO_AUDIO_CHUNK);
+         }
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++        impo_state_set_caption(s_live ? "LISTENING..." : "RECORDING...");
++#endif
+     } else {
+         for (size_t i = 0; i < s_pre_fill; i++) {
+             pre_get(i, s_chunk);
+@@ -392,7 +414,11 @@ static bool hatch_reply(bool *delivered)
+                 break;
+             }
+         }
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++        if (sound_take_press()) {
++#else
+         if (got_event(IMPO_PTT_DOWN)) {
++#endif
+             ESP_LOGI(TAG, "reply interrupted");
+             impo_hatch_turn_cancel();
+             impo_state_set_level(0);
+@@ -757,7 +783,7 @@ static bool finish_note(void)
+  */
+ static bool can_record(void)
+ {
+-    if (!impo_wifi_connected()) {
++    if (!impo_link_network_ready()) {
+         impo_wifi_apply();   /* retry now, not after the backoff */
+     }
+     bool ready = impo_hatch_ready();
+@@ -846,6 +872,14 @@ static void voice_task(void *arg)
+                 static const int16_t quiet[IMPO_AUDIO_CHUNK];
+                 impo_state_set_mode(IMPO_MODE_SPEAKING);
+                 while (impo_sound_active()) {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++                    if (sound_take_press()) {
++                        ESP_LOGI(TAG, "speaker.say interrupted by talk key");
++                        impo_hatch_say_stop();
++                        pending_down = true;
++                        break;
++                    }
++#endif
+                     size_t n = impo_sound_read(sound, IMPO_AUDIO_CHUNK, 100);
+                     if (n) {
+                         impo_state_set_level(impo_audio_level(sound, n));
+@@ -864,16 +898,18 @@ static void voice_task(void *arg)
+                 impo_audio_loopback_test(impo_settings_volume());
+                 pre_reset();
+             }
+-            /* The 20 ms read paces this loop. */
+-            idle_capture();
+-            if (xQueueReceive(s_queue, &ev, 0) != pdTRUE) {
+-                continue;
+-            }
+-            impo_state_poke();
+-            if (ev.type != IMPO_PTT_DOWN) {
+-                continue;
++            if (!pending_down) {
++                /* The 20 ms read paces this loop. */
++                idle_capture();
++                if (xQueueReceive(s_queue, &ev, 0) != pdTRUE) {
++                    continue;
++                }
++                impo_state_poke();
++                if (ev.type != IMPO_PTT_DOWN) {
++                    continue;
++                }
++                wake = ev.wake;
+             }
+-            wake = ev.wake;
+         }
+         if (wake && !held_on_waking()) {
+             continue;   /* a tap: it only woke Impo */
+diff --git a/esp32/devices/AGENTS.md b/esp32/devices/AGENTS.md
+index 30ab8a6..cc123fc 100644
+--- a/esp32/devices/AGENTS.md
++++ b/esp32/devices/AGENTS.md
+@@ -28,6 +28,7 @@ code for it. Clone the repo rather than reading it on the web, and search it.
+ 
+ | Board | Vendor source | Where to look |
+ |---|---|---|
++| Xingzhi Cube 1.54 TFT ML307 (local experimental) | Local xiaozhi-esp32-customized@5f250ec61465175bc8e91e795d15e52c12f0561f; manufacturer unverified | `main/boards/xingzhi-cube-1.54tft-ml307/config.h` and `.cc`, `main/audio/codecs/no_audio_codec.cc`; exact live SKU, separate 32-bit mono I2S. Original firmware source commit unknown. |
+ | Waveshare ESP32-S3-Touch-AMOLED-1.75C | [waveshareteam/ESP32-S3-Touch-AMOLED-1.75C](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75C) | `Schematic/`. `examples/esp-idf/` for the AXP2101 power chip (`01_AXP2101`) and the QMI8658 IMU (`04_Immersive_block`). `examples/arduino/examples/` for the ES7210 mics and the ES8311 codec. Impo drives the display, touch and codec through its BSP, `waveshare/esp32_s3_touch_amoled_1_75c`. |
+ | Waveshare ESP32-S3-Touch-AMOLED-1.75 | [waveshareteam/ESP32-S3-Touch-AMOLED-1.75](https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-1.75) | The 1.75C's chips on other pins (LCD and touch reset on GPIO 39 and 40, MCLK on 42), plus an SD slot on GPIO 1 to 3 and a TCA9554 expander. PWR reaches the ESP32 only through the AXP2101. Impo uses the 1.75C driver with its BSP, `waveshare/esp32_s3_touch_amoled_1_75`. |
+ | Waveshare ESP32-C6-Touch-AMOLED-2.06 | [waveshareteam/ESP32-C6-Touch-AMOLED-2.06](https://github.com/waveshareteam/ESP32-C6-Touch-AMOLED-2.06), [Waveshare-ESP32-components](https://github.com/waveshareteam/Waveshare-ESP32-components/tree/master/bsp/esp32_c6_touch_amoled_2_06) | `Schematic/ESP32-C6-Touch-AMOLED-2.06-Schematic-V1.0.pdf` for BOOT GPIO9, the PWR circuit, and ES7210 MIC1/MIC2. Impo polls PWR edges through the AXP2101. Impo uses the published v2.0.0 BSP for display, touch, ES8311 speaker and ES7210 capture. Set `CONFIG_BSP_I2S_NUM=0` and `CONFIG_BSP_DISPLAY_LVGL_BUF_HEIGHT=8`: the BSP defaults to I2S1 and ignores runtime draw-buffer settings. |
+@@ -293,3 +294,8 @@ On a classic ESP32 (see `board_m5stack_stickc_plus2.c`):
+    scan should show `<prefix>-XXXXXX`.
+ 
+ If you don't have the board, say that the port was only built, not run.
++
++Local Cube 1.54 ML307 reference: xiaozhi-esp32-customized@5f250ec6,
++`main/boards/xingzhi-cube-1.54tft-ml307/config.h` and board .cc;
++`main/audio/codecs/no_audio_codec.cc`. Boot SKU and chip resources read on
++2026-11-03. Physical component part numbers remain unverified.
+diff --git a/esp32/devices/README.md b/esp32/devices/README.md
+index 9f8153f..a782c95 100644
+--- a/esp32/devices/README.md
++++ b/esp32/devices/README.md
+@@ -29,6 +29,7 @@ session to Impo. The rest depends on the hardware.
+ 
+ | Board | Chip | Display | Flash / PSRAM | Reference | Buy |
+ |---|---|---|---|---|---|
++| **Xingzhi Cube 1.54 TFT ML307 (local experimental)** | ESP32-S3 | 1.54" 240×240 ST7789, no touch | 16 MB / 8 MB octal | Matching live SKU and local source @5f250ec6; see experimental section below | — |
+ | **ESP32-C5 DevKitC-1** | ESP32-C5 | None (RGB status light) | 8 MB / 8 MB | [Espressif docs](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c5/esp32-c5-devkitc-1/index.html) | [DigiKey](https://www.digikey.com/en/products/result?keywords=ESP32-C5-DevKitC-1) |
+ | **ESP32-C6 devkit without PSRAM** | ESP32-C6 | None (RGB status light) | 8 MB or more / none | [Espressif docs](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c6/esp32-c6-devkitc-1/user_guide.html) | — |
+ | **Espressif ESP32-S3-DevKitC-1 (N8R8)** | ESP32-S3 | None (RGB status light) | 8 MB / 8 MB | [Espressif docs](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) | — |
+@@ -544,3 +545,14 @@ sleep, and BOOT wakes it.
+ Coming from other firmware, erase the flash once before the first flash
+ (`idf.py -p PORT erase-flash`): Impo's NVS and `prod_data` partitions sit where
+ other firmware keeps its own data.
++
++## Local experimental Xingzhi Cube 1.54 TFT ML307
++
++`tools/impo/board.sh build cube154` builds the isolated Wi-Fi port. Hardware
++reference: xiaozhi-esp32-customized@5f250ec6, matching `xingzhi-cube-1.54tft-ml307`
++board config. ESP32-S3, 16 MiB Flash, 8 MiB octal PSRAM, ST7789 240x240,
++separate I2S buses and BOOT/Vol+/Vol-. This is not the 1.83-inch NV3023 board.
++No modem, battery gauge, camera or motion capability is registered. Native
++USB 303a:1001 is shared by many boards: explicitly check the device MAC.
++No physical acceptance is implied by this entry. Before any flash, follow
++the parent project docs/XIAOZHI_IMPO_PLAN.md backup and recovery gate.
+diff --git a/esp32/devices/sdkconfig.impo-xingzhi-cube-154-ml307 b/esp32/devices/sdkconfig.impo-xingzhi-cube-154-ml307
+new file mode 100644
+index 0000000..b931c64
+--- /dev/null
++++ b/esp32/devices/sdkconfig.impo-xingzhi-cube-154-ml307
+@@ -0,0 +1,40 @@
++# Live ROM/boot: ESP32-S3 rev0.2, 16 MiB quad Flash, 8 MiB octal PSRAM.
++# Pin source: xiaozhi-esp32-customized@5f250ec6, matching 1.54tft-ml307 board.
++# Load AFTER sdkconfig.defaults and devices/sdkconfig.impo. No credentials here.
++CONFIG_IDF_TARGET="esp32s3"
++CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307=y
++CONFIG_HOMEHUB_BUTTON_GPIO=0
++CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
++CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
++CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
++CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
++CONFIG_SPIRAM=y
++CONFIG_SPIRAM_MODE_OCT=y
++CONFIG_SPIRAM_SPEED_80M=y
++CONFIG_SPIRAM_FETCH_INSTRUCTIONS=y
++CONFIG_SPIRAM_RODATA=y
++CONFIG_SPIRAM_XIP_FROM_PSRAM=y
++CONFIG_SPIRAM_ALLOW_STACK_EXTERNAL_MEMORY=y
++CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
++CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB=y
++CONFIG_ESP32S3_DATA_CACHE_64KB=y
++CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
++CONFIG_LV_DRAW_SW_DRAW_UNIT_CNT=2
++CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y
++CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
++CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=8
++CONFIG_IMPO_HATCH=y
++# Never queue/re-submit an old or acceptance-unknown voice input.
++CONFIG_IMPO_VOICE_SAVE_NOTES=n
++CONFIG_IMPO_CJK_FONT=y
++CONFIG_IMPO_DEFAULT_VOLUME=25
++# Product created separately for this board; no LS26 product or device tokens.
++CONFIG_GADGET_PRODUCT_ID="4ba7fbe0-0595-42fa-a61e-b60a367e26ab"
++# First pilot: direct cloud voice, no LAN tunnel or OTA, no eFuse writes.
++CONFIG_HOMEHUB_TUNNEL=n
++CONFIG_HOMEHUB_OTA_ENABLED=n
++CONFIG_HOMEHUB_NVS_ENCRYPTION=n
++CONFIG_NVS_ENCRYPTION=n
++CONFIG_HOMEHUB_PAIRING_EFUSE_AUTH=n
++CONFIG_SECURE_BOOT=n
++CONFIG_SECURE_FLASH_ENC_ENABLED=n
+diff --git a/esp32/main/CMakeLists.txt b/esp32/main/CMakeLists.txt
+index eb1b0d1..4b333d0 100644
+--- a/esp32/main/CMakeLists.txt
++++ b/esp32/main/CMakeLists.txt
+@@ -85,6 +85,11 @@ else()
+     list(APPEND GADGET_SRCS "led_status.c")
+ endif()
+ 
++if(CONFIG_CUBE_CELLULAR)
++    list(APPEND GADGET_SRCS "cube_cellular.cpp")
++    list(APPEND GADGET_REQUIRES 78__esp-ml307 78__uart-uhci)
++endif()
++
+ if(CONFIG_IMPO_ENABLED)
+     list(APPEND GADGET_SRCS "impo_glue.c")
+ endif()
+diff --git a/esp32/main/Kconfig.projbuild b/esp32/main/Kconfig.projbuild
+index 950c843..ad006ab 100644
+--- a/esp32/main/Kconfig.projbuild
++++ b/esp32/main/Kconfig.projbuild
+@@ -384,4 +384,9 @@ menu "ESP32 Device SDK"
+             Manufacturing provisions the pairing key in KEY2 before Secure Boot
+             locks read protection. No shared software attestation key is used.
+ 
++    config CUBE_CELLULAR
++        bool "Cube ML307 cellular transport (experimental)"
++        depends on IMPO_BOARD_XINGZHI_CUBE_154_ML307
++        default n
++
+ endmenu
+diff --git a/esp32/main/app.c b/esp32/main/app.c
+index b6ad366..815ab26 100644
+--- a/esp32/main/app.c
++++ b/esp32/main/app.c
+@@ -47,6 +47,10 @@
+ #include "identity.h"
+ #include "config_store.h"
+ #include "wifi_mgr.h"
++#include "cube_cellular.h"
++static bool network_ready(void) {
++    return cube_cellular_enabled() ? cube_cellular_ready() : wifi_mgr_is_connected();
++}
+ #include "wifi_known.h"
+ #include "customer_product_info.h"
+ #include "ble_server.h"
+@@ -820,7 +824,7 @@ static bool accept_pairing_credentials(const char *access_token,
+     if (refresh_token && *refresh_token) {
+         ok = store_token_pair_unlocked(access_token, refresh_token);
+         if (ok) store_pairing_username_unlocked(username);
+-    } else if (!wifi_mgr_is_connected()) {
++    } else if (!network_ready()) {
+         ESP_LOGW(TAG, "cannot mint device token before WiFi is connected");
+         ok = false;
+     } else {
+@@ -841,7 +845,7 @@ static bool migrate_legacy_auth_token_locked(void) {
+     if (!legacy) {
+         return false;
+     }
+-    if (!wifi_mgr_is_connected()) {
++    if (!network_ready()) {
+         ESP_LOGW(TAG, "legacy auth_token present but WiFi is down; cannot mint");
+         free(legacy);
+         return false;
+@@ -1097,7 +1101,7 @@ static void vm_auth_refresh_task(void *arg) {
+     }
+ 
+     ESP_LOGI(TAG, "refreshing VM credentials after tunnel auth rejection");
+-    if (wifi_mgr_is_connected() && config_is_provisioned()) {
++    if (network_ready() && config_is_provisioned()) {
+         if (!connect_preferred_vm_with_gate_held(0)) {
+             ESP_LOGW(TAG, "VM credential refresh failed after tunnel auth rejection");
+         }
+@@ -1147,7 +1151,7 @@ static bool start_wifi_join_ota_if_requested(const char *url, bool force,
+     // A client-supplied update must not interrupt setup when OTA is disabled.
+     if (!ota_is_enabled()) return false;
+     if (!url || !*url) return false;
+-    if (!wifi_mgr_is_connected()) {
++    if (!network_ready()) {
+         if (session_generation != 0) {
+             ble_server_send_pairing_status("ota_wifi_required", session_generation);
+         } else {
+@@ -1506,7 +1510,7 @@ static void on_ble_ota(const char *url, bool force) {
+         ble_server_send_status("error_missing_url");
+         return;
+     }
+-    if (!wifi_mgr_is_connected()) {
++    if (!network_ready()) {
+         ble_server_send_status("ota_wifi_required");
+         return;
+     }
+@@ -2374,7 +2378,7 @@ bool app_wifi_forget(const char *ssid) {
+ static void impo_keep_vm_session(void) {
+     static int64_t next_try;
+     static int64_t backoff = IMPO_VM_RETRY_MIN_US;
+-    if (!wifi_mgr_is_connected() || !config_is_provisioned() || noise_ctrl_is_running()) {
++    if (!network_ready() || !config_is_provisioned() || noise_ctrl_is_running()) {
+         next_try = 0;
+         backoff = IMPO_VM_RETRY_MIN_US;
+         return;
+@@ -2733,6 +2737,7 @@ void app_run(void) {
+     heap_snapshot("after config+id");
+ 
+     wifi_mgr_init();
++    cube_cellular_start();
+     heap_snapshot("after wifi_mgr_init");
+ 
+     noise_ctrl_init(identity_node_id(), identity_ble_name(), on_ws_control_status);
+@@ -2817,7 +2822,7 @@ void app_run(void) {
+         }
+     }
+ 
+-    if (setup_complete) {
++    if (setup_complete && !cube_cellular_enabled()) {
+         if (!skip_boot_scan) {
+             vTaskDelay(pdMS_TO_TICKS(500));
+             int n = wifi_mgr_scan_and_cache();
+@@ -2867,7 +2872,7 @@ void app_run(void) {
+         // Impo may turn on its BLE companion later. The controller needs a
+         // 30 KB internal block that TLS and the VM session leave fragmented,
+         // so bring the stack up now; it stays silent until advertising is on.
+-        start_ble_setup_server_if_needed();
++        if (!cube_cellular_enabled()) start_ble_setup_server_if_needed();
+ #endif
+     }
+ 
+@@ -2902,7 +2907,14 @@ void app_run(void) {
+         ESP_LOGI(TAG, "found provisioned creds in NVS, reconnecting (first: %s)", wifi_ssid);
+     }
+ 
+-    if (wifi_ssid) {
++    if (cube_cellular_enabled()) {
++        int64_t deadline = esp_timer_get_time() + 60000000;
++        while (!cube_cellular_ready() && esp_timer_get_time() < deadline) vTaskDelay(pdMS_TO_TICKS(100));
++        if (cube_cellular_ready() && config_is_provisioned() && operation_gate_take(portMAX_DELAY, "cellular boot VM")) {
++            connect_preferred_vm_with_gate_held(0);
++            operation_gate_give();
++        }
++    } else if (wifi_ssid) {
+         ui_set_status("wifi_connecting");
+         led_status_set_state(LED_STATE_WIFI_CONNECTING);
+         char joined[WIFI_KNOWN_SSID_MAX + 1] = {0};
+@@ -2989,7 +3001,7 @@ void app_run(void) {
+         // nothing has rejected the token, so the refresh endpoint is contacted
+         // only once CONFIG_HOMEHUB_TOKEN_REFRESH_INTERVAL_DAYS of uptime have
+         // elapsed — but this poll is what makes that interval fire at all.
+-        if (wifi_mgr_is_connected() && config_is_provisioned()
++        if (network_ready() && config_is_provisioned()
+             && operation_gate_take(0, "device token maintenance")) {
+             ensure_access_token_ready_with_gate_held(false, true);
+             operation_gate_give();
+diff --git a/esp32/main/cube_cellular.cpp b/esp32/main/cube_cellular.cpp
+new file mode 100644
+index 0000000..6acd419
+--- /dev/null
++++ b/esp32/main/cube_cellular.cpp
+@@ -0,0 +1,193 @@
++/* Cube-only cellular transport. All TLS/HTTP/Noise stay in official SDK.
++ * The loopback bridge forwards ciphertext over ML307 native raw TCP. It never
++ * logs/decrypts payloads, runs on the ESP (not Mac), and retries no app input.
++ * Modem API pinned to 78/esp-ml307@39638f2a (3.8.1).
++ */
++#include "sdkconfig.h"
++#include "cube_cellular.h"
++#if CONFIG_CUBE_CELLULAR
++#include <algorithm>
++#include <array>
++#include <atomic>
++#include <cerrno>
++#include <cstring>
++#include <memory>
++#include <mutex>
++#include <string>
++#include <sys/socket.h>
++#include <fcntl.h>
++#include <unistd.h>
++#include "lwip/inet.h"
++#include "esp_heap_caps.h"
++#include "esp_log.h"
++#include "esp_timer.h"
++#include "freertos/FreeRTOS.h"
++#include "freertos/task.h"
++#include "at_modem.h"
++
++namespace {
++constexpr size_t kSlots=4, kRxBytes=32768;
++constexpr char kTag[]="cube.cellular";
++std::unique_ptr<AtModem> modem;
++std::atomic<bool> ready{false}, started{false};
++std::atomic<int> csq{-1};
++std::mutex slots_mutex;
++struct Bridge {
++    unsigned id=0;
++    int listener=-1, client=-1, local_port=0, remote_port=443;
++    std::string host;
++    std::unique_ptr<Tcp> tcp;
++    uint8_t *rx=nullptr;
++    size_t begin=0, count=0;
++    std::mutex mutex;
++    std::atomic<bool> closed{false}, failed{false};
++    std::atomic<size_t> received{0}, sent{0};
++};
++std::array<Bridge*,kSlots> slots{};
++
++void end_all() {
++    std::lock_guard lock(slots_mutex);
++    for(auto *b:slots)if(b)b->failed.store(true);
++}
++void dispose(Bridge *b) {
++    /* Stop callbacks before freeing their captured bridge. Vendor destructor
++     * unregisters its URC callback synchronously under the AT parser lock. */
++    if(b->client>=0) {shutdown(b->client,SHUT_RDWR);close(b->client);}
++    if(b->listener>=0)close(b->listener);
++    if(b->tcp) {b->tcp->Disconnect();b->tcp.reset();}
++    {
++        std::lock_guard lock(slots_mutex);
++        if(slots[b->id]==b)slots[b->id]=nullptr;
++    }
++    ESP_LOGI(kTag,"bridge closed slot=%u tx=%u rx=%u failed=%d",b->id,
++             (unsigned)b->sent.load(),(unsigned)b->received.load(),b->failed.load());
++    free(b->rx);delete b;
++}
++
++void bridge_task(void *arg) {
++    auto *b=static_cast<Bridge*>(arg);
++    int64_t accept_deadline=esp_timer_get_time()+20000000;
++    while(!b->failed.load() && esp_timer_get_time()<accept_deadline) {
++        fd_set rd;FD_ZERO(&rd);FD_SET(b->listener,&rd);
++        timeval wait{0,200000};
++        int r=select(b->listener+1,&rd,nullptr,nullptr,&wait);
++        if(r<0) {b->failed=true;break;}
++        if(r>0) {b->client=accept(b->listener,nullptr,nullptr);break;}
++    }
++    if(b->client<0 || b->failed.load()) {dispose(b);vTaskDelete(nullptr);return;}
++    close(b->listener);b->listener=-1;
++    fcntl(b->client,F_SETFL,O_NONBLOCK);
++    b->tcp=modem->CreateTcp((int)b->id);
++    b->tcp->OnStream([b](const std::string &data) {
++        std::lock_guard lock(b->mutex);
++        if(b->failed.load() || b->closed.load())return;
++        if(data.size()>kRxBytes-b->count) {b->failed=true;return;}
++        size_t end=(b->begin+b->count)%kRxBytes;
++        size_t first=std::min(data.size(),kRxBytes-end);
++        memcpy(b->rx+end,data.data(),first);
++        memcpy(b->rx,data.data()+first,data.size()-first);
++        b->count+=data.size();b->received+=data.size();
++    });
++    b->tcp->OnDisconnected([b] {b->closed=true;});
++    auto result=b->tcp->Connect(b->host,b->remote_port);
++    if(!result) {
++        ESP_LOGW(kTag,"native connect failed slot=%u: %s",b->id,result.error().ToString().c_str());
++        b->failed=true;
++    } else ESP_LOGI(kTag,"native connected slot=%u",b->id);
++    std::array<uint8_t,1460> tx{};
++    int64_t last_progress=esp_timer_get_time();
++    while(!b->failed.load()) {
++        bool did=false;
++        // Pull only one bounded chunk per pass, giving RX room between sends.
++        ssize_t n=recv(b->client,tx.data(),tx.size(),MSG_DONTWAIT);
++        if(n>0) {
++            // Failed/unknown sends close this stream. Never retry its bytes.
++            if(b->tcp->Send(std::string((char*)tx.data(),n))!=n) {b->failed=true;break;}
++            b->sent+=(size_t)n;did=true;
++        } else if(n==0) break;
++        else if(errno!=EWOULDBLOCK && errno!=EAGAIN && errno!=EINTR) {b->failed=true;break;}
++        bool pending=false;
++        {
++            std::lock_guard lock(b->mutex);
++            if(b->count) {
++                size_t count=std::min(b->count,kRxBytes-b->begin);
++                ssize_t sent=send(b->client,b->rx+b->begin,count,MSG_DONTWAIT);
++                if(sent>0) {b->begin=(b->begin+sent)%kRxBytes;b->count-=sent;did=true;}
++                else if(sent<0 && errno!=EWOULDBLOCK && errno!=EAGAIN && errno!=EINTR)b->failed=true;
++            }
++            pending=b->count!=0;
++        }
++        if(b->closed.load() && !pending)break;
++        if(did)last_progress=esp_timer_get_time();
++        // Bound a stalled local consumer without timing out healthy idle WS.
++        if(pending && esp_timer_get_time()-last_progress>30000000) {b->failed=true;break;}
++        if(!did)vTaskDelay(pdMS_TO_TICKS(2));
++    }
++    dispose(b);vTaskDelete(nullptr);
++}
++
++void modem_task(void *) {
++    auto found=AtModem::Detect(GPIO_NUM_12,GPIO_NUM_11,GPIO_NUM_NC,921600,10000);
++    if(!found) {
++        ESP_LOGE(kTag,"module detection failed: %s",found.error().ToString().c_str());
++        vTaskDelete(nullptr);return;
++    }
++    modem=std::move(*found);
++    modem->OnNetworkStateChanged([](bool on) {
++        ready.store(on);
++        if(!on)end_all();
++        ESP_LOGI(kTag,"cellular registration ready=%d",on);
++    });
++    for(;;) {
++        auto state=modem->WaitForNetworkReady(30000);
++        bool up=state==NetworkStatus::Ready && modem->network_ready();
++        ready.store(up);
++        if(up) {
++            csq.store(modem->GetCsq());
++            ESP_LOGI(kTag,"cellular data ready csq=%d",csq.load());
++            // Keep AT status reads out of the audio data path.
++            do {vTaskDelay(pdMS_TO_TICKS(5000));}while(ready.load() && modem->network_ready());
++        } else {
++            end_all();ESP_LOGW(kTag,"cellular not ready state=%d",(int)state);
++            vTaskDelay(pdMS_TO_TICKS(10000));
++        }
++    }
++}
++}
++
++extern "C" void cube_cellular_start(void) {
++    if(started.exchange(true))return;
++    if(xTaskCreate(modem_task,"cell_modem",6144,nullptr,5,nullptr)!=pdPASS)
++        ESP_LOGE(kTag,"cannot start modem task");
++}
++extern "C" bool cube_cellular_ready(void) {return ready.load();}
++extern "C" int cube_cellular_csq(void) {return csq.load();}
++extern "C" int cube_cellular_proxy_open(const char *host,int port) {
++    if(!ready.load() || !host || !host[0] || strlen(host)>253 || port!=443)return -1;
++    // Host goes into an AT command. Accept DNS names only, never AT delimiters
++    // or an arbitrary address string. TLS checks this same original hostname.
++    for(const char *p=host;*p;++p)
++        if(!((*p>='a'&&*p<='z')||(*p>='A'&&*p<='Z')||(*p>='0'&&*p<='9')||*p=='.'||*p=='-'))return -1;
++    auto b=std::make_unique<Bridge>();b->host=host;b->remote_port=port;
++    b->rx=(uint8_t*)heap_caps_malloc(kRxBytes,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
++    if(!b->rx)return -1;
++    b->listener=socket(AF_INET,SOCK_STREAM,0);
++    if(b->listener<0) {free(b->rx);return -1;}
++    sockaddr_in address{};address.sin_family=AF_INET;address.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
++    if(bind(b->listener,(sockaddr*)&address,sizeof(address)) || listen(b->listener,1)) {
++        close(b->listener);free(b->rx);return -1;
++    }
++    socklen_t length=sizeof(address);
++    if(getsockname(b->listener,(sockaddr*)&address,&length)) {close(b->listener);free(b->rx);return -1;}
++    b->local_port=ntohs(address.sin_port);
++    std::lock_guard lock(slots_mutex);
++    unsigned id=0;while(id<kSlots && slots[id])++id;
++    if(id==kSlots) {close(b->listener);free(b->rx);return -1;}
++    b->id=id;auto *raw=b.release();slots[id]=raw;
++    int local_port=raw->local_port;
++    if(xTaskCreate(bridge_task,"cell_bridge",6144,raw,6,nullptr)!=pdPASS) {
++        slots[id]=nullptr;close(raw->listener);free(raw->rx);delete raw;return -1;
++    }
++    return local_port;
++}
++#endif
+diff --git a/esp32/main/cube_cellular.h b/esp32/main/cube_cellular.h
+new file mode 100644
+index 0000000..fab5ff9
+--- /dev/null
++++ b/esp32/main/cube_cellular.h
+@@ -0,0 +1,23 @@
++#pragma once
++#include <stdbool.h>
++#if CONFIG_CUBE_CELLULAR
++#ifdef __cplusplus
++extern "C" {
++#endif
++void cube_cellular_start(void);
++bool cube_cellular_ready(void);
++/* A single-use loopback TCP bridge. TLS stays in the original ESP client;
++ * caller MUST keep the remote host as TLS common_name/SNI and HTTP Host. */
++int cube_cellular_proxy_open(const char *remote_host, int remote_port);
++int cube_cellular_csq(void);
++#ifdef __cplusplus
++}
++#endif
++static inline bool cube_cellular_enabled(void) { return true; }
++#else
++static inline void cube_cellular_start(void) {}
++static inline bool cube_cellular_enabled(void) { return false; }
++static inline bool cube_cellular_ready(void) { return false; }
++static inline int cube_cellular_csq(void) { return -1; }
++static inline int cube_cellular_proxy_open(const char *h,int p) { return -1; }
++#endif
+diff --git a/esp32/main/cube_cellular_url.h b/esp32/main/cube_cellular_url.h
+new file mode 100644
+index 0000000..606e1aa
+--- /dev/null
++++ b/esp32/main/cube_cellular_url.h
+@@ -0,0 +1,27 @@
++#pragma once
++#include <stdbool.h>
++#include <stddef.h>
++#include <string.h>
++/* Deliberately narrow API URL parser: only DNS HTTPS on 443, no userinfo,
++ * fragments, escapes in the host, controls or AT/HTTP delimiters. */
++static bool cube_cellular_parse_url(const char *url,char *host,size_t host_cap,char *path,size_t path_cap) {
++    if(!url || !host || !path || !host_cap || path_cap<2 || strncmp(url,"https://",8))return false;
++    for(const unsigned char *p=(const unsigned char*)url;*p;++p)if(*p<=32 || *p==127 || *p=='#')return false;
++    const char *begin=url+8,*end=begin;
++    while(*end && *end!='/' && *end!='?')++end;
++    const char *colon=(const char*)memchr(begin,':',(size_t)(end-begin));
++    const char *host_end=colon?colon:end;
++    if(colon && ((end-colon)!=4 || memcmp(colon,":443",4)))return false;
++    size_t n=(size_t)(host_end-begin);
++    if(!n || n>253 || n>=host_cap)return false;
++    for(size_t i=0;i<n;++i) {
++        char c=begin[i];
++        if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='.'||c=='-'))return false;
++    }
++    size_t extra=*end=='?'?1:0,length=strlen(end);
++    if((length?length+extra:1)>=path_cap)return false;
++    memcpy(host,begin,n);host[n]=0;
++    if(!length) {path[0]='/';path[1]=0;}
++    else {if(extra)path[0]='/';memcpy(path+extra,end,length+1);}
++    return true;
++}
+diff --git a/esp32/main/cube_ws_reader.h b/esp32/main/cube_ws_reader.h
+new file mode 100644
+index 0000000..85d7f79
+--- /dev/null
++++ b/esp32/main/cube_ws_reader.h
+@@ -0,0 +1,83 @@
++// Cube-only incremental WebSocket RX. A partial audio frame must not hold the
++// registered Link task while microphone uploads and cancellation wait for TX.
++#pragma once
++
++#include <cstddef>
++#include <cstdint>
++
++enum class cube_ws_status { pending, data, ping, pong, closed, error, oversize };
++struct cube_ws_result { cube_ws_status status; size_t len; };
++
++struct cube_ws_reader {
++    uint8_t header[14]{};
++    size_t header_have = 0, header_need = 2;
++    size_t payload_have = 0, payload_len = 0;
++    bool active = false, header_done = false;
++    int64_t deadline_us = 0;
++};
++
++static constexpr int CUBE_WS_AGAIN = -2;
++static constexpr int64_t CUBE_WS_DEADLINE_US = 15000000;
++
++// read() is nonblocking: positive byte count, 0 for EOF, CUBE_WS_AGAIN for
++// either TLS WANT condition, or -1 for failure. No wait, retry or allocation.
++// out must remain the same dedicated RX buffer until a frame is complete.
++template<class Read>
++static cube_ws_result cube_ws_poll(cube_ws_reader &r, uint8_t *out, size_t cap,
++                                   int64_t now_us, Read read)
++{
++    if (r.active && now_us >= r.deadline_us) return {cube_ws_status::error, 0};
++    size_t budget = 8192;
++    for (unsigned calls = 0; calls < 8 && budget; ++calls) {
++        if (!r.header_done && r.header_have >= 2) {
++            const uint8_t length = r.header[1] & 127;
++            const size_t extended = length == 126 ? 2 : length == 127 ? 8 : 0;
++            r.header_need = 2 + extended + ((r.header[1] & 128) ? 4 : 0);
++            if (r.header_have == r.header_need) {
++                uint64_t n = length;
++                if (extended) {
++                    n = 0;
++                    for (size_t i = 0; i < extended; ++i) n = (n << 8) | r.header[2 + i];
++                }
++                // No extensions were negotiated. Control frames cannot be
++                // fragmented or longer than 125 bytes (RFC 6455 section 5.5).
++                if ((r.header[0] & 0x70) || (extended == 8 && (r.header[2] & 128)))
++                    return {cube_ws_status::error, 0};
++                if ((r.header[0] & 15) >= 8 && (!(r.header[0] & 128) || n > 125))
++                    return {cube_ws_status::error, 0};
++                if (n > cap) return {cube_ws_status::oversize, 0};
++                r.payload_len = static_cast<size_t>(n);
++                r.header_done = true;
++            }
++        }
++        if (r.header_done && r.payload_have == r.payload_len) {
++            const size_t len = r.payload_len;
++            if (r.header[1] & 128) {
++                const uint8_t *mask = r.header + r.header_need - 4;
++                for (size_t i = 0; i < len; ++i) out[i] ^= mask[i & 3];
++            }
++            const uint8_t opcode = r.header[0] & 15;
++            r = cube_ws_reader{};
++            if (opcode == 8) return {cube_ws_status::closed, 0};
++            if (opcode == 9) return {cube_ws_status::ping, len};
++            if (opcode == 10) return {cube_ws_status::pong, len};
++            return {cube_ws_status::data, len};
++        }
++        uint8_t *dst = r.header_done ? out + r.payload_have : r.header + r.header_have;
++        size_t room = r.header_done ? r.payload_len - r.payload_have : r.header_need - r.header_have;
++        if (room > 4096) room = 4096;
++        if (room > budget) room = budget;
++        const auto n = read(dst, room);
++        if (n == CUBE_WS_AGAIN) return {cube_ws_status::pending, 0};
++        if (n == 0) return {cube_ws_status::closed, 0};
++        if (n < 0 || static_cast<size_t>(n) > room) return {cube_ws_status::error, 0};
++        if (!r.active) {
++            r.active = true;
++            r.deadline_us = now_us + CUBE_WS_DEADLINE_US;
++        }
++        if (r.header_done) r.payload_have += static_cast<size_t>(n);
++        else r.header_have += static_cast<size_t>(n);
++        budget -= static_cast<size_t>(n);
++    }
++    return {cube_ws_status::pending, 0};
++}
+diff --git a/esp32/main/idf_component.yml b/esp32/main/idf_component.yml
+index c761d20..c7a9534 100644
+--- a/esp32/main/idf_component.yml
++++ b/esp32/main/idf_component.yml
+@@ -13,6 +13,14 @@
+ # limitations under the License.
+ 
+ dependencies:
++  78/uart-uhci:
++    version: "==0.4.1"
++    rules:
++      - if: '$CONFIG{IMPO_BOARD_ID} == "xingzhi_cube_154_ml307"'
++  78/esp-ml307:
++    version: "==3.8.1"
++    rules:
++      - if: '$CONFIG{IMPO_BOARD_ID} == "xingzhi_cube_154_ml307"'
+   espressif/esp_websocket_client: "~1.2"
+   espressif/cjson: "~1.7"
+   espressif/led_strip: "~3.0"
+diff --git a/esp32/main/impo_glue.c b/esp32/main/impo_glue.c
+index 5f17138..95b5119 100644
+--- a/esp32/main/impo_glue.c
++++ b/esp32/main/impo_glue.c
+@@ -35,6 +35,10 @@
+ #include "stack_monitor.h"
+ #include "wifi_known.h"
+ #include "wifi_mgr.h"
++#include "cube_cellular.h"
++static bool op_network_ready(void) {
++    return cube_cellular_enabled() ? cube_cellular_ready() : wifi_mgr_is_connected();
++}
+ 
+ #include "impo_ble.h"
+ #include "impo_board.h"
+@@ -173,6 +177,12 @@ static void op_wifi_status(impo_wifi_status_t *out) {
+     strlcpy(out->detail, s_fail, sizeof(out->detail));
+     portEXIT_CRITICAL(&s_lock);
+     char joining[IMPO_SSID_MAX + 1];
++    if (cube_cellular_enabled()) {
++        out->state = IMPO_WIFI_OFF;
++        out->ssid[0] = 0;
++        strlcpy(out->detail, cube_cellular_ready() ? "4G ready; Wi-Fi idle" : "4G connecting; Wi-Fi idle", sizeof(out->detail));
++        return;
++    }
+ 
+     if (wifi_mgr_is_connected()) {
+         out->state = IMPO_WIFI_CONNECTED;
+@@ -387,6 +397,7 @@ static bool op_set_display_name(const char *name) {
+ }
+ 
+ static const impo_link_ops_t s_ops = {
++    .network_ready = op_network_ready,
+     .wifi_status = op_wifi_status,
+     .wifi_apply = op_wifi_apply,
+     .wifi_get = op_wifi_get,
+@@ -400,7 +411,11 @@ static const impo_link_ops_t s_ops = {
+     .hatch_vm = op_hatch_vm,
+     .talk_press = op_talk_press,
+     .reset_setup = op_reset_setup,
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    .req_ready = noise_ctrl_registered_ready,
++#else
+     .req_ready = noise_ctrl_is_connected,
++#endif
+     .req_open = noise_ctrl_req_open,
+     .req_send = noise_ctrl_req_send,
+     .req_cancel = noise_ctrl_req_cancel,
+@@ -526,6 +541,13 @@ static void keeper_task(void *arg) {
+             }
+         }
+ 
++        if (cube_cellular_enabled()) {
++            // Explicit 4G variant: preserve Wi-Fi credentials, avoid joins/nap
++            // affecting the cellular session. RF remains started for entropy.
++            if (wifi_mgr_is_connected()) wifi_mgr_disconnect();
++            goto keeper_wait;
++        }
++
+         bool have = s_ssid[0] != '\0';
+         napped = napped && s_nap;
+         if (!impo_settings_wifi_on() || !have) {
+@@ -607,6 +629,7 @@ static void keeper_task(void *arg) {
+             s_linked = config_is_provisioned();
+         }
+ 
++keeper_wait:
+         pending = 0;
+         // Napped, there's nothing to check until the nap ends (KEEP_WIFI).
+         xTaskNotifyWait(0, UINT32_MAX, &pending, napped ? portMAX_DELAY : pdMS_TO_TICKS(1000));
+diff --git a/esp32/main/noise_control.cpp b/esp32/main/noise_control.cpp
+index ae2d82a..542d025 100644
+--- a/esp32/main/noise_control.cpp
++++ b/esp32/main/noise_control.cpp
+@@ -24,9 +24,15 @@
+ #include <cstdio>
+ #include <atomic>
+ 
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++#include "cube_ws_reader.h"
++static cube_ws_reader s_cube_ws_reader;
++#endif
++
+ #include "esp_log.h"
+ #include "esp_timer.h"
+ #include "esp_tls.h"
++#include "cube_cellular.h"
+ #include "esp_crt_bundle.h"
+ #include "esp_random.h"
+ #include "esp_heap_caps.h"
+@@ -118,7 +124,9 @@ static char s_noise_host[256] = NOISE_DEFAULT_HOST;
+ // can't be skipped: Noise's nonces and the ordered framer would desync), the
+ // request in flight ends with NOISE_CTRL_REQ_TOO_LARGE, and the session
+ // reconnects.
+-#if SMALL_CONTROL_SESSION && (CONFIG_IMPO_BOARD_AI_PASSPORT || CONFIG_HOMEHUB_LED_BACKEND_XTEINK_X4)
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++#define SVC_FRAME_SCRATCH (64 * 1024)
++#elif SMALL_CONTROL_SESSION && (CONFIG_IMPO_BOARD_AI_PASSPORT || CONFIG_HOMEHUB_LED_BACKEND_XTEINK_X4)
+ #define SVC_FRAME_SCRATCH (12 * 1024)
+ #else
+ #define SVC_FRAME_SCRATCH (SMALL_CONTROL_SESSION ? 17 * 1024 : 12288)
+@@ -184,7 +192,7 @@ static std::atomic<bool> s_power_save{false};
+ // draws a 403 that would otherwise wait out the tunnel reopen interval (~5s+).
+ // Session-task-owned: written before the event loop, read/reset within it.
+ static char s_register_req_id[40] = {0};
+-static bool s_register_acked = false;
++static std::atomic<bool> s_register_acked{false};
+ static bool s_heartbeat_registered = false;
+ static TaskHandle_t s_task = nullptr;
+ 
+@@ -485,6 +493,32 @@ static ssize_t ws_recv_frame(esp_tls_t *tls, uint8_t *buf, size_t buf_cap) {
+ 
+ // Non-blocking variant: returns -2 when no data is available.
+ static ssize_t ws_recv_frame_nonblock(esp_tls_t *tls, uint8_t *buf, size_t cap) {
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    if (!s_running) return -1;
++    auto result = cube_ws_poll(s_cube_ws_reader, buf, cap, esp_timer_get_time(),
++        [tls](uint8_t *dst, size_t len) -> ssize_t {
++            ssize_t n = esp_tls_conn_read(tls, dst, len);
++            if (n == ESP_TLS_ERR_SSL_WANT_READ || n == ESP_TLS_ERR_SSL_WANT_WRITE)
++                return CUBE_WS_AGAIN;
++            return n < 0 ? -1 : n;
++        });
++    switch (result.status) {
++    case cube_ws_status::pending: return -2;  // service TX before the next piece
++    case cube_ws_status::data: return result.len ? (ssize_t)result.len : -3;
++    case cube_ws_status::pong: return -3;
++    case cube_ws_status::ping: {
++        uint8_t header[6] = {0x8A, static_cast<uint8_t>(0x80 | result.len), 0, 0, 0, 0};
++        if (write_all(tls, header, sizeof(header)) != (ssize_t)sizeof(header)
++            || (result.len && write_all(tls, buf, result.len) != (ssize_t)result.len)) return -1;
++        return -3;
++    }
++    case cube_ws_status::oversize:
++        s_req_too_large = true;
++        ESP_LOGE(TAG, "WS frame exceeds receive capacity");
++        return -1;
++    default: return -1;
++    }
++#else
+     int64_t deadline = esp_timer_get_time() + WS_FRAME_TIMEOUT_US;
+     if (!s_running) return -1;
+     // Read the first header byte (opcode/FIN) non-blocking to check if data
+@@ -590,6 +624,7 @@ static ssize_t ws_recv_frame_nonblock(esp_tls_t *tls, uint8_t *buf, size_t cap)
+ 
+     (void)fin;
+     return static_cast<ssize_t>(plen);
++#endif
+ }
+ 
+ // ---- WebSocket upgrade ------------------------------------------------------
+@@ -945,7 +980,11 @@ static bool tunnel_send_body(void *vctx, const uint8_t *data, size_t len) {
+ 
+ // Stream ids from here up belong to these requests; lower ids are Link's own.
+ #define REQ_STREAM_BASE 16
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++#define REQ_MAX_STREAMS 6
++#else
+ #define REQ_MAX_STREAMS 3
++#endif
+ #define REQ_QUEUE_LEN   6
+ #define REQ_MAX_HEADERS 6
+ // Body bytes queued at once. Without PSRAM a larger backlog leaves no block big
+@@ -1673,7 +1712,11 @@ static void send_device_health(
+     cJSON_AddItemToObject(metrics, "usb_power",
+                           usb_power ? usb_power : cJSON_CreateNull());
+     cJSON_AddItemToObject(health, "metrics", metrics);
+-    if (wifi_ssid[0]) {
++    if (cube_cellular_enabled()) {
++        cJSON_AddStringToObject(health, "network_transport", "cellular");
++        cJSON_AddBoolToObject(health, "cellular_ready", cube_cellular_ready());
++        cJSON_AddNumberToObject(health, "cellular_csq", cube_cellular_csq());
++    } else if (wifi_ssid[0]) {
+         cJSON_AddStringToObject(health, "network_ssid", wifi_ssid);
+     }
+     const esp_app_desc_t *desc = esp_app_get_description();
+@@ -1731,7 +1774,7 @@ static void handle_invoke_request(
+         return;
+     }
+ 
+-    ESP_LOGI(TAG, "invoke request: command=%s", command);
++    ESP_LOGI(TAG, "invoke request: command=%s id=%s", command, request_id);
+ 
+     if (strcmp(command, "device.ota") == 0) {
+         cJSON *url = cmd_params ? cJSON_GetObjectItem(cmd_params, "url") : nullptr;
+@@ -2010,8 +2053,12 @@ static session_result_t run_session(stack_monitor_t *stack) {
+     cfg.crt_bundle_attach = esp_crt_bundle_attach;
+     cfg.timeout_ms = 15000;
+ 
+-    int r = esp_tls_conn_new_sync(s_noise_host, static_cast<int>(strlen(s_noise_host)),
+-                                  NOISE_PORT, &cfg, tls);
++    int local_port = cube_cellular_enabled() ? cube_cellular_proxy_open(s_noise_host, NOISE_PORT) : -1;
++    if (cube_cellular_enabled() && local_port < 0) { esp_tls_conn_destroy(tls); return SESSION_FAILED; }
++    if (cube_cellular_enabled()) cfg.common_name = s_noise_host;
++    int r = esp_tls_conn_new_sync(cube_cellular_enabled() ? "127.0.0.1" : s_noise_host,
++                                  cube_cellular_enabled() ? 9 : static_cast<int>(strlen(s_noise_host)),
++                                  cube_cellular_enabled() ? local_port : NOISE_PORT, &cfg, tls);
+     if (r != 1) {
+         ESP_LOGE(TAG, "TLS connect failed: %d", r);
+         esp_tls_conn_destroy(tls);
+@@ -2140,6 +2187,9 @@ static session_result_t run_session(stack_monitor_t *stack) {
+         lwip_fcntl(sockfd, F_SETFL, flags | O_NONBLOCK);
+     }
+ 
++#if CONFIG_IMPO_BOARD_XINGZHI_CUBE_154_ML307
++    s_cube_ws_reader = cube_ws_reader{};  // never carry a partial frame across reconnect
++#endif
+     s_connected = true;
+     notify_status("ws_connected");
+ 
+@@ -2568,6 +2618,10 @@ extern "C" void noise_ctrl_disconnect(void) {
+     xSemaphoreGive(s_connect_mutex);
+ }
+ 
++extern "C" bool noise_ctrl_registered_ready(void) {
++    return s_connected && s_register_acked.load();
++}
++
+ extern "C" bool noise_ctrl_is_connected(void) {
+     return s_connected;
+ }
+diff --git a/esp32/main/noise_control.h b/esp32/main/noise_control.h
+index 50b7758..7208bb0 100644
+--- a/esp32/main/noise_control.h
++++ b/esp32/main/noise_control.h
+@@ -89,6 +89,8 @@ void noise_ctrl_disconnect(void);
+ bool noise_ctrl_reconnect(const char *network_ssid);
+ 
+ bool noise_ctrl_is_connected(void);
++/* Voice requests must wait for this connection's registration acknowledgement. */
++bool noise_ctrl_registered_ready(void);
+ 
+ // From noise_ctrl_connect() until noise_ctrl_disconnect(), connected or not:
+ // the session reconnects by itself meanwhile.
+diff --git a/esp32/main/vm_api.c b/esp32/main/vm_api.c
+index e83b6e1..55babfc 100644
+--- a/esp32/main/vm_api.c
++++ b/esp32/main/vm_api.c
+@@ -22,6 +22,10 @@
+ #include <stdlib.h>
+ 
+ #include "esp_http_client.h"
++#include "cube_cellular.h"
++#if CONFIG_CUBE_CELLULAR
++#include "cube_cellular_url.h"
++#endif
+ #include "esp_crt_bundle.h"
+ #include "esp_log.h"
+ #include "cJSON.h"
+@@ -48,6 +52,8 @@ typedef struct {
+     size_t len;
+     size_t cap;
+     const char *auth_header;
++    bool cellular;
++    bool redirect_rejected;
+ } resp_buf_t;
+ 
+ static bool http_origin(esp_http_client_handle_t client, char *out, size_t cap) {
+@@ -63,6 +69,9 @@ static bool http_origin(esp_http_client_handle_t client, char *out, size_t cap)
+ static esp_err_t http_event_handler(esp_http_client_event_t *evt) {
+     resp_buf_t *r = (resp_buf_t *)evt->user_data;
+     if (evt->event_id == HTTP_EVENT_REDIRECT && r) {
++        // Fail closed: a remote redirect cannot inherit the loopback route
++        // or its Authorization header. No API redirect is required here.
++        if (r->cellular) { r->redirect_rejected = true; return ESP_FAIL; }
+         char before[384], after[384];
+         bool have_origin = http_origin(evt->client, before, sizeof(before));
+         // Remove first: set_redirection schedules the next request even if
+@@ -126,7 +135,7 @@ static int http_json(const char *url, esp_http_client_method_t method,
+                      const char *auth_header, const char *body,
+                      resp_buf_t *resp, int *status_out) {
+     if (!url || !resp || !status_out) return VM_API_ERR_FAILED;
+-    *resp = (resp_buf_t){ .auth_header = auth_header };
++    *resp = (resp_buf_t){ .auth_header = auth_header, .cellular = cube_cellular_enabled() };
+     *status_out = 0;
+ 
+     esp_http_client_config_t cfg = {
+@@ -140,12 +149,26 @@ static int http_json(const char *url, esp_http_client_method_t method,
+         .crt_bundle_attach = esp_crt_bundle_attach,
+         .disable_auto_redirect = true,
+     };
++    char cell_host[254] = {0};
++#if CONFIG_CUBE_CELLULAR
++    char cell_path[512];
++    if (!cube_cellular_parse_url(url, cell_host, sizeof(cell_host), cell_path, sizeof(cell_path))) return VM_API_ERR_FAILED;
++    int local_port = cube_cellular_proxy_open(cell_host, 443);
++    if (local_port < 0) return VM_API_ERR_FAILED;
++    cfg.url = NULL;
++    cfg.host = "127.0.0.1";
++    cfg.port = local_port;
++    cfg.path = cell_path;
++    cfg.transport_type = HTTP_TRANSPORT_OVER_SSL;
++    cfg.common_name = cell_host;  // also SNI; certificate validation is unchanged
++#endif
+     esp_http_client_handle_t client = esp_http_client_init(&cfg);
+     if (!client) return VM_API_ERR_FAILED;
+ 
+     if (auth_header && *auth_header) {
+         esp_http_client_set_header(client, "Authorization", auth_header);
+     }
++    if (cube_cellular_enabled()) esp_http_client_set_header(client, "Host", cell_host);
+     esp_http_client_set_header(client, "X-API-Version", "1.0.0");
+     if (body) {
+         esp_http_client_set_header(client, "Content-Type", "application/json");
+@@ -163,6 +186,7 @@ static int http_json(const char *url, esp_http_client_method_t method,
+         ESP_LOGW(TAG, "HTTP %d auth failure", *status_out);
+         return VM_API_ERR_AUTH;
+     }
++    if (resp->redirect_rejected) return VM_API_ERR_FAILED;
+     if (err != ESP_OK) {
+         ESP_LOGW(TAG, "HTTP request failed: %s", esp_err_to_name(err));
+         *status_out = 0;
+@@ -200,6 +224,10 @@ static int http_json_with_retries(const char *url, esp_http_client_method_t meth
+                      status, (int)resp->len, attempt);
+             return 0;
+         }
++        if (resp->redirect_rejected) {
++            free(resp->buf); resp->buf = NULL; resp->len = resp->cap = 0;
++            return rc;
++        }
+         if (rc == VM_API_ERR_AUTH) {
+             free(resp->buf);
+             resp->buf = NULL;
+diff --git a/esp32/tests/test_impo_chat_link_errors.py b/esp32/tests/test_impo_chat_link_errors.py
+index 07cfb48..b490ec2 100644
+--- a/esp32/tests/test_impo_chat_link_errors.py
++++ b/esp32/tests/test_impo_chat_link_errors.py
+@@ -71,7 +71,7 @@ static int64_t now=10000000;
+ static int64_t esp_timer_get_time(void) { return now; }
+ static uint32_t esp_random(void) { return 42; }
+ static bool impo_link_hatch_linked(void) { return true; }
+-static bool impo_wifi_connected(void) { return true; }
++static bool impo_link_network_ready(void) { return true; }
+ static bool impo_link_req_ready(void) { return true; }
+ #define IMPO_LINK_REQ_TOO_LARGE (-2)   /* impo_link.h */
+ typedef void (*frame_fn)(void *,int,const uint8_t *,size_t,bool);
+diff --git a/esp32/tests/test_impo_chat_link_note.py b/esp32/tests/test_impo_chat_link_note.py
+index 31178b8..36af7bc 100644
+--- a/esp32/tests/test_impo_chat_link_note.py
++++ b/esp32/tests/test_impo_chat_link_note.py
+@@ -80,7 +80,7 @@ static int xQueueReceive(QueueHandle_t q, void *p, int wait)
+ static int64_t esp_timer_get_time(void) { return 10000000; }
+ static uint32_t esp_random(void) { return 42; }
+ static bool impo_link_hatch_linked(void) { return true; }
+-static bool impo_wifi_connected(void) { return true; }
++static bool impo_link_network_ready(void) { return true; }
+ static bool impo_link_req_ready(void) { return true; }
+ #define IMPO_LINK_REQ_TOO_LARGE (-2)   /* impo_link.h */
+ void impo_state_page(bool cjk, int *cols, int *lines) { (void)cjk; *cols = 16; *lines = 2; }
+diff --git a/esp32/tests/test_link_ota.py b/esp32/tests/test_link_ota.py
+index 8ff3142..10c6e82 100644
+--- a/esp32/tests/test_link_ota.py
++++ b/esp32/tests/test_link_ota.py
+@@ -99,7 +99,7 @@ class LinkOtaTest(unittest.TestCase):
+ static esp_app_desc_t app = { .version = "999.0.0" };
+ const esp_app_desc_t *esp_app_get_description(void) { return &app; }
+ static int wifi_checks, statuses, callbacks;
+-static bool wifi_mgr_is_connected(void) { wifi_checks++; return false; }
++static bool network_ready(void) { wifi_checks++; return false; }
+ static void ble_server_send_status(const char *s) {
+     assert(strcmp(s, "ota_skipped") == 0);
+     statuses++;
+diff --git a/esp32/tools/impo/avatar.py b/esp32/tools/impo/avatar.py
+index 8b4bcf1..bd51a7d 100644
+--- a/esp32/tools/impo/avatar.py
++++ b/esp32/tools/impo/avatar.py
+@@ -62,6 +62,7 @@ BOARDS = {
+     "Waveshare ESP32-S3-Touch-AMOLED-1.75C": "s3",
+     "Waveshare ESP32-S3-Touch-AMOLED-1.75": "s3n",
+     "Waveshare ESP32-S3-Touch-AMOLED-2.16": "s3-216",
++    "Xingzhi Cube 1.54 TFT ML307 (Wi-Fi)": "cube154",
+     "AIPI Lite": "aipi",
+     "ESP-SparkBot": "sparkbot",
+     "Waveshare ESP32-C6-Touch-AMOLED-1.8": "c6",
+diff --git a/esp32/tools/impo/board.sh b/esp32/tools/impo/board.sh
+index 5a4904d..3ccad5e 100755
+--- a/esp32/tools/impo/board.sh
++++ b/esp32/tools/impo/board.sh
+@@ -29,6 +29,7 @@ case $board in
+     s3)      profile=waveshare-s3-175c;    target=esp32s3 ;;
+     s3n)     profile=waveshare-s3-175;     target=esp32s3 ;;
+     s3-216)  profile=waveshare-s3-216;     target=esp32s3 ;;
++    cube154) profile=xingzhi-cube-154-ml307; target=esp32s3 ;;
+     aipi)    profile=aipi;                 target=esp32s3 ;;
+     sparkbot) profile=espressif-sparkbot;  target=esp32s3 ;;
+     box3)    profile=espressif-box-3;       target=esp32s3 ;;
+diff --git a/esp32/tools/impo/ports.py b/esp32/tools/impo/ports.py
+index c6602d2..70b5538 100755
+--- a/esp32/tools/impo/ports.py
++++ b/esp32/tools/impo/ports.py
+@@ -48,6 +48,7 @@ USB = {
+     "s3": USJ,
+     "s3n": USJ,
+     "s3-216": USJ,
++    "cube154": USJ,
+     "aipi": USJ,
+     "sparkbot": USJ,
+     "box3": USJ,
+@@ -68,7 +69,7 @@ USB = {
+ }
+ # Boards whose console takes Impo's serial commands (tools/impo/chat.py). The
+ # Watcher reads them on its CH342 port with IMPO_CONSOLE_UART.
+-COMMANDS = ("s3", "s3n", "s3-216", "aipi", "sparkbot", "box3", "c6", "c6-206", "sticks3", "watcher", "plus2", "cardputer-adv", "stopwatch", "cores3", "core2", "fnk0104b", "jc3248w535", "lcd7", "vn183", "ai-passport")
++COMMANDS = ("cube154", "s3", "s3n", "s3-216", "aipi", "sparkbot", "box3", "c6", "c6-206", "sticks3", "watcher", "plus2", "cardputer-adv", "stopwatch", "cores3", "core2", "fnk0104b", "jc3248w535", "lcd7", "vn183", "ai-passport")
+ # Bridges that drop bytes when a whole packet arrives at once, so writes to them
+ # go 64 bytes at a time at the line rate (paced_esptool.py, chat.Board.write).
+ PACED = (CH342,)

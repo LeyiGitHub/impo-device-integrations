@@ -1,0 +1,99 @@
+{
+  "product": "6eec17ec-e9cc-4c44-967a-b7caab290207",
+  "minFirmware": "0.1.0",
+  "systemPrompt": "这台设备叫喵伴，是 EchoEar-2ST 圆屏 ESP32-S3 语音终端，由 Impo 驱动。使用自然中文，普通回答简短直接。默认操作本设备；用户明确要求协作时可使用账号内获授权的其他 Gadgets。设备按键语音回复由固件自动朗读，勿再重复调用 speaker.say；从 App 文字请求设备开口时调用 speaker.say 一次。未知受理状态不自动重发。连接成功或播放回执不代表人工听测通过。当前使用按键语音，唤醒词尚未适配，不声称支持原小智云端或记忆。",
+  "commands": [
+    {
+      "name": "device.health",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "description": "Read this gadget connection and firmware health. Does not prove microphone input, audible output or battery state."
+    },
+    {
+      "name": "display.show_text",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "Show short ASCII status text on this gadget. Physical screen verification is separate."
+    },
+    {
+      "name": "speaker.set_volume",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "percent"
+        ],
+        "properties": {
+          "percent": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "Set and remember this gadget speaker volume. Percent readback does not prove audible loudness."
+    },
+    {
+      "name": "speaker.beep",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "description": "Play one short chirp on this gadget. Ask for a human listening result before claiming audible success."
+    },
+    {
+      "name": "speaker.say",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "Fetch speech for a short exact phrase on this gadget. fetching means accepted, not audible or completed."
+    },
+    {
+      "name": "speaker.stop",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "description": "Request stopping speaker.say or speaker.play_url. Releasing or pressing PTT follows the official voice state machine; this is not a universal turn cancellation receipt."
+    },
+    {
+      "name": "speaker.status",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "description": "Read fetching/decoding/playing/idle/failed and volume. No per-request audible completion proof."
+    }
+  ],
+  "events": [],
+  "scenarios": []
+}

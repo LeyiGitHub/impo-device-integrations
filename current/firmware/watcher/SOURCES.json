@@ -1,0 +1,53 @@
+{
+  "sdk_repository": "https://github.com/impoai/impo-gadget-sdk",
+  "sdk_commit": "90d1fbd5939f00eadd3f867d9cf7c15f779a7065",
+  "sdk_selection": "current official source archive, commit verified through GitHub connector; archive comment and chat file Git blob verified",
+  "idf_version": "6.0.1",
+  "product_name": "SenseCAP Watcher",
+  "firmware_version": "0.1.2",
+  "physical_mac": "8c:bf:ea:8f:3a:2c",
+  "usb_serial": "56D5020723",
+  "original_firmware": "xiaozhi 2.1.0 / watcher xiaozhi agent",
+  "route": "official native Watcher firmware, independent phone pairing",
+  "backup_directory": ".impo-devices/watcher/backups/stock-20261127-01",
+  "status": "0.1.2 written and readback verified, pairing preserved; 180-second physical acceptance pending; stability investigation deferred at user request",
+  "dev_manifest_revision": 1,
+  "manifest_commands": 10,
+  "manifest_readback_verified": true,
+  "build_gate": "passed",
+  "host_tests": {
+    "run": 269,
+    "passed": 268,
+    "skipped": 1
+  },
+  "backup_verified": true,
+  "backup_sha256": "7a06de7d2102260d4ef97b2a86569ebed39b378a243c8c0aea0b9622485afd2a",
+  "backup_device_md5": "2e52ca66baf008cbf3532c5f32ec1ce1",
+  "backup_second_copy": "/Users/wyg/Documents/ChatGPT/device-inspections/20261127-56D5020723/original-backup/full-flash.bin",
+  "previous_sdk_commit": "26ad21ff936527f40114b768aa756ac70f4ca6c9",
+  "sdk_directory": ".impo-devices/watcher/impo-gadget-sdk-current",
+  "upstream_archive_sha256": "b1b8e0ffccb42de43d72d9569be81695c2175a1eff497b0bc27fcb041edca86e",
+  "identity_mode": "current SDK firmware self-description; existing phone pairing retained",
+  "legacy_product_id": "276dbbc1-82f6-45b5-b5c3-a8c0153a7b8a",
+  "device_description_commands": 9,
+  "application_sha256": "8f554555a278eb40e38f2b1ea48da38a75ad134bbcd7c5c42c151e025b6c4ac5",
+  "upgrade_evidence": ".impo-devices/watcher/evidence/upgrade-0.1.2-20261204/upgrade-report.json",
+  "legacy_product_note": "Development API record retained; current firmware self-describes and does not embed this product UUID.",
+  "acceptance_record": "outputs/watcher-20261127/acceptance.json",
+  "github_source": {
+    "repository": "https://github.com/LeyiGitHub/impo-gadget-sdk",
+    "branch": "codex/watcher-ptt-3min-20261204",
+    "commit": "f849eaf1f181f0952ffa19d5131ee7c118ae86b8",
+    "remote_ref_verified": true
+  },
+  "previous_runtime_sha256": {
+    "esp32/components/impo/impo_voice.c": "26e2e10243462d8e8cfa27fb6ee4f28ce14e46694cc8ca502ef4d6be30a7d497",
+    "esp32/components/impo/Kconfig": "9464dc51ef023532bbcb594d4acb527d214ee9c9d5ef9d7a1fe0bfa12e72daaf",
+    "esp32/components/impo/CMakeLists.txt": "99d68a49f4748e5860daeee14735952845caad0a53fee7f1738f6bd7cb24be56",
+    "esp32/components/impo/boards/board_sensecap_watcher.c": "b0db17cfa992d9c4df04dd83485e3797adc752200e5667f61e81ddc88755ea10",
+    "esp32/components/impo/impo_chat_session.cpp": "356d5f7d31675cc4887332f489440f76b89af7324d0173ae62cadcc0a155caea",
+    "esp32/tests/test_impo_voice_note.py": "bfbe96946271dfd0d0f29d949d66cc1765cc8e797bda05097eb2e847d99206df"
+  },
+  "previous_firmware_version": "0.1.1",
+  "ptt_max_seconds": 180
+}

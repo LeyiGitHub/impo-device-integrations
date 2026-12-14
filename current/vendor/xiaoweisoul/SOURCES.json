@@ -1,0 +1,7 @@
+{
+  "source_repository": "/Users/wyg/\u5de5\u7a0b/xiaoweisoul/firmware",
+  "source_path": "tools/xiaowei_token_broker.py",
+  "source_commit": "b8631d3779bdd17ca87765efe4b388b84637f4be",
+  "sha256": "REPLACE_WITH_PRIVATE_CREDENTIAL",
+  "note": "Unmodified device-authenticated broker; credentials provided at runtime only."
+}

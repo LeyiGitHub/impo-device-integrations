@@ -1,0 +1,55 @@
+结论更新（2026-12-04 16:10，Asia/Shanghai）
+
+用户已目视确认“主会话对照264”出现在显示器上。
+随后在 Personal 主会话向同一台盒子、同一 0.1.3 APK 和配对身份，发送与之前专属会话失败时完全相同的命令和参数：
+{"gadget_id":"impo-ec126fa6-1eba-5059-96ab-161225f5fbba","command":"display.show_text","params":{"text":"X6测试731"}}
+IMPO 返回成功：{"gadget":"客厅盒子","result":{},"command":"display.show_text"}，没有错误，未返回请求号。
+
+X6 文字显示已通过主会话取得成功回执，且第一条新文本已获物理确认。无需改 APK 或重配，也不需要等待平台开发者才能继续使用文字显示。
+同参数在专属会话失败、在主会话成功，把范围缩小到专属会话的工具调用路径/上下文。具体内部拒绝条件仍未定位。产品 manifest、Go/Python 实现差异目前没有被证实为原因。
+
+建议日常入口：Personal 主会话中直接要求“让客厅盒子显示：……”；保留专属会话失败证据另行诊断。
+
+以下是排查历史：
+
+最新进展：2026-12-04 16:08（Asia/Shanghai）
+
+保持同一台设备、同一 0.1.3 APK、同一配对身份和 Personal 空间，改从主会话实际调用一次：
+{"gadget_id":"impo-ec126fa6-1eba-5059-96ab-161225f5fbba","command":"display.show_text","params":{"text":"主会话对照264"}}
+IMPO 现场回复中的工具结果：
+{"gadget":"客厅盒子","result":{},"command":"display.show_text"}
+没有返回错误或请求号。实体屏幕效果待用户确认。
+
+这改变了之前的结论：APK 在主会话已有成功执行回执，不应把平台开发者处理视为继续接入的唯一前提。优先保留主会话可用路径。设备专属会话与主会话的参数适配/上下文差异需要进一步定位；还未完成同文本对照，不能将具体根因定为某个服务端校验。
+
+与原 Android 手机/小米电视的源码对照还发现：旧显示端采用 Go 工作进程并绑定独立产品 manifest；X6 使用 Python SDK 并上报设备自描述、当前无产品绑定。这些是实现差异，尚无证据证明它们导致本次故障。
+
+下文为此前失败记录：
+
+客厅盒子（X6）文字命令调用阻塞，2026-12-04
+
+设备：API 19 / armeabi-v7a，应用 0.1.3。用户确认联网成功。
+现场 IMPO Personal 设备页：Connected、android、0.1.3。
+命令页和 impo_list_gadgets：display.show_text，params.text 为 string，长度 1–200。
+node_id：impo-ec126fa6-1eba-5059-96ab-161225f5fbba，与本机独立配对文件一致。
+设备页面记录 ID：e9d7d1b2-35f0-846c-8b2c-08e9cf641b8f。
+
+用户原始调用：
+{"gadget_id":"impo-ec126fa6-1eba-5059-96ab-161225f5fbba","command":"display.show_text","params":{"text":"X6测试731"}}
+
+2026-12-04 16:03 补 title 单次对照与 16:04 同一设备页面记录 ID 单次对照均返回：
+Tool failed: invalid_tool_arguments: Provide a gadget_id and command from impo_list_gadgets, and params as an object.
+未返回 request_id、details。没有重复任何未知结果调用，没有改变配对、APK或其他设备。
+
+本地处理函数用原命令和原参数测试通过；绘制桥接是测试替身，不代表物理屏幕显示。
+当前范围：IMPO 工具参数解析、校验或调用适配路径。具体校验分支尚未取得。
+现有 UI 不暴露服务端原始调用记录，以上工具 schema 和错误文本来自现场 IMPO 回复。
+
+平台侧需取得：
+1. 同次 impo_gadget_command 收到的原始 arguments、解码后字段类型及具体拒绝条件。
+2. 列表 gadget_id 与命令路由期望 ID 的对应关系、账户/空间上下文。
+3. 是否已进入 link.invoke；如已派发，提供同 ID 的 link.result。
+4. 给 invalid_tool_arguments 增加无凭据的字段级原因和关联请求号。
+
+最终验收仍待：手机真实调用成功回执与 X6 屏幕显示两次不同短句。
+详细证据：outputs/x6/impo-command-rejection-20261204.json。

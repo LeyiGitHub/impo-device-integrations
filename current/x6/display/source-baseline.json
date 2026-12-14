@@ -1,0 +1,22 @@
+{
+  "tv/android/src/HomeDefaults.java": "49b232550b712a080c306c8d4b8b1b6f43889e6cd0170083816554963137abf4",
+  "tv/android/src/PlaybackState.java": "d5f0ff1fbeb82ccd77fc6d3fdbbe472a345b04c37f3c685f299cdfbc8e229aef",
+  "tv/android/src/VideoSession.java": "7445d45f4706396527798fce83285a788a2519566216f3cd45db8633e1409017",
+  "tv/android/src/FamilyContent.java": "8d4180cfbb8c33285c07243e37a2e2170ac226517c391b4f23b6534cdbc0c9b4",
+  "tv/android/src/Direct.java": "be17260fbe6b3e9667bd59cd243cdb212984557dc5d84f5b2e1b4be6524ea696",
+  "tv/android/src/ReceiverService.java": "34174192d85f23721b16cf56ce0951ed17c00fa5285e7c53dba7498987b03f2f",
+  "tv/android/src/DeckCursor.java": "b2d5ef72ef433d2d6840c2972159c93ff50b8cf6304761662ee5860827e98275",
+  "tv/android/src/Screen.java": "b39598401df2664a6c15762574dd09a4a7d509433af90908594b4c9ac0020f74",
+  "tv/android/src/PictureLoader.java": "27a6f525a1de09181840acc3327878a12ffb82ede0095592b56a3309858b2e9d",
+  "tv/direct/cli_chat.go": "d7a28d6a7351f17476731d9dd01649287b2a2bf8f9ce0627833eb3fcfc2307f6",
+  "tv/direct/go.mod": "ffb36ce0d1904007143e2908c64633a964002d81a9334a08adee7f137c19b0d0",
+  "tv/direct/gateway.go": "55964a20336746d3b1ee446c9ca1c2f25cf0d3883cbf5d59c4c47b3c5f703e4a",
+  "tv/direct/capabilities.json": "e18bf883b95829b008bb595b0b7506210f4d20c3372cf8a32de8dde9b6bfc9c8",
+  "tv/direct/go.sum": "9f49e08f943d388d2a5494052f260bb4c93865d08d5e3b768af616170c73e63b",
+  "tv/direct/family.go": "6ce9c4ca4227af1343efb3b417a55976cb8745dbd9ca84fefc0198f45958bc34",
+  "tv/direct/image_test.go": "397f807735fbbebb4ed24fed8d625f47c94177064574648321df724d66fb2468",
+  "tv/direct/chat.go": "3d9c15fa41b02353fb59692e396bbec13186434184ec910a51b716a1bb3921e0",
+  "tv/direct/wire.go": "0f4f8bdd31c67c6bbe8e3e0c533ad074d39ae9a9acd8834f562b463c47d53983",
+  "tv/direct/image.go": "6e896e21d041a7bc1e888c08334f2cb0ccb0bad4c56548d848a7f8a2bef36cae",
+  "tv/direct/main.go": "d4b9524f502b2c65ad66fd048c5b48e8eee104f21306349ef88d9bae7c8ef270"
+}

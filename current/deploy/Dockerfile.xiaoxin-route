@@ -1,0 +1,6 @@
+# Apply only Xiaoxin route changes over the exact currently deployed input1 image.
+FROM lifelikecloud-dev-acr-registry.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-xiaoxin@sha256:bfa3f614d92683090f8cc9257c6a30b96abc15325f1dd6a8889014dbb93a03be
+USER 0:0
+COPY xiaoxin_service.py xiaoxin_route.py /opt/impo/impo_devices/
+RUN chmod 644 /opt/impo/impo_devices/xiaoxin_service.py /opt/impo/impo_devices/xiaoxin_route.py && python -m impo_devices.xiaoxin_service check
+USER 10001:10001

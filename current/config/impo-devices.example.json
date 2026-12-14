@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "state_dir": ".impo-devices",
+  "devices": [
+    {
+      "id": "arcs-mini",
+      "owner_ref": "REPLACE_WITH_LOCAL_ACCOUNT_REFERENCE",
+      "physical_device_id": "",
+      "product_id": "",
+      "aliases": [],
+      "enabled": false,
+      "route": "lifelike",
+      "commands": [],
+      "allowed_targets": [],
+      "service": {
+        "base_url": "",
+        "token_env": "IMPO_LIFELIKE_TOKEN",
+        "tenant_id": ""
+      }
+    },
+    {
+      "id": "esp32-s3",
+      "owner_ref": "REPLACE_WITH_LOCAL_ACCOUNT_REFERENCE",
+      "physical_device_id": "",
+      "product_id": "",
+      "aliases": [],
+      "enabled": false,
+      "route": "unconfirmed",
+      "commands": [],
+      "allowed_targets": []
+    },
+    {
+      "id": "motutu",
+      "owner_ref": "REPLACE_WITH_LOCAL_ACCOUNT_REFERENCE",
+      "physical_device_id": "",
+      "product_id": "",
+      "aliases": [],
+      "enabled": false,
+      "route": "unconfirmed",
+      "commands": [],
+      "allowed_targets": []
+    },
+    {
+      "id": "my-iphone",
+      "owner_ref": "REPLACE_WITH_LOCAL_ACCOUNT_REFERENCE",
+      "physical_device_id": "",
+      "product_id": "",
+      "aliases": ["我的手机"],
+      "enabled": false,
+      "route": "home_assistant",
+      "commands": ["phone.locate", "phone.alert"],
+      "allowed_targets": [],
+      "service": {
+        "base_url": "",
+        "tracker_entity_id": "",
+        "notify_service": "",
+        "token_env": "REPLACE_WITH_PRIVATE_CREDENTIAL",
+        "refresh_wait_seconds": 10,
+        "alert_volume": 0.8
+      }
+    }
+  ]
+}

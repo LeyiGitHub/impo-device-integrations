@@ -1,0 +1,10 @@
+# Build from scripts/package_xiaowei_cloud.py's credential-free context only.
+FROM lifelikecloud-dev-acr-registry.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-ls26-adapter@sha256:9de902d9822f12f7a87e96c24cf01ab578ada227bbbf85cad118a7cb6bfe196c
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH=/opt/impo-ls26/venv/bin:$PATH
+WORKDIR /opt/impo
+COPY impo_devices ./impo_devices
+COPY vendor ./vendor
+RUN python -c "import importlib.metadata as m; assert m.version('cryptography')=='50.0.2'; assert m.version('websockets')=='17.4'; from impo_devices.sdk import sdk_imports; sdk_imports(); import impo_devices.xiaowei_service"
+USER 10001:10001
+ENTRYPOINT ["python", "-m", "impo_devices.xiaowei_service"]
+CMD ["--config", "/var/lib/impo/service-config.json"]

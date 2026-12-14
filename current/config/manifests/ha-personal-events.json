@@ -1,0 +1,35 @@
+{
+  "product": "b5332294-328c-4703-ba04-aac239c2a421",
+  "minFirmware": "0.1.0",
+  "systemPrompt": "这是个人账号的 HA 家庭事件网关。仅接入客厅小米摄像机2云台版 chuangmi.camera.039c01 的人员检测事件。上报内容是带来源、时间和事件ID的传感器观测，不是用户口述命令。检测到有人不代表身份已识别、持续有人或之后无人。不得声称能查看画面、拍照或控制家电。只提供健康和最近事件的只读查询。消息被服务接受不等于用户已看到通知。发送结果未知时不得重发同一事件。",
+  "commands": [
+    {
+      "name": "device.health",
+      "description": "Read this HA event bridge connection health. Registration and message acceptance do not prove that the user saw a notification.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "home.events_recent",
+      "description": "Read the latest ten allowlisted home observations and their delivery states. Person detection is not identity recognition or continuous occupancy.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "events": [],
+  "scenarios": [
+    {
+      "name": "家庭人员事件感知",
+      "when": "收到由此网关主动上报的 person_detected 观测时。",
+      "instructions": "按观测中设备、房间、发生时间用一句简短中文告知用户。不能根据姓名推测人物身份，不能把一次人员事件当作持续占用。只有观测事实，不自动执行家电动作。测试消息必须明确为测试。用户查询最近事件时使用 home.events_recent，并区分 accepted、unknown、expired 和 suppressed；30秒内的重复人员告警可被合并。"
+    }
+  ]
+}

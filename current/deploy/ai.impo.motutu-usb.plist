@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PYTHONPATH</key>
+		<string>/Users/wyg/Documents/ChatGPT/Impo</string>
+		<key>PYTHONUNBUFFERED</key>
+		<string>1</string>
+	</dict>
+	<key>KeepAlive</key>
+	<true/>
+	<key>Label</key>
+	<string>ai.impo.motutu-usb</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/wyg/Documents/ChatGPT/Impo/.venv-impo/bin/python</string>
+		<string>-m</string>
+		<string>impo_devices</string>
+		<string>--config</string>
+		<string>/Users/wyg/Documents/ChatGPT/Impo/.impo-devices/motutu/devices.json</string>
+		<string>run</string>
+		<string>motutu</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/Users/wyg/Documents/ChatGPT/Impo/.impo-devices/motutu/gateway.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/wyg/Documents/ChatGPT/Impo/.impo-devices/motutu/gateway.log</string>
+	<key>ThrottleInterval</key>
+	<integer>20</integer>
+	<key>WorkingDirectory</key>
+	<string>/Users/wyg/Documents/ChatGPT/Impo</string>
+</dict>
+</plist>

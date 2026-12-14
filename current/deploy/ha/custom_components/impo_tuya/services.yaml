@@ -1,0 +1,10 @@
+move:
+  name: 涂鸦云台
+  description: 客厅涂鸦摄像机短距离移动或停止。
+  fields:
+    direction:
+      name: 方向
+      required: true
+      selector:
+        select:
+          options: [left, right, up, down, stop]

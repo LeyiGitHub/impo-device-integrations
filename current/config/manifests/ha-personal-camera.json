@@ -1,0 +1,60 @@
+{
+  "product": "b5332294-328c-4703-ba04-aac239c2a421",
+  "minFirmware": "0.2.0",
+  "systemPrompt": "这是个人账号的 HA 家庭事件网关，连接客厅小米摄像机2云台版 chuangmi.camera.039c01。人员事件自动转发当前暂停，不得因用户查询或拍照而重新启用提醒。只在用户明确要求当前画面时执行一次 camera.capture，可用 camera.status 查询取图就绪状态。没有云台转动、录像或其他家电控制能力。摄像头时间戳使用网关收到JPEG的时间，不能当作独立验证的物理快门时间。只依据实际打开的照片描述画面，不识别人物身份、不从单张照片推断持续有人或无人。失败时如实报告，不用旧照片替代当前画面，不自动重试。",
+  "commands": [
+    {
+      "name": "device.health",
+      "description": "Read this HA event bridge connection health. Registration and message acceptance do not prove that the user saw a notification.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "home.events_recent",
+      "description": "Read the latest ten allowlisted home observations and their delivery states. Person detection is not identity recognition or continuous occupancy.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "camera.status",
+      "description": "Read readiness of the living-room Xiaomi snapshot source. Does not start a camera stream or take a picture.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "camera.capture",
+      "description": "On explicit user request, get ONE current JPEG from the living-room Xiaomi camera. No motion, cached-photo fallback, recording or automatic retry. Open the returned observation image; copy it to an output attachment when the user asks to see it. Timestamp is gateway receipt time, not verified shutter time.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "events": [],
+  "scenarios": [
+    {
+      "name": "按需查看客厅画面",
+      "when": "用户明确要求拍一张、查看客厅摄像头当前画面或描述当前画面时。",
+      "instructions": "实际调用一次 camera.capture。成功后先用 read_file 打开工具返回的内部 observation 图片再作视觉回答；内部图片通常在 /workspace/observations/。用户要求看照片时，把实际返回的图片复制到 /workspace/outputs/ 后作为可显示的图片附件交付，不能只回复已拍摄，不能虚构文件路径，也不要把原始 base64 或内网URL当作图片交付。说明仅是本次单张视野，时间按 frame_received_at 的网关收帧时间解释。若失败，报告失败原因，不补拍、不轮询、不启动人员提醒，不移动镜头。"
+    },
+    {
+      "name": "查询网关和历史事件",
+      "when": "用户查询网关状态或最近人员检测记录时。",
+      "instructions": "使用 device.health、camera.status 或 home.events_recent 的实际结果。历史事件不是当前占用证明；区分 accepted、unknown、expired、suppressed 和用户已看到消息。人员事件转发保持暂停，不能为查询或截图重新启用。"
+    }
+  ]
+}

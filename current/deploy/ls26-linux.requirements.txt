@@ -1,0 +1,7 @@
+# Exact versions observed in the existing verified Mac Python 3.12 runtime.
+# Rebuild in Linux Python 3.12; these are version pins, not proof of Linux QA.
+# Do not copy the Mac venv or install account developer credentials.
+cryptography==50.0.2
+websockets==17.4
+cffi==2.1.1
+pycparser==3.12

@@ -1,0 +1,64 @@
+LanderPi 停车证据与近回波排查（2026-12-10）
+
+2026-12-11 实机联调更新
+已核对设备 machine-id，完成机载 27 项模拟回归，部署停车诊断补丁；4 个部署文件的 SHA-256 与本地一致。
+备份目录：/var/backups/landerpi-guard-Ixzxtp。防撞阈值和遮挡配置未调整。
+10.05 秒只读采样获得 41 帧原始扫描、42 帧过滤扫描、41 对同时间戳扫描；其中过滤扫描有 16/42 帧出现 18 cm 以内近回波。原始最近距离 2.3～2.5 cm，过滤后最近距离在 3.3～24.2 cm 间跳变。
+这段采样未收到 /odom 和 /controller/cmd_vel 数据，不能据此声称有里程计证明小车未动；本次静止采样程序未发送运动命令。
+一次最多 1° 的右转诊断提交被车端拦截，捕获 109.6593°、3.6 cm 回波，扫描年龄约 95 ms。该角度紧邻左后遮挡范围起点 110°；另有近回波出现在右后遮挡终点 252° 附近。
+已在不执行大动作的情况下复现拦截，并验证 guard_stop 能返回触发帧证据。仍需对照雷达周围松散线缆与车体部件，不能仅凭遮挡边界附近的回波便忽略它。
+IMPO 云接口本轮读取超时，尚未更新云端 manifest；车端令牌刷新成功，但后续 VM/连接请求仍有超时，不能把服务 active 当成 IMPO 已在线。车端诊断与雷达采样正常。
+采样：.impo-devices/landerpi/guard-dec11-static.json
+单次诊断：.impo-devices/landerpi/guard-dec11-single-attempt.json
+汇总：.impo-devices/landerpi/guard-dec11-summary.json
+
+以下保留 12 月 10 日离线开发记录：
+
+当前状态（12 月 10 日）
+本轮只修改本地代码，小车已关机且 Mac 不在办公室。本轮没有部署、推送云端规则或发送动作。
+近回波来自真实外物、车体遮挡、载物还是噪声，仍未确认；本补丁不移除任何回波，也不调整防撞阈值。
+此前已部署的默认幅度为前进/横移 12 cm、转向 45°、后退 6 cm，本补丁沿用这些默认值。
+
+变更
+1. deploy/landerpi/scan_guard.py：原有扇区、有效测点数量和最小距离判定提取为纯 Python 模块；额外保留最近回波的角度、测点编号、强度、相邻五点、原始时间戳及有效测点数。
+2. motion_worker.py：先发送零速度，再记录触发停车的快照。guard_stop 随本次错误返回；motion.status.last_guard_stop 保存历史最近一次快照。后续扫描不能修改已有快照；旧快照也不证明当前仍有近障。
+3. 快照区分 near_return、scan_stale、insufficient_scan_returns；source_verified=false 表示未确定回波来源。requested_velocity 是请求速度，不是实测运动。
+4. 诊断、日志或停车后状态查询失败时，保留原来的停车结果，不重发动作。
+5. capture_scans.py：只订阅 /scan_raw、/scan、/odom、/controller/cmd_vel，记录完整输入和分析结果；不会发布运动命令。按时间戳和坐标系核对原始/过滤扫描是否成对。缺失流、截断和断线明确报出。
+6. 本地 manifest 已补充上述字段的解释；未推送到 IMPO。部署打包入口已包含新模块、采样器与旧文件备份。
+
+离线验证
+在仓库根目录执行：
+.venv-impo/bin/python -m pytest -q tests/test_landerpi_motion_guard.py tests/test_landerpi_scan_capture.py
+
+使用真实 worker 的运动、看门狗和请求处理代码，只替换 ROS、相机等硬件导入；不构造 ROS Node。
+包括 150 组固定随机扫描与修改前判定逐项对比，单个 3.4 cm 回波、运动中断、六向速度和停止、后方无回波的既有 6 cm 限制、过期扫描、记录失败、状态查询失败、快照不被后续扫描覆盖及只读采样。
+这些验证不代表实物转角、位移、防撞距离或回波来源已验收。机载 ROS 环境的完整回归仍需恢复连接后执行。
+
+恢复连接后的顺序
+1. 核对 /etc/machine-id 仍为 ad522b778a1541f8b20dd02a8a3660ec，确认服务和夹持状态。
+2. 在机载 ROS 环境运行 .impo-devices/landerpi/test-six-run.py，核对新模块及 worker 一起打包。
+3. 在小车空闲时备份并部署，检查服务恢复与文件哈希；本轮尚未执行此步骤。
+4. 先保持小车静止，采集原始和过滤扫描；再在明确可见的运动空间做受控转向，记录 guard_stop、照片和成对扫描，定位最近回波角度。
+5. 只有回波来源被独立证据确认后，才决定是否需要修正遮挡模型；现阶段不扩大角度遮罩、不提高最小量程、不忽略孤立近回波。
+
+部署后只读采样示例（在 Mac 的仓库根目录执行）：
+python3 .impo-devices/landerpi/lan.py 'test "$(cat /etc/machine-id)" = ad522b778a1541f8b20dd02a8a3660ec && sudo -n docker exec -u ubuntu MentorPi python3 -B /home/ubuntu/shared/impo-landerpi/capture_scans.py --seconds 8' > .impo-devices/landerpi/scan-capture.json
+
+读取历史最近一次停车（只读）：
+python3 .impo-devices/landerpi/motion-check.py motion.status
+
+历史静态角度采样仅作对照：.impo-devices/landerpi/lidar-final-angles.json。
+它是 12 月 9 日的观测，不能证明这次转向中的 3～4 cm 回波也来自同一部位。
+
+2026-12-11 清理线缆后
+用户报告充电完成、线缆清理。10.017 秒采样：原始/过滤各 99 帧，98 对时间戳；过滤后仍有 6/99 帧近回波，位于 109°/252°附近。里程计各分量最大绝对速度约 5.36e-5。正常近距从约 24 cm 变为约 30 cm，位置存在变化，出现比例变化不能完全归因于清线。
+原厂固定部件模型：109.6593°在 back_shell_black_link 表面约 35.396 mm 处相交，与之前实测 36 mm 接近。右侧四个点与壳体模型相差不到 1.5 mm，另两点相差约 4.2/8.0 mm，尚需近照核对。未改遮挡模型。
+一次 5°右转仅返回 motion_pulse_finished；采样里程计的首尾偏航差约 0.262°，不能报告实物完成 5°转向。短时开环指令与实际转角明显不符，需后续检查启动延迟、加速度限制或标定，不能通过加速/延时盲补。没有重试。
+证据位于 .impo-devices/landerpi/guard-dec11-cleared-static.json、guard-dec11-body-surface.json、guard-dec11-cleared-turn.json、guard-dec11-cleared-summary.json。
+
+连接再次中断后的代码准备
+原地址 172.16.9.36 的 SSH 检查返回 Host is down，raspberrypi.local 未解析。该轮没有发送任何动作或部署。
+本地原厂包 odom_publisher_node.py 的 odom_raw 来自速度指令积分，不是独立轮速测量；controller.launch.py 将融合输出映射到 odom，ekf.yaml 同时配置 odom_raw、odom_rf2o 和 imu。此原厂包尚未与机载实际版本比对，不能仅凭 odom 的 0.26°认定电机未转。
+采样器新增可选 --motion-details：只读订阅原始/融合里程计、激光里程计、IMU、四轮目标转速与电量，保留默认采样模式，缺失遥测明确标出。尚未部署。
+离线验证：29 passed，11 subtests passed。恢复连接后须先核对机载源码与参数，再单次受保护采样；不直接放大速度或延长指令。

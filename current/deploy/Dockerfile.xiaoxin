@@ -1,0 +1,14 @@
+# Build from scripts/package_xiaoxin_cloud.py's source-only context.
+FROM lifelikecloud-dev-acr-registry.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-ls26-adapter@sha256:9de902d9822f12f7a87e96c24cf01ab578ada227bbbf85cad118a7cb6bfe196c
+USER 0:0
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH=/opt/impo-ls26/venv/bin:$PATH
+WORKDIR /opt/impo
+COPY requirements-xiaoxin.txt requirements-impo.txt ./
+RUN pip install --no-cache-dir -r requirements-xiaoxin.txt
+COPY impo_devices ./impo_devices
+COPY vendor ./vendor
+COPY reachy_impo_voice.py ./
+RUN chmod -R a+rX /opt/impo && python -m impo_devices.xiaoxin_service check
+USER 10001:10001
+ENTRYPOINT ["python", "-m", "impo_devices.xiaoxin_cloud"]
+CMD ["--state-dir", "/var/lib/impo", "--cert", "/var/lib/impo/tls/server.crt", "--key", "/var/lib/impo/tls/server.key"]

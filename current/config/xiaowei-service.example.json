@@ -1,0 +1,16 @@
+{
+  "state_dir": "/absolute/private/xiaowei-mini2",
+  "device_id": "REPLACE_WITH_VERIFIED_DEVICE_ID",
+  "broker_source": "/absolute/xiaoweisoul/firmware/tools/xiaowei_token_broker.py",
+  "platform_credentials": "/absolute/private/platform-credentials.json",
+  "broker_runtime": "/absolute/private/broker-runtime.json",
+  "broker_port": 8767,
+  "tls_cert": "/absolute/private/relay-server.pem",
+  "tls_key": "/absolute/private/relay-server.key",
+  "relay_host": "127.0.0.1",
+  "relay_port": 8766,
+  "delegation_mode": "impo_dynamic_discovery",
+  "playback": {
+    "wakeup": "network_https"
+  }
+}

@@ -1,0 +1,35 @@
+--- a/esp32/main/app.c
++++ b/esp32/main/app.c
+@@ -50,6 +50,9 @@
+ #include "wifi_known.h"
+ #include "customer_product_info.h"
+ #include "ble_server.h"
++#if CONFIG_ECHOEAR_SENSOR
++#include "echoear_sensor.h"
++#endif
+ #include "factory_test.h"
+ #include "vm_api.h"
+ #include "vm_connect.h"
+@@ -3114,6 +3117,9 @@
+ 
+ #if CONFIG_IMPO_ENABLED
+         impo_keep_vm_session();
++#if CONFIG_ECHOEAR_SENSOR
++        echoear_sensor_tick(wifi_mgr_is_connected() && !ble_server_has_connection() && config_setup_complete());
++#endif
+ #endif
+         run_pending_vm_auth_refresh();
+ #if CONFIG_IMPO_ENABLED || CONFIG_HOMEHUB_VOICE
+--- a/esp32/main/CMakeLists.txt
++++ b/esp32/main/CMakeLists.txt
+@@ -39,6 +39,10 @@
+     "factory_test.c"
+     "gadget_attest.c"
+ )
++
++if(CONFIG_ECHOEAR_SENSOR)
++    list(APPEND GADGET_SRCS "echoear_sensor.c")
++endif()
+ 
+ set(GADGET_REQUIRES
+     nvs_flash

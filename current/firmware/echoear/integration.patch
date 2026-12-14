@@ -1,0 +1,301 @@
+--- a/esp32/AGENTS.md
++++ b/esp32/AGENTS.md
+@@ -583,3 +583,7 @@
+ 2. The host tests pass.
+ 3. If you flashed, the boot log reaches `starting`, and the log shows no
+    panic or reboot loop.
++
++## Local EchoEar-2ST experimental port
++
++ESP32-S3, 16MB Flash, 8MB octal PSRAM, 360x360 ST77916 QSPI, CST816S touch, ES8311/ES7210 audio. Pin source: local xiaozhi-9658/official-adapted/main/boards/echoear-2st. Isolated build: `python3 firmware/echoear/build-local.py` from the parent workspace. No physical acceptance implied by this entry.
+--- a/esp32/README.md
++++ b/esp32/README.md
+@@ -346,3 +346,7 @@
+ 
+ ESP-IDF components fetched at build time (into `managed_components/`) are
+ under their own licenses.
++
++## Local EchoEar-2ST experimental port
++
++ESP32-S3, 16MB Flash, 8MB octal PSRAM, 360x360 ST77916 QSPI, CST816S touch, ES8311/ES7210 audio. Pin source: local xiaozhi-9658/official-adapted/main/boards/echoear-2st. Isolated build: `python3 firmware/echoear/build-local.py` from the parent workspace. No physical acceptance implied by this entry.
+--- a/esp32/components/impo/CMakeLists.txt
++++ b/esp32/components/impo/CMakeLists.txt
+@@ -101,6 +101,8 @@
+         list(APPEND srcs "boards/board_guition_jc3248w535.c")
+     elseif(CONFIG_IMPO_BOARD_WAVESHARE_S3_LCD7)
+         list(APPEND srcs "boards/board_waveshare_s3_lcd7.c")
++    elseif(CONFIG_IMPO_BOARD_ECHOEAR_2ST)
++        list(APPEND srcs "boards/board_echoear_2st.c" "boards/echoear_pairing.c" "boards/echoear_wake.c")
+     elseif(CONFIG_IMPO_BOARD_VN_S3_183)
+         list(APPEND srcs "boards/board_vn_s3_183.c")
+     elseif(CONFIG_IMPO_BOARD_AI_PASSPORT)
+@@ -128,6 +130,10 @@
+     list(APPEND srcs "impo_camera.c")
+ endif()
+ 
++if(CONFIG_IMPO_BOARD_ECHOEAR_2ST)
++    list(APPEND impo_priv_requires espressif__esp-sr)
++endif()
++
+ idf_component_register(
+     SRCS ${srcs}
+     INCLUDE_DIRS "."
+--- a/esp32/components/impo/Kconfig
++++ b/esp32/components/impo/Kconfig
+@@ -98,6 +98,10 @@
+         config IMPO_BOARD_WAVESHARE_S3_LCD7
+             bool "Waveshare ESP32-S3-Touch-LCD-7 (800x480 touch LCD, no audio)"
+             depends on IDF_TARGET_ESP32S3
++        config IMPO_BOARD_ECHOEAR_2ST
++            bool "EchoEar-2ST (S3, 360x360 ST77916, ES8311/ES7210)"
++            depends on IDF_TARGET_ESP32S3
++
+         config IMPO_BOARD_VN_S3_183
+             bool "VN ESP32-S3 board (1.83\" 284x240 NV3023 LCD, ES8311 and ES7210)"
+             depends on IDF_TARGET_ESP32S3
+@@ -132,6 +136,7 @@
+         default "fnk0104b" if IMPO_BOARD_FNK0104B
+         default "guition_jc3248w535" if IMPO_BOARD_GUITION_JC3248W535
+         default "waveshare_s3_lcd7" if IMPO_BOARD_WAVESHARE_S3_LCD7
++        default "echoear_2st" if IMPO_BOARD_ECHOEAR_2ST
+         default "vn_s3_183" if IMPO_BOARD_VN_S3_183
+         default "ai_passport" if IMPO_BOARD_AI_PASSPORT
+         default "none"
+--- a/esp32/components/impo/idf_component.yml
++++ b/esp32/components/impo/idf_component.yml
+@@ -36,7 +36,7 @@
+   espressif/esp_lvgl_adapter:
+     version: "0.6.4"
+     rules:
+-      - if: "$CONFIG{IMPO_BOARD_ID} in [\"waveshare_s3_175c\", \"waveshare_s3_175\", \"waveshare_s3_216\", \"aipi\", \"espressif_sparkbot\", \"m5stack_cardputer_adv\", \"sensecap_watcher\", \"m5stack_sticks3\", \"m5stack_stickc_plus2\", \"m5stack_stopwatch\", \"fnk0104b\", \"vn_s3_183\", \"ai_passport\"]"
++      - if: "$CONFIG{IMPO_BOARD_ID} in [\"waveshare_s3_175c\", \"waveshare_s3_175\", \"waveshare_s3_216\", \"aipi\", \"espressif_sparkbot\", \"m5stack_cardputer_adv\", \"sensecap_watcher\", \"m5stack_sticks3\", \"m5stack_stickc_plus2\", \"m5stack_stopwatch\", \"fnk0104b\", \"vn_s3_183\", \"echoear_2st\", \"ai_passport\"]"
+   78/esp_lcd_nv3023:
+     version: "1.0.1"
+     rules:
+@@ -93,3 +93,17 @@
+     version: "1.2.1"
+     rules:
+       - if: "$CONFIG{IMPO_BOARD_ID} == \"waveshare_s3_lcd7\""
++
++  espressif/esp_lcd_st77916:
++    version: "^1.0.1"
++    rules:
++      - if: '$CONFIG{IMPO_BOARD_ID} == "echoear_2st"'
++  espressif/esp_lcd_touch_cst816s:
++    version: "^1"
++    rules:
++      - if: '$CONFIG{IMPO_BOARD_ID} == "echoear_2st"'
++
++  espressif/esp-sr:
++    version: "==2.4.6"
++    rules:
++      - if: '$CONFIG{IMPO_BOARD_ID} == "echoear_2st"'
+--- a/esp32/components/impo/impo_audio.c
++++ b/esp32/components/impo/impo_audio.c
+@@ -15,6 +15,9 @@
+  */
+ 
+ #include "impo_audio.h"
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++#include "boards/echoear_wake.h"
++#endif
+ 
+ #include <math.h>
+ #include <stdlib.h>
+@@ -262,6 +265,9 @@
+             s_hpf_y1 = y;
+             mono[i] = (int16_t)(y > 32767 ? 32767 : (y < -32768 ? -32768 : y));
+         }
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++        echoear_wake_feed(mono,n);
++#endif
+         mono += n;
+         frames -= n;
+     }
+--- a/esp32/components/impo/impo_input.c
++++ b/esp32/components/impo/impo_input.c
+@@ -46,6 +46,10 @@
+ #include "impo_ui.h"
+ #include "impo_voice.h"
+ #include "impo_wifi.h"
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++#include "boards/echoear_pairing.h"
++#include "boards/echoear_wake.h"
++#endif
+ #if CONFIG_IMPO_BOARD_ESPRESSIF_SPARKBOT
+ #include "boards/sparkbot_console.h"
+ #endif
+@@ -448,6 +452,9 @@
+     TickType_t powered = xTaskGetTickCount() - pdMS_TO_TICKS(POWER_MS);
+ 
+     for (;;) {
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++        echoear_pair_touch_process();
++#endif
+         unsigned ev = impo_board->poll_buttons();
+         if (ev & (IMPO_BTN_TALK_PRESS | IMPO_BTN_TALK_RELEASE)) {
+             ESP_LOGI(TAG, "talk key:%s%s", ev & IMPO_BTN_TALK_PRESS ? " press" : "",
+@@ -680,6 +687,9 @@
+ 
+ static bool console_command(char *line, bool whole)
+ {
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++    if(whole && echoear_wake_console(line))return true;
++#endif
+ #if CONFIG_IMPO_BOARD_ESPRESSIF_SPARKBOT
+     if (impo_sparkbot_console(line, whole)) {
+         return true;
+--- a/esp32/components/impo/impo_ui.c
++++ b/esp32/components/impo/impo_ui.c
+@@ -44,6 +44,9 @@
+ #include "impo_state.h"
+ #include "impo_text.h"
+ #include "impo_wifi.h"
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++#include "boards/echoear_pairing.h"
++#endif
+ #if CONFIG_IMPO_WATCHER_CAMERA
+ #include "boards/watcher_camera.h"
+ #endif
+@@ -437,6 +440,17 @@
+     lv_obj_align(s_aux_icon, a->align, a->x, a->y);
+ }
+ 
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++static void on_pair_clicked(lv_event_t *e)
++{
++    (void)e;
++    /* BLE notifications can block: only queue here; the input task sends them. */
++    impo_ble_status_t ble;
++    impo_ble_status(&ble);
++    if (!ble.passkey) echoear_pair_touch_request();
++}
++#endif
++
+ static void on_canvas_clicked(lv_event_t *e)
+ {
+     (void)e;
+@@ -1077,6 +1091,9 @@
+     lv_obj_set_style_border_width(s_pair, 2, 0);
+     lv_obj_remove_flag(s_pair, LV_OBJ_FLAG_SCROLLABLE);
+     lv_obj_add_flag(s_pair, LV_OBJ_FLAG_HIDDEN);
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++    lv_obj_add_event_cb(s_pair, on_pair_clicked, LV_EVENT_SHORT_CLICKED, NULL);
++#endif
+     s_pair_title = make_label(s_pair, font_pick(&lv_font_montserrat_20, FONT_COMPACT), COLOR_LIT);
+     lv_label_set_text(s_pair_title, "Pairing code");
+     s_pair_code = make_label(s_pair, font_pick(&lv_font_montserrat_28, &lv_font_montserrat_20), COLOR_ACCENT);
+@@ -1241,7 +1258,11 @@
+     if (b.passkey || confirm) {
+         char code[24], hint[40];
+         if (confirm) {
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++            if (true) {
++#else
+             if (!impo_board->audio_init) {
++#endif
+                 strlcpy(code, "Tap screen", sizeof(code));
+                 strlcpy(hint, "Tap to confirm pairing", sizeof(hint));
+             } else {
+@@ -1260,6 +1281,9 @@
+         }
+     }
+     lv_obj_set_flag(s_pair, LV_OBJ_FLAG_HIDDEN, !b.passkey && !confirm);
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++    lv_obj_set_flag(s_pair, LV_OBJ_FLAG_CLICKABLE, confirm);
++#endif
+ 
+     bool speaker = impo_settings_speaker_on();   /* also set from settings, the phone and serial */
+     if (s_speaker && (int)speaker != s_shown_speaker) {
+--- a/esp32/components/impo/impo_voice.c
++++ b/esp32/components/impo/impo_voice.c
+@@ -30,6 +30,9 @@
+ 
+ #include "impo_adpcm.h"
+ #include "impo_audio.h"
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++#include "boards/echoear_wake.h"
++#endif
+ #include "impo_board.h"
+ #include "impo_chat.h"
+ #include "impo_input.h"
+@@ -53,7 +56,7 @@
+ #define SETTLE_CHUNKS 10   /* after Impo makes a sound, 200 ms of capture is its own tail */
+ #define REST_BACKSTOP_MS 60000
+ 
+-#if CONFIG_IMPO_HATCH
++#if CONFIG_IMPO_HATCH && !CONFIG_IMPO_BOARD_ECHOEAR_2ST
+ /* A note recorded while Hatch is out of reach is saved in PSRAM, and goes once it's back. */
+ #define HOLD_NOTES 1
+ #else
+@@ -813,6 +816,9 @@
+                 continue;
+             }
+ #endif
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++            if(echoear_wake_ready())rest=false;
++#endif
+             set_resting(rest);
+             /* On battery Wi-Fi rests with the codecs, and between turns dozes
+              * between beacons as xiaozhi's idle does; a press wakes it fully. */
+@@ -917,6 +923,10 @@
+         impo_state_set_caption("AUDIO INIT FAILED");
+         return ESP_FAIL;
+     }
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++    esp_err_t wake_err=echoear_wake_init();
++    if(wake_err!=ESP_OK) ESP_LOGW("echoear_wake","init failed: %s; buttons remain available",esp_err_to_name(wake_err));
++#endif
+     /* Stack in PSRAM if there is any (this task never writes flash) to spare internal RAM for Wi-Fi/BLE. */
+     if (xTaskCreatePinnedToCoreWithCaps(voice_task, "impo_voice", 6144, NULL, 6, NULL, IMPO_AUDIO_CORE,
+                                         IMPO_BIG_CAPS) != pdPASS) {
+--- a/esp32/devices/README.md
++++ b/esp32/devices/README.md
+@@ -611,3 +611,7 @@
+ Coming from other firmware, erase the flash once before the first flash
+ (`idf.py -p PORT erase-flash`): Impo's NVS and `prod_data` partitions sit where
+ other firmware keeps its own data.
++
++## Local EchoEar-2ST experimental port
++
++ESP32-S3, 16MB Flash, 8MB octal PSRAM, 360x360 ST77916 QSPI, CST816S touch, ES8311/ES7210 audio. Pin source: local xiaozhi-9658/official-adapted/main/boards/echoear-2st. Isolated build: `python3 firmware/echoear/build-local.py` from the parent workspace. No physical acceptance implied by this entry.
+--- a/esp32/main/Kconfig.projbuild
++++ b/esp32/main/Kconfig.projbuild
+@@ -372,3 +372,8 @@
+             locks read protection. No shared software attestation key is used.
+ 
+ endmenu
++
++config GADGET_PRODUCT_ID
++    string "EchoEar custom development product ID"
++    default ""
++
+--- a/esp32/main/noise_control.cpp
++++ b/esp32/main/noise_control.cpp
+@@ -1357,7 +1357,14 @@
+     add_register_metadata_string(&metadata, params, "network_ssid", wifi_ssid);
+     // An official unit proves who it is (contracts/gadget-identity.md in
+     // impoai/impo). Nothing else in the firmware names an account or a product.
++#if CONFIG_IMPO_BOARD_ECHOEAR_2ST
++    bool attested = gadget_attest_add(params, handshake_hash, handshake_hash_len);
++    if (!attested && strlen(CONFIG_GADGET_PRODUCT_ID) > 0) {
++        cJSON_AddStringToObject(params, "product_id", CONFIG_GADGET_PRODUCT_ID);
++    }
++#else
+     gadget_attest_add(params, handshake_hash, handshake_hash_len);
++#endif
+     size_t described = 0;
+ #if CONFIG_IMPO_ENABLED
+     impo_commands_capabilities(params);   // what this gadget has, see CAPABILITIES.md
+--- a/esp32/tests/test_link_transport_contract.py
++++ b/esp32/tests/test_link_transport_contract.py
+@@ -148,7 +148,8 @@
+             self.assertNotIn(f'"{command}"', register)
+         self.assertIn("build_register_json(session.handshakeHash().data(),", session)
+         self.assertIn("gadget_attest_add(params, handshake_hash, handshake_hash_len);", register)
+-        self.assertNotIn('"product_id"', register)
++        self.assertIn('#if CONFIG_IMPO_BOARD_ECHOEAR_2ST', register)
++        self.assertIn('!attested && strlen(CONFIG_GADGET_PRODUCT_ID) > 0', register)
+         self.assertIn("control_tx = {reg_json, strlen(reg_json), 0, false, session_generation};", session)
+         auth_failure = _function_body(task, "if (result == SESSION_AUTH_FAILED)")
+         self.assertIn('notify_status("ws_auth_failed")', auth_failure)

@@ -1,0 +1,3377 @@
+[
+  {
+    "path": "current/REACHY_MOBILE.md",
+    "bytes": 58324,
+    "sha256": "88dfe4a60f0de4007413356c657010894d83b1811742d6f9317048ac554e2442"
+  },
+  {
+    "path": "current/README.md",
+    "bytes": 21857,
+    "sha256": "c5d36234a748662244be8d377c7d65b812d87dd92d1ab70ef418286357477ce1"
+  },
+  {
+    "path": "current/camera_capture_remote.py",
+    "bytes": 2411,
+    "sha256": "ace8ad7f3edd493603003fea61aeb536f7efb337328604e8b34cde6dd829d0e4"
+  },
+  {
+    "path": "current/config/devices.ls26-network.example.json",
+    "bytes": 1033,
+    "sha256": "8b36907ffbde6138a3197d632417f1e62b8ea84ed18b091f6439b841e812ac5d"
+  },
+  {
+    "path": "current/config/devices.ls26-office.example.json",
+    "bytes": 778,
+    "sha256": "b654782847126256ff90f9d97324dac5e47c6ec35766c0668e0d4a61fb18b61f"
+  },
+  {
+    "path": "current/config/devices.wangdaozhang-native.example.json",
+    "bytes": 1176,
+    "sha256": "8b828e74342cebdcb7c80bc3ab028b4965f526bf34579e9e60c08092ddd0e588"
+  },
+  {
+    "path": "current/config/impo-devices.example.json",
+    "bytes": 1576,
+    "sha256": "a777faea5cb8adb53f182eb6654f567a69de442fc98c886a93a8b542825c6689"
+  },
+  {
+    "path": "current/config/landerpi/tabletop-home.json",
+    "bytes": 7684,
+    "sha256": "257af5730373e4a61540ada6ca53fc23da32cb7cb117bb4de4a8ef3230cc46f7"
+  },
+  {
+    "path": "current/config/ls26-office-native.manifest.json",
+    "bytes": 13459,
+    "sha256": "372923de5edbad1d112f9528aa597ec02b4c47de99c812fe8a90eea48470b207"
+  },
+  {
+    "path": "current/config/ls26-office.manifest.json",
+    "bytes": 13459,
+    "sha256": "372923de5edbad1d112f9528aa597ec02b4c47de99c812fe8a90eea48470b207"
+  },
+  {
+    "path": "current/config/manifests/arcs-mini-development.json",
+    "bytes": 1659,
+    "sha256": "d280952ddadd2d25e3bd97bb4bc0772749f6cc1745d3faffc00273b6ee2f512c"
+  },
+  {
+    "path": "current/config/manifests/arcs-mini-usb.json",
+    "bytes": 1458,
+    "sha256": "f0ada1718cfc6f089aad8015382c2190878f4f607ba57c6049c88adfc47a4033"
+  },
+  {
+    "path": "current/config/manifests/ha-personal-camera-ptz-tuya.json",
+    "bytes": 6227,
+    "sha256": "1e6a04971e7a07634bfa53b981102aca0c7fe2287946a210e426e57b7b6cd11e"
+  },
+  {
+    "path": "current/config/manifests/ha-personal-camera-ptz.json",
+    "bytes": 4701,
+    "sha256": "392caf9ca852ba1cb78f628e39b27532ae5689d9fffa4be1976492a95be1fc07"
+  },
+  {
+    "path": "current/config/manifests/ha-personal-camera-tuya.json",
+    "bytes": 4827,
+    "sha256": "2fe802252e0ba2fd5e2e3e5891e15c8fee3f940809834ea443d6070dcef7380e"
+  },
+  {
+    "path": "current/config/manifests/ha-personal-camera.json",
+    "bytes": 3592,
+    "sha256": "d2eb83e12ba66322941e3e2286f230cfa39bf835511cc61d4256c0734e1f963b"
+  },
+  {
+    "path": "current/config/manifests/ha-personal-events.json",
+    "bytes": 1934,
+    "sha256": "fa320c034b6584042fd4cdde75ed0a6b872c4d5faca6fadae9896478a500ca0d"
+  },
+  {
+    "path": "current/config/manifests/ha-personal-three-cameras.json",
+    "bytes": 10694,
+    "sha256": "6d1d990200046978cdb3cf56aa7f0d3b61537cf2cf33569deee24785966b7476"
+  },
+  {
+    "path": "current/config/manifests/landerpi-camera.json",
+    "bytes": 16982,
+    "sha256": "4f399d3daa4194534bb9976da4170fb1f6eead584282be453ac369675a03b9ab"
+  },
+  {
+    "path": "current/config/manifests/phone-provider.json",
+    "bytes": 1299,
+    "sha256": "3f5cc37f7794d82e08a2db7dc54b092e6d99ac9295660ba4e8da06b1a348138a"
+  },
+  {
+    "path": "current/config/mitv-direct.manifest.json",
+    "bytes": 3988,
+    "sha256": "26162fb4c3c2540976963b032a3366bcb95176a4bf1cc68ded8c6fc607f850a3"
+  },
+  {
+    "path": "current/config/oneplus-living-room.manifest.json",
+    "bytes": 19841,
+    "sha256": "3e8e0fb39a0c051578ba1458da2141d4bed875c39f070fa8fb659f774be188e4"
+  },
+  {
+    "path": "current/config/reachy.manifest.json",
+    "bytes": 73459,
+    "sha256": "f14d97a904ecda95f9c72648a3dd87d57ca9d4bbc4ebf077cd3051a0da797a6d"
+  },
+  {
+    "path": "current/config/x6-display.manifest.json",
+    "bytes": 20966,
+    "sha256": "a2570930e07457765b305e6f09fdac0ab49e09ef6ddfa627740085ef8b802df8"
+  },
+  {
+    "path": "current/config/xiaowei-service.example.json",
+    "bytes": 595,
+    "sha256": "2492ecb59771342378ebaf1fb4770d803e0ad6f000e43b349a7cad6c52270f07"
+  },
+  {
+    "path": "current/config/xiaowei-source.manifest.json",
+    "bytes": 11621,
+    "sha256": "5b89c68a5667663940f805f4ba3bc8431fc13b411977ff72f8f5ee9f509e4bc2"
+  },
+  {
+    "path": "current/config/xiaoxin-ec800m.manifest.json",
+    "bytes": 2415,
+    "sha256": "10f0d645b651fa46ba9f1df2a47ab3929cb70c6fcc11ff313df60396bc6a4ffe"
+  },
+  {
+    "path": "current/deploy/Dockerfile.ls26-network",
+    "bytes": 1120,
+    "sha256": "014a07451d71e6237e76344269fdbc19a2d56471a001ff08bea72fc6999e3d58"
+  },
+  {
+    "path": "current/deploy/Dockerfile.wangdaozhang-network",
+    "bytes": 824,
+    "sha256": "e54660738dd8de58bd9b35548da2dc99ddc539126792c88f8596d27a1073b6b8"
+  },
+  {
+    "path": "current/deploy/Dockerfile.xiaowei-network",
+    "bytes": 762,
+    "sha256": "b23bd78e9931d306b263c89abe9b30bd4505c26a5f4db4f00c68db67781bb555"
+  },
+  {
+    "path": "current/deploy/Dockerfile.xiaoxin",
+    "bytes": 820,
+    "sha256": "089eaa5b0a0a93bdc275e180a6497aa3a1bea53fdbcdce2d9bc4cfb9f98626fb"
+  },
+  {
+    "path": "current/deploy/Dockerfile.xiaoxin-auto",
+    "bytes": 794,
+    "sha256": "336be9f7a3434af8137e214891e8138d56df8c1ca28714153c88d75c3426c26d"
+  },
+  {
+    "path": "current/deploy/Dockerfile.xiaoxin-route",
+    "bytes": 485,
+    "sha256": "18db20a523808c1cd1d2d5911f6b8b58fecd9cbdf04939fdbc15b4460d1c7316"
+  },
+  {
+    "path": "current/deploy/LS26_MIGRATION.md",
+    "bytes": 16658,
+    "sha256": "b4967687f1ab398427e77043ebf1c2c0b32285f6fb178ba375a8cd6b6bcc399a"
+  },
+  {
+    "path": "current/deploy/ai.impo.motutu-usb.plist",
+    "bytes": 1185,
+    "sha256": "885873e2799e068d24b36e0eda982e25a9a7f9cb34a2e9a7ea07c31a9ba1a4cd"
+  },
+  {
+    "path": "current/deploy/device.env.example",
+    "bytes": 234,
+    "sha256": "186e2652e9e207ccae34d6036f0cb8e632ab35bf5e11ec8caf8ad71783f4a2b2"
+  },
+  {
+    "path": "current/deploy/echoear_mibeacon/__init__.py",
+    "bytes": 2030,
+    "sha256": "7cde52301970f47e4e2666ddf623c0960dfa7334c4c281ee0486415f22cba289"
+  },
+  {
+    "path": "current/deploy/echoear_mibeacon/manifest.json",
+    "bytes": 260,
+    "sha256": "ff3d984188bd316f4f33f76ff7d0bc0fd85e735a6d86626d216e1990496c8ebb"
+  },
+  {
+    "path": "current/deploy/echoear_mibeacon/relay.py",
+    "bytes": 1380,
+    "sha256": "e9450361c9cd52ed6669e899e4efc51d43a235ecca369baf4e1d9b4340fb4826"
+  },
+  {
+    "path": "current/deploy/export_xiaowei_state.py",
+    "bytes": 3539,
+    "sha256": "b6015754c723aea2b5d62c4ab7b0daaf399555e397a221e138f84d8eb70429a4"
+  },
+  {
+    "path": "current/deploy/family_calendar_mcp_test.py",
+    "bytes": 2986,
+    "sha256": "d3a43020897347a647e43a78686ccc04cd77247d47503eb78a5f2471ac382a6c"
+  },
+  {
+    "path": "current/deploy/family_calendar_test.py",
+    "bytes": 3318,
+    "sha256": "805565e33c973413a6f08998291617073f4362dafefb6af9c9c5b3a437b5120c"
+  },
+  {
+    "path": "current/deploy/ha/custom_components/impo_tuya/MODEL_LICENSE",
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "path": "current/deploy/ha/custom_components/impo_tuya/__init__.py",
+    "bytes": 8241,
+    "sha256": "4202c1e7487b8ad55d9f685b8649f9ba18650be6fd644c8f55c2339a281f2343"
+  },
+  {
+    "path": "current/deploy/ha/custom_components/impo_tuya/manifest.json",
+    "bytes": 218,
+    "sha256": "53d34260f2c1e59b3ef407abc9e99387766ed78aaa38324ac88385865b027cde"
+  },
+  {
+    "path": "current/deploy/ha/custom_components/impo_tuya/services.yaml",
+    "bytes": 237,
+    "sha256": "522fd275ae79120f4e38f83e8d998a8fc41b96eda2a29ae42c0b5c95f116c220"
+  },
+  {
+    "path": "current/deploy/ha/custom_components/impo_tuya/vision.py",
+    "bytes": 2230,
+    "sha256": "a6d577177454c2989c7c683ad9df35d30f0414cb83bc62f6b6bc01263949dcae"
+  },
+  {
+    "path": "current/deploy/ha-camera-stream/Dockerfile",
+    "bytes": 223,
+    "sha256": "332403280dc857223dea8e202757afc864e13fb46b5ab0b1c29c4bc441dd78b3"
+  },
+  {
+    "path": "current/deploy/ha-camera-stream/LICENSE.go2rtc",
+    "bytes": 1113,
+    "sha256": "99b03d9ff2faf3c02c0faef9ee273e0f05ab99129a57b311a7640e30809212dc"
+  },
+  {
+    "path": "current/deploy/ha-camera-stream/NOTICE.go2rtc",
+    "bytes": 458,
+    "sha256": "7a5070064b4760599fc71ae431da55f9e7bdbf69142404fb48052dd4c57ddbcc"
+  },
+  {
+    "path": "current/deploy/ha-camera-stream/config.json",
+    "bytes": 447,
+    "sha256": "5738e38d1979b25eb41158f33c7de974a3fcde2ba52a46547ebf0bc09dd0db74"
+  },
+  {
+    "path": "current/deploy/ha-events-app/Dockerfile",
+    "bytes": 420,
+    "sha256": "1d5645ad006991fc755d980f9d84ac89c089cafcedc362ae3a5f1db6a6cb14d5"
+  },
+  {
+    "path": "current/deploy/ha-events-app/ROUTE_DEPLOY.md",
+    "bytes": 3428,
+    "sha256": "f49efeb41d5af2f7c9a8cddf574333fb12ec728d661becefdaeab7bafbba0cbc"
+  },
+  {
+    "path": "current/deploy/ha-events-app/config.json",
+    "bytes": 429,
+    "sha256": "5509973a6cac50bee97a65e705e62fa90584d1478a1a4de8c3f6e21b901ac30f"
+  },
+  {
+    "path": "current/deploy/ha-events-app/route_preflight.py",
+    "bytes": 993,
+    "sha256": "0c32c58e4d79551e811d1020db9befb2659ca417b66686fe4aea8d3c042a6dc9"
+  },
+  {
+    "path": "current/deploy/home-assistant.compose.yaml",
+    "bytes": 746,
+    "sha256": "cd08f482b6c8315395fefb5e36161a51e61ffead64f12ddac28e735e5bf65a83"
+  },
+  {
+    "path": "current/deploy/home-assistant.linux.compose.yaml",
+    "bytes": 1040,
+    "sha256": "d87a8ffcea36f12e3f2cdf0d0b4366108d7f3a7ddede70acf6de50f1b8aa3957"
+  },
+  {
+    "path": "current/deploy/impo-device@.service.example",
+    "bytes": 579,
+    "sha256": "a44db3b3f67eeff048592917bc1ede38e5353fd012163d414aa46444167d6b75"
+  },
+  {
+    "path": "current/deploy/impo-ha.lima.yaml",
+    "bytes": 1214,
+    "sha256": "a5fdc0d3dfe43ebcb288efc0d381052c3e8ba60d66f84b231b492e0570f5e674"
+  },
+  {
+    "path": "current/deploy/impo-ls26-network.service.example",
+    "bytes": 1294,
+    "sha256": "46af41dd434b54928020cc1f96f66ac420e0026947518ac7cd79c50e6d20f299"
+  },
+  {
+    "path": "current/deploy/import_into_empty_state_root.py",
+    "bytes": 8357,
+    "sha256": "410d59d65cca84294d192dc669bd6beed7135b72470f6a78e1f42776a5928f9d"
+  },
+  {
+    "path": "current/deploy/landerpi/capture_scans.py",
+    "bytes": 4521,
+    "sha256": "63ced74b89ec21c4ff58c8b9664edb710f17d3fd91028ac09edd0b5f4c2aa5fc"
+  },
+  {
+    "path": "current/deploy/landerpi/grasp_geometry.py",
+    "bytes": 14645,
+    "sha256": "569833ce5f4ccfe8d6f44d8b6eaa84dc62012808554e6912ffa057884d30eaeb"
+  },
+  {
+    "path": "current/deploy/landerpi/landerpi-motion.service",
+    "bytes": 598,
+    "sha256": "b13b86921cd295e3d18cff741f0ae593289ee54e61ae80ed3769970a94ec092d"
+  },
+  {
+    "path": "current/deploy/landerpi/motion_worker.py",
+    "bytes": 41158,
+    "sha256": "7d1c50a9cbac6e796adec47f9e28bd5dfa88b2ee5431726cb7da893b8fcd4d7b"
+  },
+  {
+    "path": "current/deploy/landerpi/scan_guard.py",
+    "bytes": 3599,
+    "sha256": "7f5a69024a2fbd7051472cf4e61ec556f32c717ace28fdf21fc91cf6fe23e331"
+  },
+  {
+    "path": "current/deploy/landerpi/tabletop_map.py",
+    "bytes": 6718,
+    "sha256": "555ccc7586b98505a92ea671b32f9d280cd7ec326538558b543960291de477d9"
+  },
+  {
+    "path": "current/deploy/landerpi/voice_busy_zh.wav",
+    "bytes": 52762,
+    "sha256": "baa702690a5f64d9633e3ed570565b9324cd1a9fd26b2c710a2e99f15930ae5a"
+  },
+  {
+    "path": "current/deploy/landerpi/voice_failed_zh.wav",
+    "bytes": 99090,
+    "sha256": "a9c1d7539ddd0cafb3c689c05cf4d4d8613990346f49c171f01dc9aaf1979333"
+  },
+  {
+    "path": "current/deploy/landerpi/voice_offline_zh.wav",
+    "bytes": 71314,
+    "sha256": "a59d1a4ce7f98cf9c2121b97395e789553e77ce656366203a5c50028863160a4"
+  },
+  {
+    "path": "current/deploy/landerpi/wake_ack_zh.wav",
+    "bytes": 24988,
+    "sha256": "a8cf1e189dd59488884fbd7721225496c0cf9428e5a16a3bcb26cc6752810c9b"
+  },
+  {
+    "path": "current/deploy/landerpi/xiaohuan.txt",
+    "bytes": 42,
+    "sha256": "1b6fbf895c27e6ba844f66e4ae358f12eee1259792f2c73345b5a46e43ea222a"
+  },
+  {
+    "path": "current/deploy/landerpi-impo.service",
+    "bytes": 551,
+    "sha256": "59add8ea72b94ea13418285ddd5c5735b4bc32423c18ecf9e62fcabc7eddc150"
+  },
+  {
+    "path": "current/deploy/ls26-gateway-sidecar.patch.example.yaml",
+    "bytes": 4052,
+    "sha256": "13d4443c8b64b4fc58be03921a7f9605f9b2b25c5c470acdb12bfd858a4ecd72"
+  },
+  {
+    "path": "current/deploy/ls26-linux.requirements.txt",
+    "bytes": 290,
+    "sha256": "e3f9f1adb2e8d1185c1638fdea210ea5f99da1b8dbfeb53a7d90336cea2fee75"
+  },
+  {
+    "path": "current/deploy/ls26-network-k8s.example.yaml",
+    "bytes": 7294,
+    "sha256": "ee71338ffa7adcf864b5314c64b83fea3681b16187368a7d580e4ee1b3bf0ed8"
+  },
+  {
+    "path": "current/deploy/ls26_copy_transfer_secret.py",
+    "bytes": 3180,
+    "sha256": "262263b5a814c42028f806e252567f2ff4ed831006d94977b66754dccff2d405"
+  },
+  {
+    "path": "current/deploy/ls26_prepare_transfer_dirs.py",
+    "bytes": 1606,
+    "sha256": "f8a8119230d8c5e0798ad5469c696bd72e4d19bbd30c96c00ba135311dff6dac"
+  },
+  {
+    "path": "current/deploy/ls26_transfer_bundle.py",
+    "bytes": 11948,
+    "sha256": "26df7006c585f5c0a6f18b198eb8c8657b60a1c41d74f172b4de632ffdcdabad"
+  },
+  {
+    "path": "current/deploy/reachy-dual-voice/baseline.json",
+    "bytes": 251,
+    "sha256": "68fbc45cd8fddaf4701910effd2d7865d5f6973892c2d3fc16545e32ee754ab9"
+  },
+  {
+    "path": "current/deploy/reachy-dual-voice/native.patch",
+    "bytes": 6253,
+    "sha256": "eccd36391ec6d996fb9f8f14e4e8e01f6ad622b2788f6bced442da371aefd428"
+  },
+  {
+    "path": "current/deploy/reachy-local-standby/baseline.json",
+    "bytes": 87,
+    "sha256": "1ba8b35f067584c6306013bb3655a56ac35e39b10c9c30ab1ecce693a44938af"
+  },
+  {
+    "path": "current/deploy/reachy-local-standby/native.patch",
+    "bytes": 4222,
+    "sha256": "58781e197e9d7132330c54605cf9816e611b0d70ea8262ad84d28b5019b402d0"
+  },
+  {
+    "path": "current/deploy/reachy-long-dance/baseline.json",
+    "bytes": 346,
+    "sha256": "81dde683f3ffa90aa8123724f5b94882cf2ae3c62b5133b09423adf77ab9c94f"
+  },
+  {
+    "path": "current/deploy/reachy-long-dance/dance.py",
+    "bytes": 11774,
+    "sha256": "f93f0a487515ada4076f3345f434c13d978374960fdce40f9631435a3332ded6"
+  },
+  {
+    "path": "current/deploy/reachy-long-dance/dynamics.py",
+    "bytes": 1221,
+    "sha256": "ca300fa89b38969c1eb1938f82a6a453797ea33721218be65de23b259c4884af"
+  },
+  {
+    "path": "current/deploy/reachy-long-dance/native.patch",
+    "bytes": 14265,
+    "sha256": "5863d03786d1f0e39e84b611ddba68fe9885decf5b3b4a693b92f89a334e108b"
+  },
+  {
+    "path": "current/deploy/wangdaozhang-network-k8s.example.json",
+    "bytes": 8741,
+    "sha256": "4a61816df9ecd020589561e79efe72f199447a011a4ceca316451e116a5f6f49"
+  },
+  {
+    "path": "current/deploy/xiaowei-network-k8s.example.json",
+    "bytes": 10302,
+    "sha256": "0f4f356aa75a980b0a276e8e67a4d93dbebd4b5a8f0343dd2179e9e415552e6a"
+  },
+  {
+    "path": "current/deploy/xiaoxin-cellular-ws-ingress.json",
+    "bytes": 1393,
+    "sha256": "b7509e2ebf257d406f6ee2b4011c4c6946afd3bfe97185e4a025e4b3e79482fe"
+  },
+  {
+    "path": "current/diagnose_reachy_motors.py",
+    "bytes": 4383,
+    "sha256": "7519973148d7c2e9def67019999ce159b85f1f90152513f3084598f3f61e15ec"
+  },
+  {
+    "path": "current/docs/ACCEPTANCE.md",
+    "bytes": 18267,
+    "sha256": "9f4c0a17194c2023933bc50bc2e2252f69743b1e6add6868c3658b3d6e23dc37"
+  },
+  {
+    "path": "current/docs/ACK_RETRY_20261103.md",
+    "bytes": 8344,
+    "sha256": "6c8a4702eca66cccbc809357e130198454c4b58d351d72307f779fe20815df65"
+  },
+  {
+    "path": "current/docs/CHAT_TRANSPORT.md",
+    "bytes": 5596,
+    "sha256": "ebb28810a4d3d88bbdcb5c9377670ddd9b4005aa624ed0833706a4c4fa1f211d"
+  },
+  {
+    "path": "current/docs/CURRENT_STATUS.md",
+    "bytes": 83222,
+    "sha256": "c99e7303ae0733b96db8349edb1c2c735793a5461595ae81b8e621fbc2888370"
+  },
+  {
+    "path": "current/docs/DEVICE_SERVICE_AUDIT.md",
+    "bytes": 18312,
+    "sha256": "b64edc8e1900300ebcaccc6f421909726fdca7151932cd3b5831bbcf6e6594d1"
+  },
+  {
+    "path": "current/docs/ECHOEAR_IMPO_ACCEPTANCE.md",
+    "bytes": 10207,
+    "sha256": "d04070f312485f6385031a4383375369f7b5bf18112fc0f687f1a2f247b9d8c8"
+  },
+  {
+    "path": "current/docs/FAMILY_CALENDAR_MCP.md",
+    "bytes": 3118,
+    "sha256": "5494d083b19063c51515b499de2a1647d2db8f0c494cc34ea8fdf36a65cd0a16"
+  },
+  {
+    "path": "current/docs/HA_CAMERA.md",
+    "bytes": 13188,
+    "sha256": "534b6f20b88bd33458c52415f0f37d6b6d27b48f78f56db43ae763c09c284af1"
+  },
+  {
+    "path": "current/docs/HA_EVENTS.md",
+    "bytes": 10671,
+    "sha256": "869c0de18c9fb5c4f8918f27c7e53a337139ac427349d9315d199101389ff514"
+  },
+  {
+    "path": "current/docs/HA_TUYA_CAMERA.md",
+    "bytes": 2585,
+    "sha256": "f3022145b1236a6bdb5aaf52410bdde8f00442eced250b5a78dc43d02011e688"
+  },
+  {
+    "path": "current/docs/IMPO 设备接入指南.md",
+    "bytes": 17107,
+    "sha256": "f9aaac1f8f67adf4e190b9c7d94d0a3a1e712dd132ce5f6aeeb77c7c0a806811"
+  },
+  {
+    "path": "current/docs/IMPO_DEVICE_ROUTE_AUDIT_20261211.md",
+    "bytes": 20679,
+    "sha256": "c1ce91680b12be58712dcd5d8bc66b4e55d9033734d193ac3842092f93391ec4"
+  },
+  {
+    "path": "current/docs/IMPO_PROTOCOL_AUDIT.md",
+    "bytes": 17611,
+    "sha256": "55a0cf57809b363bf5fc78d796c172c352f1072acb2cfd985e60f92cd04dca07"
+  },
+  {
+    "path": "current/docs/IMPO_REACHY_XIAOWEI_COLLABORATION.md",
+    "bytes": 50980,
+    "sha256": "f207dd2ce2c4d18821f616bd411c9c2f6325ff3a5c890803ac535a0eef6b0e6e"
+  },
+  {
+    "path": "current/docs/IMPO_ROUTE_FIX_DISPLAYS_20261211.md",
+    "bytes": 8901,
+    "sha256": "ba18f145cfc5c220102b62d926ced49a08928d424feba7a7dd2d9a0340a72b82"
+  },
+  {
+    "path": "current/docs/IMPO_ROUTE_FIX_HA_20261211.md",
+    "bytes": 4742,
+    "sha256": "4ce68eed2d3b2c366e5049451761d533e45245cccd3f3f269c95b3e968b78f82"
+  },
+  {
+    "path": "current/docs/IMPO_ROUTE_FIX_LANDERPI_20261211.md",
+    "bytes": 4771,
+    "sha256": "af16e84144fa60a3cbee03bfa391028a5d2ea34c9dff1dda8ab6e89b43a8482a"
+  },
+  {
+    "path": "current/docs/IMPO_ROUTE_FIX_XIAOXIN_20261211.md",
+    "bytes": 7121,
+    "sha256": "d378ea1eaf800c2fefc87dfdce457908a1f62025b2f7ab8d6a8f2999c6ee63f6"
+  },
+  {
+    "path": "current/docs/IMPO_ROUTE_MIGRATION_20261211.md",
+    "bytes": 1888,
+    "sha256": "f7b6cc7097f868a78f29343a819b414fdc89a397704b61406873318406c44388"
+  },
+  {
+    "path": "current/docs/LANDERPI_GUARD_DIAGNOSTICS_20261210.txt",
+    "bytes": 7137,
+    "sha256": "f2047e4ea11c953c6e500663b27fd34a8056d52050f719d51c3f5f44b0276a52"
+  },
+  {
+    "path": "current/docs/LANDERPI_TURN_TRACE_20261211.txt",
+    "bytes": 2129,
+    "sha256": "7604328a04d979957b6ae4b9a275ac8f179a4834706a2ca796ac9ec7a910e08b"
+  },
+  {
+    "path": "current/docs/LS26_LIFELIKE_IMPO_TOOL.md",
+    "bytes": 13225,
+    "sha256": "cf2f4ae5e635fb26bbf7e13b8988ff72e1aa7f603b2e40a5b91cb6bfcf15844e"
+  },
+  {
+    "path": "current/docs/LS26_NETWORK.md",
+    "bytes": 16330,
+    "sha256": "027c99c8684264469a5e1473a423e7a83ff234b5407a15f265a4b45d23aa9989"
+  },
+  {
+    "path": "current/docs/LS26_PERSONAL_BINDING.md",
+    "bytes": 7463,
+    "sha256": "b353b9f50503b1afdd5b8ce3cc0861f857ec7a52bd323a4861a21083498b426f"
+  },
+  {
+    "path": "current/docs/LS26_SPEECH_ACCEPTANCE.md",
+    "bytes": 28189,
+    "sha256": "ea62afecf1509d72eee7ccdb3feb8b6f5bb02e475806e9cfb07fb61e75151519"
+  },
+  {
+    "path": "current/docs/LS26_UPLINK_IMPLEMENTATION.md",
+    "bytes": 14045,
+    "sha256": "4e767e6e509cd1445b0a4785f7dd5023762f70afa51c712592f0bf46cc7ccdbd"
+  },
+  {
+    "path": "current/docs/LS26_UPLINK_PLAN.md",
+    "bytes": 11288,
+    "sha256": "adc9b730df020a5045b68671ae1afdb585aa0034a8aca011302fb8dad01156c0"
+  },
+  {
+    "path": "current/docs/LS26_UPLINK_REVIEW.md",
+    "bytes": 6397,
+    "sha256": "1a76a852e547b58570fbbca6f6102100e4e09bf311dbec35d460e1b90cf093ef"
+  },
+  {
+    "path": "current/docs/MOTUTU.txt",
+    "bytes": 15281,
+    "sha256": "99d7af650e9f58bdc567a5310c98285b34b6a59df70a29fac9f9639ad85b87c1"
+  },
+  {
+    "path": "current/docs/MULTI_DEVICE.md",
+    "bytes": 13346,
+    "sha256": "829c4e873a7957e9495b1da62dd631c8ef4518c5cffe5099728cc3364a3c68ea"
+  },
+  {
+    "path": "current/docs/ONEPLUS_HOME_CAPABILITIES.md",
+    "bytes": 7453,
+    "sha256": "8bdfc3544ea919f4a11c26cf26c1d4c814d5a4144df32cf801014c938a57864b"
+  },
+  {
+    "path": "current/docs/ONEPLUS_HOME_IMPLEMENTATION.md",
+    "bytes": 10021,
+    "sha256": "c39de4fb87d902de3b495ecf4c4f268f09f0edd6982ba6611d60cc3d0554f917"
+  },
+  {
+    "path": "current/docs/ONEPLUS_LIVING_ROOM.md",
+    "bytes": 4459,
+    "sha256": "0c3c8342895919d7cf950b5920205cae9eede8038e793f26a7503be74aff15e8"
+  },
+  {
+    "path": "current/docs/PHONE.md",
+    "bytes": 17102,
+    "sha256": "39b5abe6e26ce09530522e0c74666d0fee94c0786889401741a0abb4c823624c"
+  },
+  {
+    "path": "current/docs/REACHY_ACTION_READINESS_20261209.md",
+    "bytes": 5695,
+    "sha256": "5114ebaf0805a5d8061f6ca2ccedd34991dbd7f140b137ba2184c71058b2afda"
+  },
+  {
+    "path": "current/docs/REACHY_CHINA_RELAY_20261211.md",
+    "bytes": 7586,
+    "sha256": "c0f2e442405e17c63d06d1f137c56ac3dc794e6bf5b8ede7175bee4cf9a4a0a6"
+  },
+  {
+    "path": "current/docs/REACHY_DUAL_WAKE_20261130.md",
+    "bytes": 10075,
+    "sha256": "5d337bd28ceb808823e47ea8c8d54adc48eabc87806339545f8fc97bb38f200d"
+  },
+  {
+    "path": "current/docs/REACHY_IMPO_LINK_FAILURE_20261211.md",
+    "bytes": 14203,
+    "sha256": "23cdbc4812184bad5aa224112913f0e717f453894931f8ccd5072d441e7907e1"
+  },
+  {
+    "path": "current/docs/REACHY_LOCAL_STANDBY_20261208.md",
+    "bytes": 5500,
+    "sha256": "ae552315d0e794c797610d6ab8ae624c97302084e589f63d8a4f9a460fdae16f"
+  },
+  {
+    "path": "current/docs/REACHY_LONG_DANCE_20261208.md",
+    "bytes": 9097,
+    "sha256": "bae9c4ef8ab913e9b88f03430150d660d969a789d978c914718698c1c2151c25"
+  },
+  {
+    "path": "current/docs/REACHY_PARALLEL_AUDIO_20261211.md",
+    "bytes": 7812,
+    "sha256": "86e86ae0acc068d34933320aad02d2f4dc28c47aaf5206dbe74d6275ab8d1d98"
+  },
+  {
+    "path": "current/docs/REACHY_SPEECH_DISPATCH_20261208.md",
+    "bytes": 9462,
+    "sha256": "c4bcea9edc871fb27384994f42185d79e0cb55841d4f77f70ca33b9902343010"
+  },
+  {
+    "path": "current/docs/SHARED_BRIDGE.md",
+    "bytes": 17424,
+    "sha256": "237c8a0f09215cba15c87fee6db82c2d2e23f2c134a34b2df2c50a1922c636df"
+  },
+  {
+    "path": "current/docs/USB_LS26_VALIDATION.md",
+    "bytes": 24461,
+    "sha256": "01de0adf8e892995889257ead5bb0c1d19f6067d1e3412ca65c54d3983e093ac"
+  },
+  {
+    "path": "current/docs/WANGDAOZHANG_CAPABILITIES.md",
+    "bytes": 26211,
+    "sha256": "4fe12c51c25a6dbebe611e0dde8da8060b8e28875c19ee1fbe34683fecd9c588"
+  },
+  {
+    "path": "current/docs/WANGDAOZHANG_NETWORK.md",
+    "bytes": 11093,
+    "sha256": "a048352e52a6d1acd9ec001860c67d2634ff6f90e108705e06ecff042238e1b8"
+  },
+  {
+    "path": "current/docs/X6_DISPLAY_020_HANDOFF.txt",
+    "bytes": 3661,
+    "sha256": "2949e38f1497e1e3854c6dc7cd69e7a5734ded005e50b2fff7728a1740c593fe"
+  },
+  {
+    "path": "current/docs/X6_IMPO_COMMAND_BLOCKER_20261204.txt",
+    "bytes": 4038,
+    "sha256": "54fb70aa3007b74b6690e3a2a0185e019ef97a7fe8653a30581adc74f39b6374"
+  },
+  {
+    "path": "current/docs/XIAOWEI_CLOUD.md",
+    "bytes": 8913,
+    "sha256": "3c6f4d69e038de1f72d21804246479ee3bd90b8405383fc3f19645c7a9841b15"
+  },
+  {
+    "path": "current/docs/XIAOWEI_IMPO.md",
+    "bytes": 13377,
+    "sha256": "57a5a695c5ba29b5c60b16c1def84ccc61ec7355f87fbf11901a3e74205fb5b8"
+  },
+  {
+    "path": "current/docs/XIAOWEI_NETWORK.md",
+    "bytes": 7124,
+    "sha256": "3bf41a812d710266535ffe5bfd11f0b7be6cac3c91dc6cd7e59bb85eea707b29"
+  },
+  {
+    "path": "current/docs/XIAOWEI_STORY.md",
+    "bytes": 16683,
+    "sha256": "8060b75559d64dd5a5ac7eb603cdb8e62b65008d1fd8d01df02a782bee32f00c"
+  },
+  {
+    "path": "current/docs/XIAOXIN_EC800M_AUTOMATIC_ROUTING.md",
+    "bytes": 14389,
+    "sha256": "b31775dbfc20dcd15c570676d332a029e85ebfef2a8923c24a560ce009225245"
+  },
+  {
+    "path": "current/docs/XIAOXIN_EC800M_BACKUP.md",
+    "bytes": 9472,
+    "sha256": "4a88c5f6ccb9338dddd88e642a9e74433cc7e5deabcc9c5fe4d20a97a79a19a4"
+  },
+  {
+    "path": "current/docs/XIAOXIN_EC800M_IMPLEMENTATION.md",
+    "bytes": 14351,
+    "sha256": "e8630d3444c2f29265c841d298eb704893cf2f3eb4765220760203471b9a4232"
+  },
+  {
+    "path": "current/docs/XIAOXIN_EC800M_IMPO_PLAN.md",
+    "bytes": 13476,
+    "sha256": "18f0920ce621399f36894cc4e83f01206ea6f47e80adbce9408bdd02d33bf3c1"
+  },
+  {
+    "path": "current/docs/XIAOXIN_RELEASE_REFERENCE_20261210.md",
+    "bytes": 19878,
+    "sha256": "509029b16e5b75642e3689f5126e5aec4aa2a538f2c5053ce98016abcc906049"
+  },
+  {
+    "path": "current/docs/XIAOZHI_ACCEPTANCE.md",
+    "bytes": 40742,
+    "sha256": "59dfeb524a686830f5774e4034edbe04e5b814c8bcf7a4d5fb7fae12cea68ee5"
+  },
+  {
+    "path": "current/docs/XIAOZHI_CELLULAR.md",
+    "bytes": 9742,
+    "sha256": "9a3fc12ddd751dbf45d56a2f26af7ff17bdea81a70c1cfc5297660289cb8d0ca"
+  },
+  {
+    "path": "current/docs/XIAOZHI_DEVICE_INVENTORY.md",
+    "bytes": 10745,
+    "sha256": "baec891b417fe147427914464e8fd731f239ac8ac38321389c7c21ffff60b545"
+  },
+  {
+    "path": "current/docs/XIAOZHI_IMPO_PLAN.md",
+    "bytes": 23181,
+    "sha256": "7258422bf6a01c193f8e21a795e4bf1d42e163adc4fc0d455b8c209320b9ef0e"
+  },
+  {
+    "path": "current/docs/XIAOZHI_LATENCY_ANALYSIS.md",
+    "bytes": 14845,
+    "sha256": "6128010c44f74803402ebdce346eae5e42a119ed2e712159dc27a702f4d788c4"
+  },
+  {
+    "path": "current/docs/XIAOZHI_ORIGINAL_RESTORE.md",
+    "bytes": 2975,
+    "sha256": "765842377a1aaa4e351cefa14547c58c6048bd5c44fc2a9bacd373da0da5941e"
+  },
+  {
+    "path": "current/docs/XIAOZHI_TLS_SESSION.md",
+    "bytes": 7757,
+    "sha256": "6ae50b1b47f8bcea16bba61034cd3a1217010a0deb72d7d9fc6ecc830302485e"
+  },
+  {
+    "path": "current/docs/YUNBAO_CAPABILITIES.md",
+    "bytes": 8156,
+    "sha256": "9ebb71bd5d6e8ab30f1bc1e6c7c69886d326f3a47d46f2a4802ff352c7db9f63"
+  },
+  {
+    "path": "current/docs/ls26-k8s-conditions.md",
+    "bytes": 18811,
+    "sha256": "9566e51bf2468946f32b11c8228738d216507190db46b37705adfa7b0ba8c603"
+  },
+  {
+    "path": "current/firmware/echoear/Kconfig.sensor",
+    "bytes": 143,
+    "sha256": "b5613a07aebf3b17232c60ec9880990f8f982483c526e5a9d29c3f56f9c1cbc0"
+  },
+  {
+    "path": "current/firmware/echoear/README.md",
+    "bytes": 6065,
+    "sha256": "dcd0dce99f63b218f80bb8e81b3e536a1232bc50a3133dd8d28c0967a17d2c01"
+  },
+  {
+    "path": "current/firmware/echoear/SOURCES.json",
+    "bytes": 903,
+    "sha256": "ee9653521b789afb71450c29a3079381d6ff4600f6c7ffaee19dd417a1af1d5c"
+  },
+  {
+    "path": "current/firmware/echoear/board_echoear_2st.c",
+    "bytes": 11739,
+    "sha256": "bae1c5eddcac62db0e6480458dc43cd66c1a03faeb8ef60b6bee30370d35903e"
+  },
+  {
+    "path": "current/firmware/echoear/build-local.py",
+    "bytes": 2706,
+    "sha256": "80cc555c9be0aac8a0b7610a5fb5f59fa0dec02fee26e38d160a6f89a764b95d"
+  },
+  {
+    "path": "current/firmware/echoear/build-sensor.py",
+    "bytes": 4880,
+    "sha256": "f48a08c4532cfe27dafad5551d270f043c5dc8116f439a4f09eb8d857d9ed087"
+  },
+  {
+    "path": "current/firmware/echoear/echoear_lcd_init.h",
+    "bytes": 7261,
+    "sha256": "e3b226e00c968794191dde498a935262d0233aa81b25c7cdd257e133721c208c"
+  },
+  {
+    "path": "current/firmware/echoear/echoear_pairing.c",
+    "bytes": 587,
+    "sha256": "ad7610fe36251287974de5318f20691aff37da3d2aecd9a1007344a973a52ddd"
+  },
+  {
+    "path": "current/firmware/echoear/echoear_pairing.h",
+    "bytes": 173,
+    "sha256": "020d17612675b82e26af46b66442ffeca7087d6c39028cadbab4a0890c89c0c2"
+  },
+  {
+    "path": "current/firmware/echoear/echoear_sensor.c",
+    "bytes": 5873,
+    "sha256": "e411a884c991b11001cfc4a810a2570c403a302e962277e8a3ea6b14571fece1"
+  },
+  {
+    "path": "current/firmware/echoear/echoear_sensor.h",
+    "bytes": 73,
+    "sha256": "b5822a89eb1b9f21c6ee319eeb702cdf9750a78d51def4855960f94074d6e1c6"
+  },
+  {
+    "path": "current/firmware/echoear/echoear_wake.c",
+    "bytes": 5965,
+    "sha256": "4cde4cad1671ad8fb7e8f3b7db3342800fdaf866e36df272613a2c98e74af19a"
+  },
+  {
+    "path": "current/firmware/echoear/echoear_wake.h",
+    "bytes": 347,
+    "sha256": "076eb6041fab3e40416e395bd236a12fdcccadb957447841d57e443354d75344"
+  },
+  {
+    "path": "current/firmware/echoear/integration.patch",
+    "bytes": 12016,
+    "sha256": "5969a1db48fbb545940a0df60df342fd5b1a639a268eb5ce4c4802f1f1ff93b9"
+  },
+  {
+    "path": "current/firmware/echoear/manifest.0.1.2.dev.json",
+    "bytes": 3465,
+    "sha256": "145a161c4ce1abd0501a278e1f558fd8a192b718728521c0ecec28969da070c3"
+  },
+  {
+    "path": "current/firmware/echoear/manifest.dev.json",
+    "bytes": 3354,
+    "sha256": "436db66598d1a111576b9b8e178671af20f06d4e3ef93b98745a06efc904258e"
+  },
+  {
+    "path": "current/firmware/echoear/partitions.csv",
+    "bytes": 1380,
+    "sha256": "ff17809f68219fac28b596dc4ee385a66f68989b76a5617d6e5596d54eae251a"
+  },
+  {
+    "path": "current/firmware/echoear/sdkconfig.impo-echoear-2st",
+    "bytes": 1528,
+    "sha256": "2403066fe51e376b4c65f11c74790eac7c46adec0f90d252b9c89a45d681725d"
+  },
+  {
+    "path": "current/firmware/echoear/sensor.patch",
+    "bytes": 871,
+    "sha256": "aab9eb1edb134b597b1ef4dfc9768665d361bbc3dafbc975871227ba6513f6e7"
+  },
+  {
+    "path": "current/firmware/echoear/test_pairing.py",
+    "bytes": 1929,
+    "sha256": "e780abf072246df03fdc545e8300c9e3df4020789ad00df333240165e4e43e13"
+  },
+  {
+    "path": "current/firmware/echoear/test_sensor_relay.py",
+    "bytes": 1705,
+    "sha256": "13a20a44df44b75aef9034876994b8a38e76a7f1430061410d30d08c83c4e2fb"
+  },
+  {
+    "path": "current/firmware/echoear/test_wake_policy.py",
+    "bytes": 1323,
+    "sha256": "f43761e866e1993b4a0bb2241e29b96de81df13c66cb071b4a18368b170b97e4"
+  },
+  {
+    "path": "current/firmware/echoear/verify_build.py",
+    "bytes": 1131,
+    "sha256": "9fe0bb53f7e34b23d021950a077c2e4a9ddbc8ccc2b2448e2bcf048ac43dec9c"
+  },
+  {
+    "path": "current/firmware/echoear/wake_policy.h",
+    "bytes": 878,
+    "sha256": "a97acb3e91687b0aa03383c42ac61fe49a1609746159382eee7fde04cf7f78ff"
+  },
+  {
+    "path": "current/firmware/motutu-native/README.md",
+    "bytes": 2720,
+    "sha256": "497b84b6730700fd61c4824047344468aae6a6762420b1ea5206fe54b886959d"
+  },
+  {
+    "path": "current/firmware/motutu-native/build.sh",
+    "bytes": 792,
+    "sha256": "644f68fa46bee4c856c41eafb82798a8b5cebad08c4299984aea22b40543bdd5"
+  },
+  {
+    "path": "current/firmware/motutu-native/motutu_local.c",
+    "bytes": 1793,
+    "sha256": "4378a25c1a88bd70f614100c6e5ba583e033252cd049dccdce773d7dc8246146"
+  },
+  {
+    "path": "current/firmware/motutu-native/motutu_music.c",
+    "bytes": 3363,
+    "sha256": "e457a604983ac3913fc954c3c5322a38ff16046a2eb79e5888b367ccff049dd2"
+  },
+  {
+    "path": "current/firmware/motutu-native/motutu_music.h",
+    "bytes": 208,
+    "sha256": "ff78918377d10c9640e8acb23f938c3e7b0cc658ab09e2294f456748af881ce5"
+  },
+  {
+    "path": "current/firmware/motutu-native/prepare.py",
+    "bytes": 9763,
+    "sha256": "c0fafdc4a31fd44a72307e85f57580031e1787a8b50eb7ddd914e03a7e98cfbb"
+  },
+  {
+    "path": "current/firmware/wangdaozhang/CMakeLists.txt",
+    "bytes": 514,
+    "sha256": "b7ccdeb4514c2606a6816d43dcca23d1c18069559d577158922f8b8852bff893"
+  },
+  {
+    "path": "current/firmware/wangdaozhang/README.md",
+    "bytes": 10647,
+    "sha256": "ec813721e32db294994b8b86137126e05fa5fe0dfe42dc9d1ecc645482c1731b"
+  },
+  {
+    "path": "current/firmware/wangdaozhang/SOURCES.json",
+    "bytes": 11858,
+    "sha256": "98a0e5c698f7f62572d94db9c1586a7b7fb089d6bd8d9c9389a2cc1c5179ec40"
+  },
+  {
+    "path": "current/firmware/wangdaozhang/install.py",
+    "bytes": 4451,
+    "sha256": "17fd0a71992e00578cc2ecb3e4af5fe8610a593057a50cd828e29a789bbdc095"
+  },
+  {
+    "path": "current/firmware/wangdaozhang/native_bridge.c",
+    "bytes": 33038,
+    "sha256": "59343e7d89de62228333c249a8819f00754e74913b157bd16989a893821941bf"
+  },
+  {
+    "path": "current/firmware/wangdaozhang/network_bridge.c",
+    "bytes": 9994,
+    "sha256": "bfcd3e06d5477d2846e89d8c3ab7a09bb2a6639af931a57f5d6e8335fb19b89b"
+  },
+  {
+    "path": "current/firmware/wangdaozhang/network_ca.h",
+    "bytes": 1573,
+    "sha256": "d5ccb426a82e66de286c5dc92b4eef584bbbb78ff34c967793bc61084eec2650"
+  },
+  {
+    "path": "current/firmware/wangdaozhang/network_clock.h",
+    "bytes": 2304,
+    "sha256": "2f05e82b2504a74b04938ad62017fdc3ee262d145523c8a4f3a200d9a1c70058"
+  },
+  {
+    "path": "current/firmware/watcher/README.md",
+    "bytes": 8676,
+    "sha256": "53315911f488ae4a27cabdff451b4279867a8b1a309a5780acd61dffcace5d5a"
+  },
+  {
+    "path": "current/firmware/watcher/SOURCES.json",
+    "bytes": 3137,
+    "sha256": "f1a4f572a4f4f6a13face15e23ae8541b939d89619ac202488576366382f5994"
+  },
+  {
+    "path": "current/firmware/watcher/backup.py",
+    "bytes": 9271,
+    "sha256": "36853a8c5643e075110842479b5c94ed421da84df0c5b12f0eb871ca44bc33a0"
+  },
+  {
+    "path": "current/firmware/watcher/build-local.sh",
+    "bytes": 1569,
+    "sha256": "b410d1733e100ae8fa47e2df930974210e51b734c4f319d39accbbe9805695b3"
+  },
+  {
+    "path": "current/firmware/watcher/capture_console.py",
+    "bytes": 2499,
+    "sha256": "cf03d9b63512a0cbd85e2f089647c98dd562efdbedcb57f3565f9401a365dea4"
+  },
+  {
+    "path": "current/firmware/watcher/console_session.py",
+    "bytes": 4526,
+    "sha256": "8902d403194d70a1360bb7de4104624ad3507bcf224a97a383e2bc7bf665c5f4"
+  },
+  {
+    "path": "current/firmware/watcher/description.json",
+    "bytes": 5396,
+    "sha256": "2e9e6d867adf4049e7d2fdd4ac2425d11b02e5a957a176766e581eb06bcd17f8"
+  },
+  {
+    "path": "current/firmware/watcher/developer.py",
+    "bytes": 622,
+    "sha256": "7724ee1f813f83b433d1025b1fda717693eb5504576b94adca9cb554d86a4a9b"
+  },
+  {
+    "path": "current/firmware/watcher/flash.py",
+    "bytes": 7846,
+    "sha256": "37e31cd8f5e4b93980f09392253bd12047035d6fba237084ac5695a686afe6b6"
+  },
+  {
+    "path": "current/firmware/watcher/impo_recording_limits.h",
+    "bytes": 403,
+    "sha256": "290b5d1f38b5bb3eacc66cf9eeef749786c960b59ee51541e9b018400df89fff"
+  },
+  {
+    "path": "current/firmware/watcher/install_runtime.py",
+    "bytes": 1754,
+    "sha256": "6b8915b8534cf9907577e4efe200910321069bd11aac3541666c8343cdcf8b4b"
+  },
+  {
+    "path": "current/firmware/watcher/manifest.dev.json",
+    "bytes": 6488,
+    "sha256": "823fef4e1a59a7e72716d379d7652e6ee6c3a4d26669a503809f11eaabe8b42b"
+  },
+  {
+    "path": "current/firmware/watcher/overrides/esp32/components/impo/CMakeLists.txt",
+    "bytes": 6855,
+    "sha256": "99d68a49f4748e5860daeee14735952845caad0a53fee7f1738f6bd7cb24be56"
+  },
+  {
+    "path": "current/firmware/watcher/overrides/esp32/components/impo/Kconfig",
+    "bytes": 10414,
+    "sha256": "927872019ac4866cde485eb6ab2370556f939ba8e7aa1d67f70d72ce06394cac"
+  },
+  {
+    "path": "current/firmware/watcher/overrides/esp32/components/impo/boards/board_sensecap_watcher.c",
+    "bytes": 31164,
+    "sha256": "b0db17cfa992d9c4df04dd83485e3797adc752200e5667f61e81ddc88755ea10"
+  },
+  {
+    "path": "current/firmware/watcher/overrides/esp32/components/impo/impo_chat_session.cpp",
+    "bytes": 81677,
+    "sha256": "5f1e939f97cede19528edbb674b1c3c0bfad7f48e2fc8cea8f802447c7545058"
+  },
+  {
+    "path": "current/firmware/watcher/overrides/esp32/components/impo/impo_voice.c",
+    "bytes": 32309,
+    "sha256": "0f51aa3b91fd65a3cf3cb06786eadaaa2b25690ba69c6f9b03daeb5bab12ecaa"
+  },
+  {
+    "path": "current/firmware/watcher/overrides/esp32/tests/test_impo_voice_note.py",
+    "bytes": 20921,
+    "sha256": "347ef7b5c9a794e2dc36e8681a58f918383114ee78dfc29ef58bd9bd2c201610"
+  },
+  {
+    "path": "current/firmware/watcher/run-host-tests.sh",
+    "bytes": 424,
+    "sha256": "da4e50413c2ea393ee961975ef420f0355ade3ba7e186a52055ac139e6d01453"
+  },
+  {
+    "path": "current/firmware/watcher/runtime.patch",
+    "bytes": 16721,
+    "sha256": "b79c3e7a4ed163c7014056520271e4ba6f4d608854a467de531b8fb2c258fd09"
+  },
+  {
+    "path": "current/firmware/watcher/sdkconfig.product",
+    "bytes": 151,
+    "sha256": "34c719c6396af43cb65faac5e47529be613078948d3b32daaabf36941cad2f5d"
+  },
+  {
+    "path": "current/firmware/watcher/sdkconfig.watcher",
+    "bytes": 653,
+    "sha256": "04ffbf855509ba15ab1083cf8730ac330b52b63a6390b8e414ecb081b59c0258"
+  },
+  {
+    "path": "current/firmware/watcher/send_console.py",
+    "bytes": 2559,
+    "sha256": "1184914d962a71faf6988e3509444f7166c74a2afdd51138e9461924ffb43d13"
+  },
+  {
+    "path": "current/firmware/watcher/tests/test_watcher_long_note.py",
+    "bytes": 2951,
+    "sha256": "5f739663d7b95796045296508d52c277b0a86f12e32f5a1aeb89c2f3f44105be"
+  },
+  {
+    "path": "current/firmware/watcher/upgrade.py",
+    "bytes": 6827,
+    "sha256": "6f13c9a8166e14ec6c232a80b815c470532084a990cce35e30d4a04e9d917a07"
+  },
+  {
+    "path": "current/firmware/watcher/verify_build.py",
+    "bytes": 2918,
+    "sha256": "22eb2ec5d6ed69affd8c7f8edbc29aad3bf1350fc898f6dcc2e44de549246103"
+  },
+  {
+    "path": "current/firmware/xiaowei/README.md",
+    "bytes": 1066,
+    "sha256": "413be7d4fa0e3d8b706b6ea90462e0c885cf373113f384d5e37a698a91a5d0b8"
+  },
+  {
+    "path": "current/firmware/xiaowei/SOURCES.json",
+    "bytes": 1240,
+    "sha256": "e6e08571a77e132460faed9651bd68526620a366ce57ced740d52e1208a48378"
+  },
+  {
+    "path": "current/firmware/xiaowei/network_wakeup.c",
+    "bytes": 13546,
+    "sha256": "da13c5f91e8ed53a24ac20cc5f2a8377199989275de7c533d86df1ad0ecc6133"
+  },
+  {
+    "path": "current/firmware/xiaowei/network_wakeup_clock.h",
+    "bytes": 2304,
+    "sha256": "2f05e82b2504a74b04938ad62017fdc3ee262d145523c8a4f3a200d9a1c70058"
+  },
+  {
+    "path": "current/firmware/xiaowei/network_wakeup_protocol.h",
+    "bytes": 3027,
+    "sha256": "24be5ef6a16bddd1f81e5e5a84ea603a27abb6f6fda5995236e1aee3d28735eb"
+  },
+  {
+    "path": "current/firmware/xiaoxin/A02_STATUS_PROBE.md",
+    "bytes": 4907,
+    "sha256": "0cd94e1a48155a81ffb49b19017628eb555cc4c3468d322e5ddf8408beb9ea80"
+  },
+  {
+    "path": "current/firmware/xiaoxin/README.md",
+    "bytes": 2537,
+    "sha256": "68bdb34605a3d6c90c042563d3a969390c92d2967762dc0060fc551d53b5d28b"
+  },
+  {
+    "path": "current/firmware/xiaoxin/a02_audio_state_shim.c",
+    "bytes": 4406,
+    "sha256": "183c60c33d1d63fdad30322fc7af5025c081c21f735974f2ddbf1e9b6619e9f9"
+  },
+  {
+    "path": "current/firmware/xiaoxin/a02_status_shim.c",
+    "bytes": 1419,
+    "sha256": "4ae0ed638c031911dad5eeb9c841152bbbbf80922894d74cd9dbb80c7edd8455"
+  },
+  {
+    "path": "current/firmware/xiaoxin/vn_impo_route.c",
+    "bytes": 3149,
+    "sha256": "47b88a0fdf2e5ab49a1d5bfb76ed7ea4f408fe55553b83f054100948fcaf85ab"
+  },
+  {
+    "path": "current/firmware/xiaoxin/vn_impo_route.h",
+    "bytes": 1249,
+    "sha256": "06e265af55c6fd239b4d83b8003fdff862340fab352e5907d94dd85e8d44f207"
+  },
+  {
+    "path": "current/firmware/xiaozhi/README.md",
+    "bytes": 5018,
+    "sha256": "79b107ea8b866c93cf7497374618dc388176d267833045051949f6b9a8e306c3"
+  },
+  {
+    "path": "current/firmware/xiaozhi/SOURCES.json",
+    "bytes": 2267,
+    "sha256": "c868ec8af9bdc81e1ba870b03a31a554d088cad4b73fdc0b35a7479daeb2cd8a"
+  },
+  {
+    "path": "current/firmware/xiaozhi/analyze_latency.py",
+    "bytes": 10887,
+    "sha256": "33f9b421bd46e2ad729560fd8617004ed7bf07ca481e7830dfd35760aedeaf01"
+  },
+  {
+    "path": "current/firmware/xiaozhi/board_xingzhi_cube_154_ml307.c",
+    "bytes": 13078,
+    "sha256": "97663d6d8b62b470994c99fbbd34745195b220e69969e9580d03ec8851de0fff"
+  },
+  {
+    "path": "current/firmware/xiaozhi/build-local.sh",
+    "bytes": 1683,
+    "sha256": "95be1ed4a786ba258bbe6cd578c5553c6a70d279a9f43f4447260b6f409a40c1"
+  },
+  {
+    "path": "current/firmware/xiaozhi/capture_serial.py",
+    "bytes": 3455,
+    "sha256": "b700951e30190a351be1b908f66f1c18bd56d116d355a8e8f20d7d7c15a6e74a"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular/README.md",
+    "bytes": 4139,
+    "sha256": "022361a8db168de24be2e83e024512b63172d320099a63ceeabd32b301cd8ba1"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular/build.sh",
+    "bytes": 1829,
+    "sha256": "bcf983cb4a5366fdfa447875bc10f8dd62cfc208c40f14a56b4ee1664b644004"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular/cube_cellular.cpp",
+    "bytes": 8043,
+    "sha256": "9400f26370b8222c21efe608c2fad907e08f35100d765f031644dddf03c030fd"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular/cube_cellular.h",
+    "bytes": 832,
+    "sha256": "ee9bbd5d517908a95437b9b4af4f83818e5cd571012fba0fad688fd7fd61ce0e"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular/cube_cellular_url.h",
+    "bytes": 1327,
+    "sha256": "c2f282ce99bbf782bf4a962e1ae8ef38546c5225961f5697500d8f0a81bcb689"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular/dependencies.lock",
+    "bytes": 9394,
+    "sha256": "20ad02b3bdc9c560e165c2c0d7a6d67c6bd45e5fb9a3f17410bbd35548f6e133"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular/integration.patch",
+    "bytes": 102950,
+    "sha256": "767fbf62d0106a07da87475c9b5a06be1b69ca76d8683b1b06b5c56241a31c62"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular/prepare.py",
+    "bytes": 1740,
+    "sha256": "58a56aaa27c51e3161a4719facf17601a57bb15f7e9acc7735a540f13ed1eb55"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular/sdkconfig.defaults",
+    "bytes": 211,
+    "sha256": "b04e48d033a63bd3f84c007258828e46bb47f5e271051aa93977f2fd2d066b1a"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular/test_http_boundary.py",
+    "bytes": 4498,
+    "sha256": "5ad1635ffc626f718419a31807193a93b1e244a10424b7976c5aedab0778eca8"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular/test_transport.py",
+    "bytes": 10076,
+    "sha256": "91eda8949b88bdea03095f56e07eda5fc3867bdc3f2862cab1421fa98e8c7fe3"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular-probe/CMakeLists.txt",
+    "bytes": 162,
+    "sha256": "8639d79371c31f433db7021b7a608bc61cd3f4915ef0332900f4d500eafe40c3"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular-probe/README.md",
+    "bytes": 1436,
+    "sha256": "2a787a13a822e6d9d7371eef35e456f089d2b2623b6ee4897189bc1b866c0a91"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular-probe/build.sh",
+    "bytes": 952,
+    "sha256": "d519944a3e2f7b744715bf3dcca6d1e981757e83583e9c74b03c4463baae3f94"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular-probe/main/CMakeLists.txt",
+    "bytes": 204,
+    "sha256": "0e5892719d32e763ebac943b72633aef1c4cc80a9bd6d5618c2dfb92b846138c"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular-probe/main/native_probe.c",
+    "bytes": 6845,
+    "sha256": "683f7e6b54987b7220638f8e48f0c02087dfd41300824f3b742a73807def3c78"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular-probe/main/ppp_probe.c",
+    "bytes": 5791,
+    "sha256": "eda3a2e581dee2eba8a411fd0bb6451d7dc0ab35af2c47318dddb0d861e491d4"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular-probe/main/probe.c",
+    "bytes": 5102,
+    "sha256": "7cfa9fa47b622a0baa8c80fd2ab04e1f461b228ab7c68d3a74e30a7cabeb30d4"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular-probe/main/tls_probe.c",
+    "bytes": 4019,
+    "sha256": "ca1a8a9616c70f2b043a80ea64d36a705a9c840db3a95e348f1016f77f46e394"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular-probe/run.py",
+    "bytes": 5101,
+    "sha256": "eb70bb80ccc0814ac0a3895dc747f01ae2c5583af629d2903cd9d8b617be4697"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cellular-probe/sdkconfig.defaults",
+    "bytes": 983,
+    "sha256": "43ecd1521cf0c469658ec9765319c32d9e10e5b92c09fea3c5c5e15be6b8e194"
+  },
+  {
+    "path": "current/firmware/xiaozhi/configure-wifi.command",
+    "bytes": 167,
+    "sha256": "03dad7089666e1cb98859aa162c727199e13c94e892002e97321ae2d1722ced4"
+  },
+  {
+    "path": "current/firmware/xiaozhi/configure_wifi.py",
+    "bytes": 5829,
+    "sha256": "7a60f8c9d3265d38aa4beaf03b5aeacf00a4226e38e49651e6dad0fb1227efb1"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cube_link_rx.h",
+    "bytes": 3155,
+    "sha256": "9c25f1dfd36d3c7267fc0ef7b60953905db0a019d0726fb04395a55a87e33a7c"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cube_pcm.h",
+    "bytes": 624,
+    "sha256": "f6e9935cf8a4689f3c38dbcd8018ed011c7b44468167dc89192b53bf5f1b8cd1"
+  },
+  {
+    "path": "current/firmware/xiaozhi/cube_ws_reader.h",
+    "bytes": 3865,
+    "sha256": "87bcf5aef652cbe9c444ecdae4999621a891a0612974a982868252580811495a"
+  },
+  {
+    "path": "current/firmware/xiaozhi/dependencies.lock",
+    "bytes": 8161,
+    "sha256": "84c4bcf7b9ac5c7480479db0d9a8e3dc74b706ab73ee912760b7d127fae8a8a1"
+  },
+  {
+    "path": "current/firmware/xiaozhi/install_port.py",
+    "bytes": 2239,
+    "sha256": "c43b42414a52a113bf034455c0f2bd97a238ee3b48f283cd25106e863b01a393"
+  },
+  {
+    "path": "current/firmware/xiaozhi/integration.patch",
+    "bytes": 45625,
+    "sha256": "9e6aa26269eb9d1194a154e7a69236c80fc8dd39b2c2856a9f95ebcb23ab99a4"
+  },
+  {
+    "path": "current/firmware/xiaozhi/manifest.dev.json",
+    "bytes": 7457,
+    "sha256": "43986043d42b628601985285549ef030b290cfa1788a8ae7c9ac00b2f73bb508"
+  },
+  {
+    "path": "current/firmware/xiaozhi/render_latency.py",
+    "bytes": 10476,
+    "sha256": "db1f49a8650e57aa36ef2e2d0bc9beeb4d15ce4559612bb9936875ebd5c6eb81"
+  },
+  {
+    "path": "current/firmware/xiaozhi/requirements-idf.lock",
+    "bytes": 7043,
+    "sha256": "80cb3b35c45bb068efc823f125b894e1d9a7c1fe253bcb8a590fa8c419afbe24"
+  },
+  {
+    "path": "current/firmware/xiaozhi/sdkconfig.impo-xingzhi-cube-154-ml307",
+    "bytes": 1568,
+    "sha256": "ad703faa672d0c3e77d481ba745ee5c63e1eac0221126de127a26ca9b2156283"
+  },
+  {
+    "path": "current/firmware/xiaozhi/test_cube_http_error.py",
+    "bytes": 3851,
+    "sha256": "fe143067cfe0a48d70fd4ac3444638f85afed0bf8b20a9a12e8832920db5066e"
+  },
+  {
+    "path": "current/firmware/xiaozhi/test_cube_interrupt.py",
+    "bytes": 6204,
+    "sha256": "1f675dfb07b407590c43dfac28ae5eedc43713a3041f9b1aaf74b5c3f238dec7"
+  },
+  {
+    "path": "current/firmware/xiaozhi/test_cube_latency.py",
+    "bytes": 9266,
+    "sha256": "2ab452666f76a41516222f5493c837aafc50e3518a9f3a0013a3ce5e65f919bc"
+  },
+  {
+    "path": "current/firmware/xiaozhi/test_cube_link_rx.py",
+    "bytes": 3691,
+    "sha256": "3a4f949456c85757987fc8be896c1ea520896241635762db15c81bcff4fb742f"
+  },
+  {
+    "path": "current/firmware/xiaozhi/test_cube_pcm.c",
+    "bytes": 1031,
+    "sha256": "acf2556c8a37cde10b3c43939269483a2961e41eeb0d283befa81298847414bd"
+  },
+  {
+    "path": "current/firmware/xiaozhi/test_cube_speaker.py",
+    "bytes": 2656,
+    "sha256": "27b6f650a8348afbd63a19efe8bee2a66a609c93e94af6571db82c4626b75aed"
+  },
+  {
+    "path": "current/firmware/xiaozhi/tls_session/README.md",
+    "bytes": 2900,
+    "sha256": "06d5747a50e8f9b3f72ee211965be2970a13f93f4650d70474659602fdcb218e"
+  },
+  {
+    "path": "current/firmware/xiaozhi/tls_session/integration.patch",
+    "bytes": 106011,
+    "sha256": "c0669edae24390e2db38d2b142f5c7bc10790ad47bc1f3fbac893dfc418ba2b0"
+  },
+  {
+    "path": "current/firmware/xiaozhi/tls_session/modem_tls_network.cc",
+    "bytes": 26230,
+    "sha256": "21fb1524cf981257cef9fc49e7871f91fd45ec80728ca8ec880125cb4dfbd725"
+  },
+  {
+    "path": "current/firmware/xiaozhi/verify_build.py",
+    "bytes": 2294,
+    "sha256": "cb27b964a8d79a7ef89160c7d30906278218556733c651cff0a24830ed7452d5"
+  },
+  {
+    "path": "current/impo_devices/__init__.py",
+    "bytes": 104,
+    "sha256": "f68bd3e743975b34b23b71f27ae5a522da2772c5551022f3c5b0562ee244b13c"
+  },
+  {
+    "path": "current/impo_devices/__main__.py",
+    "bytes": 7189,
+    "sha256": "13fbbf4d4c0586e274357b950eebbb6be966e34a623fe98d29fdf014fc757c03"
+  },
+  {
+    "path": "current/impo_devices/account_pairing.py",
+    "bytes": 3512,
+    "sha256": "9cfba0193fda031da5cc68665a198fa8355e25a94695a24eef2cec7c32a2527c"
+  },
+  {
+    "path": "current/impo_devices/authorize.py",
+    "bytes": 16119,
+    "sha256": "88289b419b03c6fa8ec207b62bbf293425f963b84cb9422d92ed1f8f64d0d090"
+  },
+  {
+    "path": "current/impo_devices/calendar_mcp.py",
+    "bytes": 12339,
+    "sha256": "fc50886f8a532d0c6a2f54cdf0c6ae7cf8ce8b0f6e025ed5775716505f524e7b"
+  },
+  {
+    "path": "current/impo_devices/chat.py",
+    "bytes": 13706,
+    "sha256": "a3ecc23906e9b69cc77a5b7934037562bf063e308ca72a81c4f0d950c446148f"
+  },
+  {
+    "path": "current/impo_devices/cloud_route.py",
+    "bytes": 10109,
+    "sha256": "8ae04e39505504301446932f6f7b464fe418527ef57766877aea022b3bcf6082"
+  },
+  {
+    "path": "current/impo_devices/config.py",
+    "bytes": 2992,
+    "sha256": "98b90373c5bc62b301bf0df6ab566af341b54319b917b2ac517f3ff2c3ba861d"
+  },
+  {
+    "path": "current/impo_devices/container_entrypoint.py",
+    "bytes": 5961,
+    "sha256": "6f3323e4ed64d806afa5961faa01e953754d1c0df251ce9688f82ad8a34ec58f"
+  },
+  {
+    "path": "current/impo_devices/core.py",
+    "bytes": 14419,
+    "sha256": "c12c19cbb1c64bf3769414ec4882e38a5d979bd5c9ce44ee0824acb7a35647ed"
+  },
+  {
+    "path": "current/impo_devices/delegation.py",
+    "bytes": 19108,
+    "sha256": "b72efc4f6472d565965b50851721f683ae62351a819500af2f00eacedef2557a"
+  },
+  {
+    "path": "current/impo_devices/delegation_link.py",
+    "bytes": 1730,
+    "sha256": "d3fee36d76b66024a799aa68e5b444fa8519e68af5b4bb7503fc48d8ce306341"
+  },
+  {
+    "path": "current/impo_devices/durable_turns.py",
+    "bytes": 14702,
+    "sha256": "b100ae52545fc892f7d5c754644814106f626b6fb41d011f999bf843bbb6a1ee"
+  },
+  {
+    "path": "current/impo_devices/family_calendar.py",
+    "bytes": 5494,
+    "sha256": "d61d6edd14aeb07a29c386e576003349d284aaa2dc963f3855b4c55906a53955"
+  },
+  {
+    "path": "current/impo_devices/ha_camera.py",
+    "bytes": 8954,
+    "sha256": "ef4acc206197e7ce1d7611f7f8deb0261efc36141502d79dd5eb94b529d739be"
+  },
+  {
+    "path": "current/impo_devices/ha_camera_api.py",
+    "bytes": 2244,
+    "sha256": "a23a4818cec63774821939868d6a902652dd59af3935d11d91c8d9dbb606501c"
+  },
+  {
+    "path": "current/impo_devices/ha_events.py",
+    "bytes": 20668,
+    "sha256": "eca57c1cc3c0fedca480af54197f62e349eeaa724ea6df6315787ec8da98e341"
+  },
+  {
+    "path": "current/impo_devices/ha_route.py",
+    "bytes": 1239,
+    "sha256": "1edd5e965cd973a3e66d67ace487dee52b2f780c588185827509ab0850c9ec31"
+  },
+  {
+    "path": "current/impo_devices/ha_standard_camera.py",
+    "bytes": 2547,
+    "sha256": "692a5c1c59f564f356c0fd5d85a0e399ccbba1d112b9da0e50c27274d0ca21a4"
+  },
+  {
+    "path": "current/impo_devices/ha_tuya.py",
+    "bytes": 1923,
+    "sha256": "0314aac5229e2bafa09f221dacec3576ac986f8d047ac11a705fa80b74b7e112"
+  },
+  {
+    "path": "current/impo_devices/landerpi.py",
+    "bytes": 10377,
+    "sha256": "926ea1c61675bb91d86af91e8199e64967c4d4158d9b3d3587d369cec1e6f0ae"
+  },
+  {
+    "path": "current/impo_devices/landerpi_asr.py",
+    "bytes": 1529,
+    "sha256": "f0695d00614420c3c79e6938ebdae61675530ce0c901ca7c81ca3d4a4181750f"
+  },
+  {
+    "path": "current/impo_devices/landerpi_route.py",
+    "bytes": 3079,
+    "sha256": "b5594f7f5c27772ccd7df55c8de45f403a2e793e466d17974d30ad6006dbff63"
+  },
+  {
+    "path": "current/impo_devices/landerpi_voice.py",
+    "bytes": 13388,
+    "sha256": "e5d07bd3109fa21a31277fdd6dba09c177fe62ee39320db4756f148efd2962b1"
+  },
+  {
+    "path": "current/impo_devices/landerpi_wake.py",
+    "bytes": 7844,
+    "sha256": "bdb03e38262e79b42196f4905d39e02e7a29d983e9459c6822c7512ca6a83c99"
+  },
+  {
+    "path": "current/impo_devices/lifelike.py",
+    "bytes": 5162,
+    "sha256": "257b987a525231a190baf6121cabd80ba1b7d389076a85e261fe6b2e8918a0e6"
+  },
+  {
+    "path": "current/impo_devices/lifelike_dev.py",
+    "bytes": 13130,
+    "sha256": "4784f2f3d98931f8fc8271fbd9e8d1c938b0050e0ca404e883951b5f912cfe4c"
+  },
+  {
+    "path": "current/impo_devices/lifelike_network.py",
+    "bytes": 54732,
+    "sha256": "b9ad817f9e6ac0c8e7fe9133c81378cd0e112844bf9572443d94b494568b60c7"
+  },
+  {
+    "path": "current/impo_devices/link.py",
+    "bytes": 10326,
+    "sha256": "9e5f334a8929c0a438a476b82d6dd40a9ad58128283bff29b76f4309b6670d5d"
+  },
+  {
+    "path": "current/impo_devices/ls26_usb.py",
+    "bytes": 12471,
+    "sha256": "a3e620ff7e71e650244918c5f0707780d46c4f53df19e0cdcd5b25f841fab205"
+  },
+  {
+    "path": "current/impo_devices/migration.py",
+    "bytes": 25290,
+    "sha256": "fbe0d460db699457e52ff693aac69b5ceed0f7ae1837145e4df507e3d01e9838"
+  },
+  {
+    "path": "current/impo_devices/motutu_link.py",
+    "bytes": 7034,
+    "sha256": "a99f9679e7434fc88a02515af547245dff75ebfb50cde94990d7a9fa5c91ad20"
+  },
+  {
+    "path": "current/impo_devices/motutu_usb.py",
+    "bytes": 9401,
+    "sha256": "ba9e3d670e7959c33d928bf531dc106831c2f3d068acc8ea22faea6eee7a2b45"
+  },
+  {
+    "path": "current/impo_devices/phone.py",
+    "bytes": 21032,
+    "sha256": "0e05794c249050c706d530b5009d7f25068c92be9d6f39e1db2fd38616fa1eca"
+  },
+  {
+    "path": "current/impo_devices/release.py",
+    "bytes": 9530,
+    "sha256": "42f99bed949336542d7b209e5ea36a7a4f0ea11624ed426191f3c9db73e780af"
+  },
+  {
+    "path": "current/impo_devices/runtime.py",
+    "bytes": 22555,
+    "sha256": "1f867ed3d64291526812a581a2190c46c805afcba7ebef859a5654d3d8d17f04"
+  },
+  {
+    "path": "current/impo_devices/sdk.py",
+    "bytes": 557,
+    "sha256": "3a46fd5affcc8f117223fa87ac15edd5ef6daba802705043c9f6dae4bd49c4d9"
+  },
+  {
+    "path": "current/impo_devices/speech_text.py",
+    "bytes": 2152,
+    "sha256": "a0af26d28f12c10d932b0da55443427bb8d8be34f4f9cfa219a992ce42cb3b10"
+  },
+  {
+    "path": "current/impo_devices/story.py",
+    "bytes": 7436,
+    "sha256": "4fa37adbcd57eed291b012b117a8fdb81466c67586160e529c21481bfd05fe8f"
+  },
+  {
+    "path": "current/impo_devices/task_bridge.py",
+    "bytes": 24559,
+    "sha256": "8a2508f288165c323418b8f09df3beb71b9e3a7788c43af865ced9324a290b45"
+  },
+  {
+    "path": "current/impo_devices/task_mcp.py",
+    "bytes": 17038,
+    "sha256": "62f0ddb08a71a65c55b70cee21fc43b40076d6cf3e65b6c26b7260e27fe52d15"
+  },
+  {
+    "path": "current/impo_devices/turns.py",
+    "bytes": 9493,
+    "sha256": "3b71fb33e1cc3697fe9593e2791c3336dd2fa644a0a5f550fdd5bf39d895a14c"
+  },
+  {
+    "path": "current/impo_devices/tv_channel.py",
+    "bytes": 6720,
+    "sha256": "005783dd00ab842c2403d6257d19b0216ec59e2c265977f7890c13e20bca84d1"
+  },
+  {
+    "path": "current/impo_devices/uplink.py",
+    "bytes": 14212,
+    "sha256": "9ff0c58b0175c488bf957617319c423246f25945f9b673d1bed8371128f4f10e"
+  },
+  {
+    "path": "current/impo_devices/uplink_worker.py",
+    "bytes": 30149,
+    "sha256": "35b987649be40fdabb17e9fc2104185aa0fca0c7455249a8ef4d37794e5f6953"
+  },
+  {
+    "path": "current/impo_devices/usb_acceptance.py",
+    "bytes": 7498,
+    "sha256": "07a9a1ff4ad5dde412ec7fedec63521ce7b3658762d0500aac795944c5db4b91"
+  },
+  {
+    "path": "current/impo_devices/wangdaozhang.py",
+    "bytes": 22807,
+    "sha256": "41d80b807514a9836338d76f2c2b182b24b973965e5a741a4440159ec985afc9"
+  },
+  {
+    "path": "current/impo_devices/wangdaozhang_network.py",
+    "bytes": 15260,
+    "sha256": "1ba04a3915947fb911bb11e77548d5002683388d23775542e1b16a46e90b5d01"
+  },
+  {
+    "path": "current/impo_devices/wangdaozhang_service.py",
+    "bytes": 20679,
+    "sha256": "d4b425cbd161e99e07a35e3807b2bb32406730b61265128cf498359edbff1c3c"
+  },
+  {
+    "path": "current/impo_devices/wangdaozhang_story.py",
+    "bytes": 14187,
+    "sha256": "2d8409f39c3ec169c1ddf2582e3b9da92a39aa9d5fdf1c23d213c55ad9f3a5e5"
+  },
+  {
+    "path": "current/impo_devices/xiaoling_pairing.py",
+    "bytes": 6320,
+    "sha256": "3fc46205647f1a9df047d4dc0502989f95b5cc707f83fd352dae9df5548e2bc9"
+  },
+  {
+    "path": "current/impo_devices/xiaowei_network.py",
+    "bytes": 9047,
+    "sha256": "4a79a9b78cea70a3c64b7607174951fb4720deb75dcd435594e69744a6265320"
+  },
+  {
+    "path": "current/impo_devices/xiaowei_playback.py",
+    "bytes": 18507,
+    "sha256": "f3c5ea9e6e12e2bb4ffc2497a8aef7c8fdc97da2d6f5fcd4bee7a95ec24d5bd1"
+  },
+  {
+    "path": "current/impo_devices/xiaowei_relay.py",
+    "bytes": 18558,
+    "sha256": "1fb1408c67f2d708b77afc8581dfc248934bb48fe20cc21058419af69f245842"
+  },
+  {
+    "path": "current/impo_devices/xiaowei_service.py",
+    "bytes": 12759,
+    "sha256": "c406096abb1f48613fb53315397afcfb6651aff86e6b4d9614c049909ce802e1"
+  },
+  {
+    "path": "current/impo_devices/xiaowei_story.py",
+    "bytes": 228,
+    "sha256": "35e1822f317def17a845f5858d3e7577d99cc1aba83b2553834ce743f8521c49"
+  },
+  {
+    "path": "current/impo_devices/xiaowei_tasks.py",
+    "bytes": 509,
+    "sha256": "dcf2b22be3f68fd796a4e88ae4f39f125c51d15227e6f914cddc64e807fb4da0"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_asr.py",
+    "bytes": 2116,
+    "sha256": "c2779f1e2bdc803148e44fcde26234b512373d22fc972f99c9b7b6ab04b546c6"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_audio.py",
+    "bytes": 3771,
+    "sha256": "13c3dda796da019bde3894cde97d4398e6dd8c149c2f0cfff27a4ea7dc23899b"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_automatic.py",
+    "bytes": 26380,
+    "sha256": "793f044edec9bd7d6f49170beaa8bed3028929eae566488abfeeb16febd43334"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_backend.py",
+    "bytes": 7965,
+    "sha256": "cb2464c8e10316e0792dac622bcdeda11cf667128402354b96999e4990a419b8"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_bootstrap.py",
+    "bytes": 16064,
+    "sha256": "953e35ddacd779d7e68db988fb759719aad9872f19c006f262ef0c86ad7528a4"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_cloud.py",
+    "bytes": 3322,
+    "sha256": "bf7fd8d12cf81697381360404a0de590e0fe59074d48c2931f65985813b64605"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_duplex.py",
+    "bytes": 9418,
+    "sha256": "bec84fdd39ad5c3d634e89e2683b021f172e0a05b86f79055c6cc8e21921a199"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_firmware.py",
+    "bytes": 14254,
+    "sha256": "0af6d57c51d40a38fdfa947cdeb5a8f4856be07ef4f08297b06705170d24b428"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_gateway.py",
+    "bytes": 16889,
+    "sha256": "d4118afaeedec55353221e577129380517e199a6b145627cc2f0b1ba26731db8"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_modes.py",
+    "bytes": 1840,
+    "sha256": "82b3268a181e20a73b4eff31bdc145aa419f5c774b0c766f0b1ec36eab8ded51"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_names.py",
+    "bytes": 1604,
+    "sha256": "fe042f2946ec1e482e35c97539bdb1d9c9fc9814ac66976f2d772bb181bbf202"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_native.py",
+    "bytes": 3352,
+    "sha256": "99c14536d37a06a8e0cb926ddd4bd689c8d04643f5e16df86ac19f936a4f9f83"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_route.py",
+    "bytes": 2321,
+    "sha256": "a95725b9845c9743a902214f8446e3752b8a49dd4220cdf974dccd965dfdda30"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_service.py",
+    "bytes": 13575,
+    "sha256": "257a9925dcdd53475056e5b1b3532c1df15d6ecdce5de520a4d3db860584f181"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_speech.py",
+    "bytes": 3793,
+    "sha256": "2ec450862dec1e8deddfd4cd638569ebcaac05307c4ddcc634dc1192f0147100"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_state.py",
+    "bytes": 2001,
+    "sha256": "73cd99b22c569ff76e3cdccac48e9ea48f6b7a0627b473d4ed8f4d71a9f938f6"
+  },
+  {
+    "path": "current/impo_devices/xiaoxin_status_patch.py",
+    "bytes": 7970,
+    "sha256": "a8a5bdd99defd873020b5cbf158f89ade9a4a1940f887b99aa5409051e3bf6b7"
+  },
+  {
+    "path": "current/reachy_ble_status.py",
+    "bytes": 4198,
+    "sha256": "a6969599e627a6e8ad3f386d64fdbc126471fe13971a21c474f778e597c30561"
+  },
+  {
+    "path": "current/reachy_bridge.py",
+    "bytes": 30108,
+    "sha256": "33d384a891372d7779d395069579fc8f632183286ab3ac6b87f4a35f3b9abe2d"
+  },
+  {
+    "path": "current/reachy_contract.py",
+    "bytes": 12838,
+    "sha256": "ff1008f1761cc342c5a11cec5053d6a58cce1d31de12266de7c3a000fa65adc5"
+  },
+  {
+    "path": "current/reachy_dance_catalogue.py",
+    "bytes": 1471,
+    "sha256": "8d9ca3252fcbc3074476ca3473b179794888bb28c5fbc76d05de1222cef3a1bc"
+  },
+  {
+    "path": "current/reachy_dispatch_mode.py",
+    "bytes": 3898,
+    "sha256": "9248ae16db9fe490e94907ee661b0c37f3e6e49010c4e0d840e643300e09905f"
+  },
+  {
+    "path": "current/reachy_extras.py",
+    "bytes": 30479,
+    "sha256": "8baa66b4d3d0658ee4e2d7149b6ca5ef9f7b491ded85016c7130ee4ad1976cb2"
+  },
+  {
+    "path": "current/reachy_gadget.py",
+    "bytes": 30050,
+    "sha256": "1325b217b59cf1fb2162620413e146c809747f30006d96b56150e2561d4bef06"
+  },
+  {
+    "path": "current/reachy_impo_voice.py",
+    "bytes": 17316,
+    "sha256": "6366788129780179fb9cde1bcbb6acc34f65abc63205e22ed7a1e22ea633209f"
+  },
+  {
+    "path": "current/reachy_link.py",
+    "bytes": 3145,
+    "sha256": "824df414114159448ccf1150165e97c02c9b2ff4d92c12d5b9fb2bc04a8b0225"
+  },
+  {
+    "path": "current/reachy_media.py",
+    "bytes": 10400,
+    "sha256": "7b678882eece161dda2d12069689f2e12fb07366c952111b854288c192eb4b5c"
+  },
+  {
+    "path": "current/reachy_motion.py",
+    "bytes": 27471,
+    "sha256": "e18a31c85ff190d919549fa930ade6b945c0785d891fb1a0c83bbc36132ae23e"
+  },
+  {
+    "path": "current/reachy_native.py",
+    "bytes": 27645,
+    "sha256": "3361323d653a93c2924d1d4d419e002d74b87dd4c4fad3e60a60eee817fb1fbf"
+  },
+  {
+    "path": "current/reachy_open.py",
+    "bytes": 2429,
+    "sha256": "8bbfd11ae07f908944df2b6db2dae0bbbda7a0a10a585c7784b585831d782874"
+  },
+  {
+    "path": "current/reachy_search.py",
+    "bytes": 6116,
+    "sha256": "bf2a57e6892ec6908c5dcff307d3b047a6098bc52e84f58aafe27dd00bbcab2b"
+  },
+  {
+    "path": "current/reachy_story.py",
+    "bytes": 5604,
+    "sha256": "7725719ed08b418c96b84ae08f88be890ec08aa7a340f05811a6bf4d7bfd14e2"
+  },
+  {
+    "path": "current/reachy_uplink.py",
+    "bytes": 11549,
+    "sha256": "9687112471c1bf4b738080ddcf43a20f94a4ff27004a206343821c8b99f81c73"
+  },
+  {
+    "path": "current/reachy_voice_routes.py",
+    "bytes": 9556,
+    "sha256": "f89500102e89225f5dcc2bb9b2a613854729d7f7554d41c5833e23d0f1c6b64d"
+  },
+  {
+    "path": "current/reachy_watch.py",
+    "bytes": 19273,
+    "sha256": "cfc79c259ccb34d456d297f7683a253f0e7aba9ccb182731d99cc9670eaef87d"
+  },
+  {
+    "path": "current/requirements-impo-test.txt",
+    "bytes": 39,
+    "sha256": "dc2110b3bb5573b248882271283170a6bd91135bc2315e38f9b3459902a4e1f6"
+  },
+  {
+    "path": "current/requirements-impo.txt",
+    "bytes": 209,
+    "sha256": "bf4a30daeabf8571d403c70869aa53a07cce56fedfb62adb341eb0c6c0965e5a"
+  },
+  {
+    "path": "current/requirements-xiaoxin.txt",
+    "bytes": 69,
+    "sha256": "cc20f78acf36109974480b873e399fadb5d262b4baa50798771dc7a788c45ca3"
+  },
+  {
+    "path": "current/scripts/accept-ls26-volume-once.sh",
+    "bytes": 189,
+    "sha256": "d616743e2ef91011871e45f7ffe1acdd65f322ac4fe5b20b1a4d5fc0d09f1584"
+  },
+  {
+    "path": "current/scripts/convert_tuya_person_model.py",
+    "bytes": 1705,
+    "sha256": "d393ebfd8ed501b592717a4fd375890693ee714e23888bf89b37f96af0827861"
+  },
+  {
+    "path": "current/scripts/diagnose-ls26-context.py",
+    "bytes": 2406,
+    "sha256": "dbe596c9e7351dc1edc146ef4dc13dfb77dd752abb620e332178c78f446c9a1f"
+  },
+  {
+    "path": "current/scripts/emulate_xiaoxin_audio_state.py",
+    "bytes": 9029,
+    "sha256": "3fc21d7e9f23b847286e20c4692f31415a4530972fed03b46c9c78a1a3fc5275"
+  },
+  {
+    "path": "current/scripts/emulate_xiaoxin_status_probe.py",
+    "bytes": 5602,
+    "sha256": "cc4d69f7e6de8a0cba93d3b76e506012fbc5dbe454b1441d66d294d4f796dbb6"
+  },
+  {
+    "path": "current/scripts/finalize_github_repository.py",
+    "bytes": 8340,
+    "sha256": "3149a1e952ea2dc9a30cb5fcd9fd88e33b41527d9b6ec59f7753606606d22f9a"
+  },
+  {
+    "path": "current/scripts/ha-mac.sh",
+    "bytes": 631,
+    "sha256": "dfe4a529b4424dcb20f756860b936a51e23df37b2d44d11a594f1936d500593c"
+  },
+  {
+    "path": "current/scripts/ha_terminal.py",
+    "bytes": 2569,
+    "sha256": "931f522a7c58652a66e962d7b56d8ae2713cf6e7dce0b80dfdbd112c5fb69245"
+  },
+  {
+    "path": "current/scripts/health-ls26-usb.sh",
+    "bytes": 102,
+    "sha256": "b28830727ec0bc4182485f8b8a948e7effba3ba48e4a2ba5b7f442dd5346821b"
+  },
+  {
+    "path": "current/scripts/landerpi_self_return_review.py",
+    "bytes": 7879,
+    "sha256": "af292449997bc6a7b1137f527c4cb3ffaca2f9b4ac3c3b2148833bf3696d29c4"
+  },
+  {
+    "path": "current/scripts/package_impo_hardware.py",
+    "bytes": 20510,
+    "sha256": "fb62deb260dd0b81f70aa5cb5071d45f7d50d809c9c2d699b3d396f71e4eaba7"
+  },
+  {
+    "path": "current/scripts/package_xiaowei_cloud.py",
+    "bytes": 1713,
+    "sha256": "c1216a6fe483ea2049862e993871ad097a836f58cea935be0261bff3bda18df1"
+  },
+  {
+    "path": "current/scripts/package_xiaoxin_cloud.py",
+    "bytes": 2973,
+    "sha256": "11870bfb595e1f5525bf63f45aea497432f837d8f621ceb9c3161130d518e30f"
+  },
+  {
+    "path": "current/scripts/prepare_github_repository.py",
+    "bytes": 5804,
+    "sha256": "9a45ce0ea78cf30659c03959b98cd85fa8ccb232d04bbfed8d296c8773e61292"
+  },
+  {
+    "path": "current/scripts/prepare_reachy_dual_voice.py",
+    "bytes": 1581,
+    "sha256": "22861022cf009a22e6c616a28ded75bb3c789fadb992b7c6dfc60dbd038a7291"
+  },
+  {
+    "path": "current/scripts/prepare_reachy_local_standby.py",
+    "bytes": 2785,
+    "sha256": "0e22ae7d6e00aa6ac073e219431b7abb23250dc94b5314fb17c30b4723f52299"
+  },
+  {
+    "path": "current/scripts/prepare_reachy_long_dance.py",
+    "bytes": 4117,
+    "sha256": "2a506ae3de863fb8bb0a9dee5a330f5d752daf77464a5a1f4079bb4b73dabd35"
+  },
+  {
+    "path": "current/scripts/prepare_reachy_parallel.py",
+    "bytes": 5938,
+    "sha256": "74054e4c44856c6fca822772535196303be456ff0da80b7cea90e746d7f66f1c"
+  },
+  {
+    "path": "current/scripts/prepare_reachy_speech.py",
+    "bytes": 4389,
+    "sha256": "1b56595248f424d84fde223c7b68a5ece53410b2582b2e158bf639109a1a6f90"
+  },
+  {
+    "path": "current/scripts/prepare_xiaoxin_audio_state.py",
+    "bytes": 5928,
+    "sha256": "4eab9f565ea4be83196471a6f092531d0555a527e364b2008e4405f6a4ac35e5"
+  },
+  {
+    "path": "current/scripts/prepare_xiaoxin_deployment.py",
+    "bytes": 8257,
+    "sha256": "1650664e086b43c241d2b466b799e184ccc10b8a781e62585f45628a6164a487"
+  },
+  {
+    "path": "current/scripts/prepare_xiaoxin_status_probe.py",
+    "bytes": 5639,
+    "sha256": "ed97f5927da4e73eb74e3f637f1387a7918c40928fbf8324f8dc6352a89916f0"
+  },
+  {
+    "path": "current/scripts/reenumerate-ls26-macos.c",
+    "bytes": 3364,
+    "sha256": "9bdf3887299093bcc3675cc73bc8cff930d35f20f4abfd07a393ab106033f037"
+  },
+  {
+    "path": "current/scripts/reframe_impo_work_archive.py",
+    "bytes": 7719,
+    "sha256": "09affb4339c99f234c41be263b14e671bbb8229c716589c39f74b57d830307ec"
+  },
+  {
+    "path": "current/scripts/run-ls26-gadget.sh",
+    "bytes": 372,
+    "sha256": "0aa3a2d84097495f3a13a72ee2db9b091e0b37eae49fdd029796980220ecd421"
+  },
+  {
+    "path": "current/scripts/smoke-impo.sh",
+    "bytes": 222,
+    "sha256": "d8be7eb517de2488623f741d600f06b4c8231862fc4c2ac138963294409bbf58"
+  },
+  {
+    "path": "current/scripts/test-ls26-uplink-mysql.py",
+    "bytes": 3382,
+    "sha256": "7179a930c335b4a22dc92b98968b8ffa6c8c1c3c34511ceaf9a38735971941b5"
+  },
+  {
+    "path": "current/scripts/xiaoxin_usb_readonly.c",
+    "bytes": 4861,
+    "sha256": "269a669405d8dbe8b4e57b4e8f8f31dddcaf217169bf6824a1b47c5201b4779b"
+  },
+  {
+    "path": "current/setup_reachy_camera.py",
+    "bytes": 3090,
+    "sha256": "fec11a4ad87c3940a784becbb85089df64b3b2f35f7350dc7fbb222dd4900619"
+  },
+  {
+    "path": "current/setup_reachy_gadget.py",
+    "bytes": 8120,
+    "sha256": "59f9572881bfd6cd5b23ab8968797f2b519cd0b97203d6ec13ab78878004e730"
+  },
+  {
+    "path": "current/test_reachy_bridge.py",
+    "bytes": 15795,
+    "sha256": "305f413f352b50506256a46d4d4f4c90bca1a69cc7114c451d754615898e3a03"
+  },
+  {
+    "path": "current/test_reachy_extras.py",
+    "bytes": 16092,
+    "sha256": "614dd5fa074191f0ac18aec8c96088e01d42b467c021bee193a6b1bea84aab96"
+  },
+  {
+    "path": "current/test_reachy_gadget.py",
+    "bytes": 14910,
+    "sha256": "76a88b66d6df0e8e9506721889db4d62f36b20db5a1b6655a5f1429ddd508153"
+  },
+  {
+    "path": "current/test_reachy_link.py",
+    "bytes": 8161,
+    "sha256": "045e782fb11098133b7773af8b240bcee2939d0a9cbf5024cad54fffbe5181e0"
+  },
+  {
+    "path": "current/test_reachy_motion.py",
+    "bytes": 15228,
+    "sha256": "378127bc1319e5196f2d3a2a64d8df5ae56052905a6fbf5f3d00983c87d3695a"
+  },
+  {
+    "path": "current/test_reachy_motor_diagnosis.py",
+    "bytes": 1473,
+    "sha256": "f459412fe98666ee08d77b920491f7e75658ea150aa3d89dc192f39788b98c99"
+  },
+  {
+    "path": "current/test_reachy_update.py",
+    "bytes": 2618,
+    "sha256": "80208118bc4c9ae075932daa034c3d2db5a0f8eedf09d8c1130496a1072ac601"
+  },
+  {
+    "path": "current/test_reachy_watch.py",
+    "bytes": 15876,
+    "sha256": "13c0a401b3c345ce998e48a9acda2bc4a55496bfd4f2a9b184a1ec8cf80a6c96"
+  },
+  {
+    "path": "current/tests/__init__.py",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "current/tests/ls26_speech_contract.py",
+    "bytes": 4599,
+    "sha256": "8bf18986fb8b7942d219b69ab038898399aa40278d3602636b87a11f8875fa89"
+  },
+  {
+    "path": "current/tests/native_wangdaozhang.c",
+    "bytes": 21805,
+    "sha256": "b1498d161b9fabc09005074296fde74bb7c6beefbe95ba37f4ed10a590c06034"
+  },
+  {
+    "path": "current/tests/native_wangdaozhang_shell.c",
+    "bytes": 1848,
+    "sha256": "441b5a26f3aad715277444856b4b366ee743831c48a6a2bc6c5f03c47cd03ba8"
+  },
+  {
+    "path": "current/tests/test_account_pairing.py",
+    "bytes": 3165,
+    "sha256": "fd61af47c6603b255e0b6b402b2ed63ef0cfc9ef01e76495f1cfa3f93567bc47"
+  },
+  {
+    "path": "current/tests/test_authorize.py",
+    "bytes": 9002,
+    "sha256": "200af45ed8e175d2400ab8d6bdcced8affdf924686f1bc10a4099e24d4059a07"
+  },
+  {
+    "path": "current/tests/test_calendar_mcp.py",
+    "bytes": 1877,
+    "sha256": "0a417e27f9a21e0216a49bb30bea7082b168c04f184dcde81dfbbb8f08f40c63"
+  },
+  {
+    "path": "current/tests/test_chat.py",
+    "bytes": 9687,
+    "sha256": "ee0e7cfd4f2430e0eba6b80f74011a67bff7e5e1dccc409a28193bd1be106aa6"
+  },
+  {
+    "path": "current/tests/test_cloud_route.py",
+    "bytes": 9967,
+    "sha256": "30779051499b32852b285dae32e62df45b3585fdcf95d77b4fee3f40996c7124"
+  },
+  {
+    "path": "current/tests/test_container_entrypoint.py",
+    "bytes": 9386,
+    "sha256": "7e536b9bf0d97cd825cf7b9662b9885a3e0bd7b4b9e64d475372de49ce1947ae"
+  },
+  {
+    "path": "current/tests/test_core.py",
+    "bytes": 7167,
+    "sha256": "e6af28995b894dffe537941b0c646ab5569c920c461f3a2386ff42cc374413c6"
+  },
+  {
+    "path": "current/tests/test_durable_turns.py",
+    "bytes": 12819,
+    "sha256": "9f8b89910cc2ca0128c330c052ea3d6855c7acde0dd99229a919782f6c0a2099"
+  },
+  {
+    "path": "current/tests/test_ha_camera.py",
+    "bytes": 6664,
+    "sha256": "1565608887848651b2bf65cbea6fb4c90c179624cf3774ef4dece3f2ffd41c9c"
+  },
+  {
+    "path": "current/tests/test_ha_events.py",
+    "bytes": 7080,
+    "sha256": "ebd2a7f0a74a81c6f537d837c8df391b1e92ad572265220076e07654a13ddcda"
+  },
+  {
+    "path": "current/tests/test_ha_route.py",
+    "bytes": 3290,
+    "sha256": "579eee4cd0ce0fceb30d72e38977fb9feaad85caeee030b1cc773aee031f3389"
+  },
+  {
+    "path": "current/tests/test_ha_tuya.py",
+    "bytes": 1755,
+    "sha256": "ba378c0106d9d8e5db2ee191cfe49cdbe4a482a82706f30505e3eb12eafc2cf9"
+  },
+  {
+    "path": "current/tests/test_landerpi_arm_reset.py",
+    "bytes": 2918,
+    "sha256": "ae60c6ff617851eb0f71a626a51348b34d9ff1f56997fa0305a33df5fea0ddc7"
+  },
+  {
+    "path": "current/tests/test_landerpi_motion_guard.py",
+    "bytes": 18722,
+    "sha256": "d4165079693e7f164c928c8916b8eb721763821f3dfe0561231f7e19ba55c45d"
+  },
+  {
+    "path": "current/tests/test_landerpi_route.py",
+    "bytes": 4365,
+    "sha256": "bcfecfa60c321fdab030e5106247e5ae8f7854d22f135334322bbf67f31cce31"
+  },
+  {
+    "path": "current/tests/test_landerpi_scan_capture.py",
+    "bytes": 4807,
+    "sha256": "2ff141e426e46e37db5e04209754b847d16e1db4ab088583304ffd7401088b35"
+  },
+  {
+    "path": "current/tests/test_landerpi_self_return_review.py",
+    "bytes": 3230,
+    "sha256": "19798c3aab3f9a3749deb79263200a2a69e30c3ccd5ca659ed088adad79eb50f"
+  },
+  {
+    "path": "current/tests/test_landerpi_wake_recovery.py",
+    "bytes": 5164,
+    "sha256": "153ca88bdf0a235f54e8cc081012c180c1693d46d31909a4ef727b789e9d6336"
+  },
+  {
+    "path": "current/tests/test_lifelike.py",
+    "bytes": 3543,
+    "sha256": "fea63975f4fb7516d928848af02552e302a03614537df1dfdf75ff974bb26a16"
+  },
+  {
+    "path": "current/tests/test_lifelike_dev.py",
+    "bytes": 14038,
+    "sha256": "9aae17a1570ed4d36ba5c43bf4ea8d17661cc97648e8c2a66b28acda97c65318"
+  },
+  {
+    "path": "current/tests/test_lifelike_network.py",
+    "bytes": 22479,
+    "sha256": "5b6056e53777110135315b18ec30f7a4c232347594b68d45ead84bdd36441c76"
+  },
+  {
+    "path": "current/tests/test_lifelike_speech.py",
+    "bytes": 30678,
+    "sha256": "c8420ca04076c6c352acec823353a58ce7b0dbf4e9658059ece5f27dd8b7265e"
+  },
+  {
+    "path": "current/tests/test_ls26_usb.py",
+    "bytes": 9271,
+    "sha256": "5cc18bf7d0ecab9a60d573e612c0ad7226d390dc7c4e09a6d75193cb9160765e"
+  },
+  {
+    "path": "current/tests/test_migration.py",
+    "bytes": 22349,
+    "sha256": "f007561cc52164b1a52a574e69f47deea8c6cd259e0a78711958b7ccc5cf6e6a"
+  },
+  {
+    "path": "current/tests/test_motutu_link.py",
+    "bytes": 8393,
+    "sha256": "2c2d8e4f64312bdc79e9b9f528f5cfd9240e34a3c69bd8e3221bdbb9ba42472a"
+  },
+  {
+    "path": "current/tests/test_motutu_usb.py",
+    "bytes": 5035,
+    "sha256": "6a6c81f60fb83a7dda3bf21713387d0a384ff2bbb1988d796fe3a788e06e7866"
+  },
+  {
+    "path": "current/tests/test_network_result_cli.py",
+    "bytes": 1822,
+    "sha256": "4924292f0681253d6890031494a43e18375020213ddd9889d7fac372db27fd54"
+  },
+  {
+    "path": "current/tests/test_phone.py",
+    "bytes": 16304,
+    "sha256": "8c20aa5450fb994356559b22108085313d36c17c025eb84febc133d93f5e6a47"
+  },
+  {
+    "path": "current/tests/test_reachy_dance_programmes.py",
+    "bytes": 11006,
+    "sha256": "1b58bca842723acc71b587e7290a5b7ae1c48423499beb6a604bed23c93d1d38"
+  },
+  {
+    "path": "current/tests/test_reachy_dispatch_audit.py",
+    "bytes": 4112,
+    "sha256": "6ba5f6d406b26eb01d8d5c3a635b4fe7e6398624922b177e8487aa55cb6f8675"
+  },
+  {
+    "path": "current/tests/test_reachy_dual_voice.py",
+    "bytes": 12008,
+    "sha256": "1d5b1ba17dfb22f824fa568811d3200c17b92b7ccfdd25c9b0379029be6de1e1"
+  },
+  {
+    "path": "current/tests/test_reachy_local_standby.py",
+    "bytes": 6758,
+    "sha256": "fb6de7597325ffa6f3eff2463cc80c5bc4129ba09ee1360573a53ec5c0efd5bc"
+  },
+  {
+    "path": "current/tests/test_reachy_native.py",
+    "bytes": 12473,
+    "sha256": "9baedcac053c082cf2b990966014f1f393ecadf9afaa0c0f048b592d071518ea"
+  },
+  {
+    "path": "current/tests/test_reachy_parallel_audio.py",
+    "bytes": 11620,
+    "sha256": "a7510dd5bd9af8789e45418ba7a6b2605f9f7f3fe8c5ba9fd82b458efc82a049"
+  },
+  {
+    "path": "current/tests/test_reachy_search.py",
+    "bytes": 11427,
+    "sha256": "302c216537b2dd2491df7defe95b801262892b49c76110fc017634cfeb180cda"
+  },
+  {
+    "path": "current/tests/test_reachy_speech.py",
+    "bytes": 10707,
+    "sha256": "fd40690a7343de16c5733c6a562a759a7436b74db64faf8f9c4704b5836534b3"
+  },
+  {
+    "path": "current/tests/test_reachy_story.py",
+    "bytes": 3521,
+    "sha256": "2222f581f061e4ff8b9419f97a2b73bf41ecb171cefe7cb05c84efbde59fd012"
+  },
+  {
+    "path": "current/tests/test_release.py",
+    "bytes": 4742,
+    "sha256": "c2465011e9bbe0b118b817f579c7eab93610a083e325b52e30ae4fc778d72e3a"
+  },
+  {
+    "path": "current/tests/test_retained_task_results.py",
+    "bytes": 4979,
+    "sha256": "247f7e86a66d212dfcfcde4e4c74cb29172f7ac0d2fe2f09b8be210aec088509"
+  },
+  {
+    "path": "current/tests/test_runtime.py",
+    "bytes": 5665,
+    "sha256": "21d78412762a4a020cd1e7dc450d589316f4f3361973ffcfe2c5d1fbaa422168"
+  },
+  {
+    "path": "current/tests/test_shared_bridge.py",
+    "bytes": 12417,
+    "sha256": "bcf07ceb2fd7750595b0caeea0661fc1b723b6041eb94d9e54db61395accbba7"
+  },
+  {
+    "path": "current/tests/test_state_import.py",
+    "bytes": 8420,
+    "sha256": "7d82a040c3ded53849ee87df653f383d990166dd583ebec51403d816407b4c37"
+  },
+  {
+    "path": "current/tests/test_task_bridge.py",
+    "bytes": 18610,
+    "sha256": "8c510c7fa01331c215249cad2e028b5f0f89e7972c4bae5d4924f534d9375e00"
+  },
+  {
+    "path": "current/tests/test_task_mcp.py",
+    "bytes": 16132,
+    "sha256": "0fa6b192f78a68cd48884f840cf95c5f904e9314e99b01c5103741d7962cf3f0"
+  },
+  {
+    "path": "current/tests/test_transfer_bundle.py",
+    "bytes": 9362,
+    "sha256": "f70f0841ff4e6af82581b5536c9bc583b385b1c8921e72744dfcc84161f350d8"
+  },
+  {
+    "path": "current/tests/test_turns.py",
+    "bytes": 5818,
+    "sha256": "9bc758dbac41d3097cf8d3449591c6fd5970ac1952b726bcbad304d4cb21c481"
+  },
+  {
+    "path": "current/tests/test_uplink.py",
+    "bytes": 13829,
+    "sha256": "12ff07eb166c07f4b5785eda9b3e9f696c1a6064b486da75bfe4484662450a6d"
+  },
+  {
+    "path": "current/tests/test_uplink_runtime_lifecycle.py",
+    "bytes": 4241,
+    "sha256": "3ed77e03031f90de56ca2bc481f59814fa9a92076581b92b2678bef74bb58485"
+  },
+  {
+    "path": "current/tests/test_uplink_worker.py",
+    "bytes": 19240,
+    "sha256": "4393d452c7159246d3429b6d6eef0607f16de01bc68d1c84f1bd84c3d5ca918a"
+  },
+  {
+    "path": "current/tests/test_usb_acceptance.py",
+    "bytes": 2905,
+    "sha256": "292d1db5291fb1659b806bb760166137245787ff3e5be466012c2b82ea7c2302"
+  },
+  {
+    "path": "current/tests/test_voice_diagnostics.py",
+    "bytes": 16056,
+    "sha256": "a427d6eaa4d0d2f3b85be06f9556306bdf80db95a0c85d3c028f03e11782fe50"
+  },
+  {
+    "path": "current/tests/test_voice_startup.py",
+    "bytes": 10438,
+    "sha256": "7ca72e3ff0440de08a004d1943dab1d7c7d826f1c7794f83bcaf6d6e95c8ddcf"
+  },
+  {
+    "path": "current/tests/test_wangdaozhang.py",
+    "bytes": 29874,
+    "sha256": "768e6d38312c624821b8c31947399323edf15841ebec6517e540ae3b43b261d9"
+  },
+  {
+    "path": "current/tests/test_wangdaozhang_clock.py",
+    "bytes": 4375,
+    "sha256": "83016bffad2b4e7880de48316a5bdf9600b3b10cbde4c9a77f54714074bbfb10"
+  },
+  {
+    "path": "current/tests/test_wangdaozhang_native.py",
+    "bytes": 5372,
+    "sha256": "ab9107ecfa6783c86601fae5cb89628a466adfb8d65756dc15ddb87c401ca276"
+  },
+  {
+    "path": "current/tests/test_wangdaozhang_network.py",
+    "bytes": 6456,
+    "sha256": "7cdfcea9e70d016449c98db62453a1ddf42be1370baa85a0f9b7bb76e3642dd8"
+  },
+  {
+    "path": "current/tests/test_wangdaozhang_story.py",
+    "bytes": 12390,
+    "sha256": "c84dc711fa926ea4c0fa83a6af537992645ec7a2537e7bf7d8373a561c2ede74"
+  },
+  {
+    "path": "current/tests/test_xiaoling_pairing.py",
+    "bytes": 3738,
+    "sha256": "7c37c7700d4652d9fdb6e2367ed71a4c745faf986bdfa1e25a3859526b299ed0"
+  },
+  {
+    "path": "current/tests/test_xiaowei_bridge.py",
+    "bytes": 19392,
+    "sha256": "ae66ee0025e721da66828323fc5923edf87ff6f5a4f132b224d89788c980ad9d"
+  },
+  {
+    "path": "current/tests/test_xiaowei_cloud.py",
+    "bytes": 5338,
+    "sha256": "eaea4dedc4f3139bcacd1f4993f125763ddb3da51e3021bc9ca897793bc2ae4a"
+  },
+  {
+    "path": "current/tests/test_xiaowei_network.py",
+    "bytes": 6182,
+    "sha256": "3b9335b86fabfbefeb58ac3aeda70830ec0e04239be5bbaf61888f264b88f084"
+  },
+  {
+    "path": "current/tests/test_xiaowei_playback.py",
+    "bytes": 15202,
+    "sha256": "7fffec461199b6001ae86b05d37317eb2e1182603e5a7a3ff870286ccefd2370"
+  },
+  {
+    "path": "current/tests/test_xiaowei_story.py",
+    "bytes": 10783,
+    "sha256": "c99f17461450228ccf270ecb36b40abdf1db3e80f443321e6d7ec9f8a5b0acc1"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_asr.py",
+    "bytes": 1850,
+    "sha256": "7fcfd809915d95679223c6783e43648a1b29b5854419f788baae5f534772a889"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_automatic.py",
+    "bytes": 23886,
+    "sha256": "99341b68bf8e1b275b514a71415285c2c67505f881ef86d80a8cfabc8c2ec42b"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_backend.py",
+    "bytes": 7493,
+    "sha256": "90c4c9376938a85c569d2af0c995658407a7115df1d6794a428f25b8b0f93313"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_bootstrap.py",
+    "bytes": 8245,
+    "sha256": "bf867bdad392068f5f7a1e20e263ba353d03d0578fda62c927f81ba7f3393309"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_duplex.py",
+    "bytes": 7316,
+    "sha256": "b9d9bdd1051918f8241fa74e0dcb011fdb81433596f31b1a6be29e8f0464bd6e"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_firmware.py",
+    "bytes": 5693,
+    "sha256": "1cdd8b2f0ec73d8210874ac284a5a216077ad20fb8d0944651a97b62e0385278"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_gateway.py",
+    "bytes": 15331,
+    "sha256": "41509d303133d42c3d25f5af45d12c52ce543ab6dcaef3b6f637d198784b1029"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_modes.py",
+    "bytes": 2246,
+    "sha256": "7224fc7329f22a3ed874d6b0b576a428c7834a8eb3084e5789db15441f62fcfd"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_native.py",
+    "bytes": 3544,
+    "sha256": "ceb9580b74ad4bdcdaf228980b5eeb7b077a29c4d2f0d4894ecd272cb833e898"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_route.py",
+    "bytes": 2925,
+    "sha256": "849820a5f4bcdd1c2dd876e67745ffb90d3e96e6344b72095211738ce06c0ff2"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_speech.py",
+    "bytes": 7790,
+    "sha256": "33248899d275ba5604873877e4fbe9e0cba6fa61d79b7d5cc2d16f01712e3d35"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_state.py",
+    "bytes": 1878,
+    "sha256": "9ce879f26e2a379979633638322af48d62c44954e1e552e328fe1fbc25e031cc"
+  },
+  {
+    "path": "current/tests/test_xiaoxin_status_patch.py",
+    "bytes": 7199,
+    "sha256": "44024aead066b851d4bbf229b0c429f4e075082e5f900b2cd3c48e74f6f45589"
+  },
+  {
+    "path": "current/tv/README.md",
+    "bytes": 8133,
+    "sha256": "e8c6dd40381af468ca5af596fd46ab9f8baef86c5f426d47addb22738e4fa6f7"
+  },
+  {
+    "path": "current/tv/acceptance_chat.py",
+    "bytes": 4319,
+    "sha256": "fb13a6505d2967a2f9909eff02baf0d1eae3d21ef0356fbad71c3bc455e9a9c9"
+  },
+  {
+    "path": "current/tv/acceptance_protocol.py",
+    "bytes": 2622,
+    "sha256": "60f439e22dbd50d999e53e32634e1717e937d2ad88f7facab2c50c1b8bbb30b9"
+  },
+  {
+    "path": "current/tv/android/AndroidManifest.xml",
+    "bytes": 1427,
+    "sha256": "40e1605da93e0f1637b174764f11d6cce4974f8bd49453ecc2de68cbaf5fd61e"
+  },
+  {
+    "path": "current/tv/android/build.sh",
+    "bytes": 1560,
+    "sha256": "688b96e4498eb13624f0d40f566ac264126c7cfb21d1d45e46f31b7a8051bf5c"
+  },
+  {
+    "path": "current/tv/android/res/drawable-nodpi/card.jpg",
+    "bytes": 28916,
+    "sha256": "a89c459d3bc2740e24e1ad41d50426cd4a228f8a6b44d424c50f98e2b629ecb6"
+  },
+  {
+    "path": "current/tv/android/res/raw/sample.m4a",
+    "bytes": 20424,
+    "sha256": "d2c4701baef3fe74587614ef1f8e3cfa8b21f3935fd64266c4c0b955c7d8c487"
+  },
+  {
+    "path": "current/tv/android/src/DeckCursor.java",
+    "bytes": 888,
+    "sha256": "b2d5ef72ef433d2d6840c2972159c93ff50b8cf6304761662ee5860827e98275"
+  },
+  {
+    "path": "current/tv/android/src/Direct.java",
+    "bytes": 21980,
+    "sha256": "3187900a9f9ce19b69ca16a6b44e944becb1f32950bae9dc76bf5ed31ae1654f"
+  },
+  {
+    "path": "current/tv/android/src/FamilyContent.java",
+    "bytes": 18443,
+    "sha256": "8d4180cfbb8c33285c07243e37a2e2170ac226517c391b4f23b6534cdbc0c9b4"
+  },
+  {
+    "path": "current/tv/android/src/HomeDefaults.java",
+    "bytes": 812,
+    "sha256": "49b232550b712a080c306c8d4b8b1b6f43889e6cd0170083816554963137abf4"
+  },
+  {
+    "path": "current/tv/android/src/PictureLoader.java",
+    "bytes": 4051,
+    "sha256": "27a6f525a1de09181840acc3327878a12ffb82ede0095592b56a3309858b2e9d"
+  },
+  {
+    "path": "current/tv/android/src/PlaybackState.java",
+    "bytes": 1434,
+    "sha256": "d5f0ff1fbeb82ccd77fc6d3fdbbe472a345b04c37f3c685f299cdfbc8e229aef"
+  },
+  {
+    "path": "current/tv/android/src/ReceiverService.java",
+    "bytes": 5994,
+    "sha256": "34174192d85f23721b16cf56ce0951ed17c00fa5285e7c53dba7498987b03f2f"
+  },
+  {
+    "path": "current/tv/android/src/Screen.java",
+    "bytes": 24098,
+    "sha256": "21682fb2bc35de109722d489672efa722581ea8bbeb05eb8f2b13b3fd4d4086f"
+  },
+  {
+    "path": "current/tv/android/src/VideoSession.java",
+    "bytes": 16787,
+    "sha256": "9eb1280be7b80481a86a8f3a3455345b88a6ce58827b6b8867ccbd59af9d2474"
+  },
+  {
+    "path": "current/tv/android/tests/FamilyStateTest.java",
+    "bytes": 1787,
+    "sha256": "c38571a9380c751f8bb96c21cda7786352dc3c815ad3b1cb8c2b0932b9a1c072"
+  },
+  {
+    "path": "current/tv/build_acceptance_prompts.py",
+    "bytes": 5353,
+    "sha256": "631dafd09a82a71198854119b37655e28251399997c1a399f54138b339c17580"
+  },
+  {
+    "path": "current/tv/check.sh",
+    "bytes": 480,
+    "sha256": "8f70b061c5d37f13bb6bc18270614b4199ba5723f424223c2ad7b7e5e36b66e7"
+  },
+  {
+    "path": "current/tv/direct/capabilities.json",
+    "bytes": 11485,
+    "sha256": "8c445857dcf87ba2a11c07f4f4c6773f5290ddb4fb759d8cbedaff2f37689011"
+  },
+  {
+    "path": "current/tv/direct/chat.go",
+    "bytes": 6012,
+    "sha256": "3d9c15fa41b02353fb59692e396bbec13186434184ec910a51b716a1bb3921e0"
+  },
+  {
+    "path": "current/tv/direct/cli_chat.go",
+    "bytes": 3537,
+    "sha256": "93acf0e63f7f733b7baa8723f4ea2dab57df7943c054dfd15be8db3882acd627"
+  },
+  {
+    "path": "current/tv/direct/family.go",
+    "bytes": 1082,
+    "sha256": "6ce9c4ca4227af1343efb3b417a55976cb8745dbd9ca84fefc0198f45958bc34"
+  },
+  {
+    "path": "current/tv/direct/gateway.go",
+    "bytes": 2311,
+    "sha256": "770d8866fdbe8a78eb86db3fe4cfbda9e0f1c4742a5a1a76bc35c9344f3995d7"
+  },
+  {
+    "path": "current/tv/direct/gateway_live_test.go",
+    "bytes": 1078,
+    "sha256": "8c23a444a0d670cc0a4361bcb09eef12c166dbd803d5c2ddd484e28fef989f06"
+  },
+  {
+    "path": "current/tv/direct/gateway_test.go",
+    "bytes": 1689,
+    "sha256": "8485c60c2fb14074e687acf03c5384b9a75707746cb089eed4558a73b0419a14"
+  },
+  {
+    "path": "current/tv/direct/go.mod",
+    "bytes": 237,
+    "sha256": "ffb36ce0d1904007143e2908c64633a964002d81a9334a08adee7f137c19b0d0"
+  },
+  {
+    "path": "current/tv/direct/go.sum",
+    "bytes": 1796,
+    "sha256": "9f49e08f943d388d2a5494052f260bb4c93865d08d5e3b768af616170c73e63b"
+  },
+  {
+    "path": "current/tv/direct/image.go",
+    "bytes": 3155,
+    "sha256": "6e896e21d041a7bc1e888c08334f2cb0ccb0bad4c56548d848a7f8a2bef36cae"
+  },
+  {
+    "path": "current/tv/direct/image_test.go",
+    "bytes": 1295,
+    "sha256": "397f807735fbbebb4ed24fed8d625f47c94177064574648321df724d66fb2468"
+  },
+  {
+    "path": "current/tv/direct/main.go",
+    "bytes": 11102,
+    "sha256": "f44ead05d20fa5ba826d4e7a752d3ecf705529af6aedf487789283c06ae44323"
+  },
+  {
+    "path": "current/tv/direct/wire.go",
+    "bytes": 7782,
+    "sha256": "0f4f8bdd31c67c6bbe8e3e0c533ad074d39ae9a9acd8834f562b463c47d53983"
+  },
+  {
+    "path": "current/tv/enroll_living_room.py",
+    "bytes": 2464,
+    "sha256": "c2401e6930c0575ec68e026f3b0fd82f0e4a4a77da45d5aea5323a6df766d69d"
+  },
+  {
+    "path": "current/tv/prepare_living_room.py",
+    "bytes": 9227,
+    "sha256": "a9db4a5d54eabf5982889d5556bd17f71feda10d085d03d2eea4d2950fe9a902"
+  },
+  {
+    "path": "current/tv/provision.py",
+    "bytes": 1364,
+    "sha256": "80dc048bbe791264eff9e5b539b56012c2ccb937fa005e762f32704c966c6eed"
+  },
+  {
+    "path": "current/update_reachy_gadget_remote.py",
+    "bytes": 3645,
+    "sha256": "174ed5b25a24345f53b2b0fcf00c1d87c2b4fd326b485aaa8b2b08db7711132c"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/LICENSE",
+    "bytes": 1074,
+    "sha256": "5a37e5aedfabc086e0fe57d43fde46966e842a2a364c6dd37cd0860d7dcfa467"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/LICENSE-APACHE",
+    "bytes": 11326,
+    "sha256": "0353a8ae950232a70f0379a4b8a10b661b2f3e3a598e9411332fc0d4f98947fa"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/NOTICE",
+    "bytes": 1473,
+    "sha256": "f18fba848bf88a1daf51bfaeb544f0a54f8a030636e1aaa3379e1bed89f80ba4"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/UPSTREAM.json",
+    "bytes": 4431,
+    "sha256": "1e1e35f2c9b6d9b2b8097b9d56c18fb2b3d15fae5b3e21f5d6be6c544c54e909"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/.gitignore",
+    "bytes": 668,
+    "sha256": "b308c908661b3d0a3f919874e9b8b9aa129ffbca85cfb0e993f94a78a576812d"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/LICENSE",
+    "bytes": 1074,
+    "sha256": "5a37e5aedfabc086e0fe57d43fde46966e842a2a364c6dd37cd0860d7dcfa467"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/LICENSE-APACHE",
+    "bytes": 11326,
+    "sha256": "0353a8ae950232a70f0379a4b8a10b661b2f3e3a598e9411332fc0d4f98947fa"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/NOTICE",
+    "bytes": 1002,
+    "sha256": "341e07d5d805ea74c7557dc67e04977d477b854815bb3bf797914e55e89fcc6b"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/README.md",
+    "bytes": 5805,
+    "sha256": "b010e56a398319d0a7884b618d255ee557ada8eccf1e4cc6818d4a3de800192e"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/examples/pebble-ring-bridge.service",
+    "bytes": 1188,
+    "sha256": "b636bb56f2ed2cb42dd8ec9f0af17c6a465dbec988352063b6fd4128df44da48"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/examples/pebble_ring_bridge.py",
+    "bytes": 6298,
+    "sha256": "ca46d80b9f58ff6bbf1bd4d9c2e3ed732bdb9718719733f4df444bcb78dd2332"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/install.sh",
+    "bytes": 16886,
+    "sha256": "10fc8cb15ae3f92ba0ae68fd9fe7cd6aa1248871bf018ea10f8464f2c8f3a913"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/pyproject.toml",
+    "bytes": 1408,
+    "sha256": "b23294597f1760d6764f219e2588e93a379fd3e50ccecdceaed2435e2f3be5ea"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/__init__.py",
+    "bytes": 647,
+    "sha256": "ca05f6c0625ebfb00053734dcaef8cbf00a4c499e962e6e8346c0aa9a2a3d6a9"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/__main__.py",
+    "bytes": 662,
+    "sha256": "ee713b82db9891442418aa4f8673883def422ae2f52afd86ac1f8f80d4c12c9b"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/ble_framing.py",
+    "bytes": 2987,
+    "sha256": "b788a4f1f5362a9dae2d2718f976f27d52508924015cb0c46e09be5efc780222"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/ble_server.py",
+    "bytes": 13380,
+    "sha256": "c2e22721924a2ed8d4561025abe68bb4b14476cdbc870224a43ca63ed184e80b"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/ble_setup.py",
+    "bytes": 12906,
+    "sha256": "745ce01dd68fa126579fa343c6c8b792400f4b1386ef32c1ca899bdefb6f014b"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/cli.py",
+    "bytes": 8699,
+    "sha256": "fcccd24102eaf6f47d4b6c541d8668440bcf1bd25b0c4d037b37f48ee015e1cd"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/config.py",
+    "bytes": 3468,
+    "sha256": "d115ab13e512bdf1ad139d6cdbce1a14d9099250fe6c9c9a15be8c63f35a595e"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/data/impogadget.service",
+    "bytes": 1222,
+    "sha256": "f481eb75b6b2effd8f6bb09fb320c747f886f1381f0628a4f649d56976531aca"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/data/requirements.lock",
+    "bytes": 28240,
+    "sha256": "18f5cd301336d1a7a5d87e92264a3ecfc7f195abc582e865f6419f7a68521aee"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/executor.py",
+    "bytes": 12399,
+    "sha256": "0805bf39a874198b0153ba1e481015b17eb098bc4e3dd5a733092f37e8769dbc"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/fileops.py",
+    "bytes": 4932,
+    "sha256": "41f8e721e0d5a8f3dd0d46390df3002e4899e80d6984711540c5fbec9c3310f2"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/identity.py",
+    "bytes": 2538,
+    "sha256": "42c5c4588c36a4340bcddfb345dbadf502311811f55c9189d2e3f0736656b54d"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/impo_api.py",
+    "bytes": 6151,
+    "sha256": "b807dcfc57a32005b2a27a6df666e3c55d243b6d694f4b96ae05c4b01ba446df"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/link_client.py",
+    "bytes": 15619,
+    "sha256": "0ea36512294aaf187a36c61d0f9695e0af064f75706c91b0be86354639704847"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/network.py",
+    "bytes": 4800,
+    "sha256": "2c6e2340b5967aa1d90285f239a10aabe9d6cae928fc5482cbd7044c5e671d95"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/noise/__init__.py",
+    "bytes": 2133,
+    "sha256": "b7d46a042a6cff22cd4a75b114caf3e973073720c1ced9b263123951937246e2"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/noise/_proto.py",
+    "bytes": 5889,
+    "sha256": "dc523508f7363b276d4fde0513a8b5e7ac0bc2f56e736a3bacb2000af91cd8a3"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/noise/envelope.py",
+    "bytes": 15856,
+    "sha256": "fbc8ff41059e2dc2c53fdc4aa42087b12d0e6202d2cb3f27a08603b5c76228ba"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/noise/framing.py",
+    "bytes": 7915,
+    "sha256": "cf4d7e3f8478f917612aaecec80b207a56ba16bc98b4ed39549d56cdc1d3e986"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/noise/noise_xx.py",
+    "bytes": 17379,
+    "sha256": "e90e79cf87f8e44b3b6da095e70dbb1c66bd441eeef753cd1c426acecc7d5157"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/noise/transport.py",
+    "bytes": 8149,
+    "sha256": "1e105c6d81e855d4a53b95a9d697a204bfc5a90748d32520e0e6f2733973821b"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/pairing.py",
+    "bytes": 18462,
+    "sha256": "10b910667445e718c4214bb64cdc9d3f71fbb677468953a091fab7e89ea33c8f"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget/service.py",
+    "bytes": 11080,
+    "sha256": "09648e69c6db57a19fa59237fca82bfb3f28b175fb40c4abeef8f514ba19c4b1"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget.egg-info/PKG-INFO",
+    "bytes": 6265,
+    "sha256": "4c1f7cb753e60eb7c69ddd220d768490b60cdcf74ba0ae970ca3455edb9c374c"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget.egg-info/SOURCES.txt",
+    "bytes": 1225,
+    "sha256": "aa2534a2acc6b2ca81bc3f2737f58242b506456358fee04bd6e5f619a9c625ad"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget.egg-info/dependency_links.txt",
+    "bytes": 1,
+    "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget.egg-info/entry_points.txt",
+    "bytes": 51,
+    "sha256": "5168e77f509a7e68fe559e6a4fb4f84e722573887ac353ef9a3ceb4871c2bb56"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget.egg-info/requires.txt",
+    "bytes": 50,
+    "sha256": "ca7221a27af8a45e8c953f71cd6cada72bf15bc3b64908b5a4e9beaf3fffb80f"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/src/impogadget.egg-info/top_level.txt",
+    "bytes": 11,
+    "sha256": "75ec6934bd479f5d855355892cea436a94b11dffb9492530e754b76fcf428430"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/test_ble_framing.py",
+    "bytes": 2895,
+    "sha256": "fb8cafbcdb077cf196b62af40799326ac554f339b9d2e6a9f4261f5796b4b507"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/test_ble_setup.py",
+    "bytes": 10170,
+    "sha256": "81c77afb605e55ed34dc882f43a404ae00fb7db79e48f74acefefa5bc9f79711"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/test_config.py",
+    "bytes": 2381,
+    "sha256": "39c6380ff05500cae34d08ab4af09cdc5235f9f018411702346f766959ad598d"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/test_executor.py",
+    "bytes": 8360,
+    "sha256": "beeaa1f0f0da5ad33d27956e0aa0e446256f2a5fb4c8f0249a6905c40f8dccfa"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/test_identity.py",
+    "bytes": 1629,
+    "sha256": "2b9773a5ec9e2ed527be4f4d754198901285421fdc316eeffad69999594f5e82"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/test_impo_api.py",
+    "bytes": 2207,
+    "sha256": "7d18e9b7b9ed1decac20689dd3f682d22cb2259115fad467e5fae99b4dd573fb"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/test_link_client.py",
+    "bytes": 10940,
+    "sha256": "2905937bde15e34f6963ccf3a271f190be96cefaada9c1da87a233bcc05affc4"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/test_network.py",
+    "bytes": 6764,
+    "sha256": "6cb369b39c0ff264e89bec870351a81b906b33d0dfaa9a35affcee0eed0f1946"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/test_pairing.py",
+    "bytes": 15352,
+    "sha256": "9fa106242889f107a7354bc3399bd322730a8b213f315f96a86b0dd4ea8048a3"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/test_pebble_ring_bridge.py",
+    "bytes": 4224,
+    "sha256": "d56173a01887557e13ee8e113403f5af989d0cc735cb5cb3129b9741f7c2acaf"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/test_service.py",
+    "bytes": 6307,
+    "sha256": "fd61722fe6eead5f381efefdc001d90586b2d4a833ddabcf37102df5a30e1e9e"
+  },
+  {
+    "path": "current/vendor/impo_gadget_sdk/linux/tests/vectors/link_pairing_v5.json",
+    "bytes": 7920,
+    "sha256": "4fac87ed05ad0c9a76c198a92b95bb0c2a478629e2c986aad8231480841fa12c"
+  },
+  {
+    "path": "current/vendor/xiaoweisoul/SOURCES.json",
+    "bytes": 325,
+    "sha256": "03f77c18f2ffd9db9a453111c1d752ca9f740d1111321155ad3a1acd1d21e16b"
+  },
+  {
+    "path": "current/vendor/xiaoweisoul/xiaowei_token_broker.py",
+    "bytes": 7902,
+    "sha256": "f2c59e3c615d83fb5ba2aee062313a3a2917811c0c9cb17f1ef147e2f732e562"
+  },
+  {
+    "path": "current/watch_sensor_remote.py",
+    "bytes": 15290,
+    "sha256": "13b43820f299cae33e3a5c0c986d2c27fd8a1b501df3e92a379bf8777730e0a1"
+  },
+  {
+    "path": "current/x6/.gitignore",
+    "bytes": 163,
+    "sha256": "92a766110318dfeeceef4b27b1834948b8423e273cfc1ab8774bf616c411f904"
+  },
+  {
+    "path": "current/x6/README.md",
+    "bytes": 11652,
+    "sha256": "ac31d44359d06b8b125202d57787e3fe83e4d776288ba9621881e12c66dc605d"
+  },
+  {
+    "path": "current/x6/X6-CODEX.md",
+    "bytes": 13054,
+    "sha256": "bd8cb608876220ab0c5761a6ec5c38fff73fcf8711824cad16df76bd35b6e969"
+  },
+  {
+    "path": "current/x6/app/src/main/AndroidManifest.xml",
+    "bytes": 1426,
+    "sha256": "4905ec5905b30338945785884f1c808017e26ab859f8d387b8ed3b1ac5af34c1"
+  },
+  {
+    "path": "current/x6/app/src/main/java/app/x6/screen/ScreenActivity.java",
+    "bytes": 8489,
+    "sha256": "10862d1f77e1aeaf31adc23f545eb63e050db372848d0f583214db48abe8ef08"
+  },
+  {
+    "path": "current/x6/app/src/main/res/drawable-nodpi/screen_banner.png",
+    "bytes": 6985,
+    "sha256": "a2168c1182837a67f80da467b0e34500dbc84724a21b4815154e4f81b737809b"
+  },
+  {
+    "path": "current/x6/app/src/main/res/drawable-nodpi/screen_icon.png",
+    "bytes": 4831,
+    "sha256": "552907ae23bbb939bc54957e9e939cdb345e11f6b6576a2e69f5cce3592089a9"
+  },
+  {
+    "path": "current/x6/build-api19.sh",
+    "bytes": 4326,
+    "sha256": "eb30af4834ab2e6a79271c9cf09539bcab7a2867d944e45863ff757e935f112d"
+  },
+  {
+    "path": "current/x6/build-gadget.sh",
+    "bytes": 4235,
+    "sha256": "adf35b7ed150b32f98bff8890f91ab687033f945853dd868706fba360f3c9b75"
+  },
+  {
+    "path": "current/x6/build-local.sh",
+    "bytes": 5224,
+    "sha256": "a8135f3f9ec90bd3436925c7d31700db8cc06bc6a4a988b4f7a66e59bdacaf7e"
+  },
+  {
+    "path": "current/x6/display/direct/capabilities.json",
+    "bytes": 11317,
+    "sha256": "e18bf883b95829b008bb595b0b7506210f4d20c3372cf8a32de8dde9b6bfc9c8"
+  },
+  {
+    "path": "current/x6/display/direct/chat.go",
+    "bytes": 6012,
+    "sha256": "3d9c15fa41b02353fb59692e396bbec13186434184ec910a51b716a1bb3921e0"
+  },
+  {
+    "path": "current/x6/display/direct/cli_chat.go",
+    "bytes": 3537,
+    "sha256": "93acf0e63f7f733b7baa8723f4ea2dab57df7943c054dfd15be8db3882acd627"
+  },
+  {
+    "path": "current/x6/display/direct/family.go",
+    "bytes": 1082,
+    "sha256": "6ce9c4ca4227af1343efb3b417a55976cb8745dbd9ca84fefc0198f45958bc34"
+  },
+  {
+    "path": "current/x6/display/direct/gateway.go",
+    "bytes": 2311,
+    "sha256": "770d8866fdbe8a78eb86db3fe4cfbda9e0f1c4742a5a1a76bc35c9344f3995d7"
+  },
+  {
+    "path": "current/x6/display/direct/gateway_live_test.go",
+    "bytes": 1078,
+    "sha256": "8c23a444a0d670cc0a4361bcb09eef12c166dbd803d5c2ddd484e28fef989f06"
+  },
+  {
+    "path": "current/x6/display/direct/gateway_test.go",
+    "bytes": 1689,
+    "sha256": "8485c60c2fb14074e687acf03c5384b9a75707746cb089eed4558a73b0419a14"
+  },
+  {
+    "path": "current/x6/display/direct/go.mod",
+    "bytes": 237,
+    "sha256": "ffb36ce0d1904007143e2908c64633a964002d81a9334a08adee7f137c19b0d0"
+  },
+  {
+    "path": "current/x6/display/direct/go.sum",
+    "bytes": 1796,
+    "sha256": "9f49e08f943d388d2a5494052f260bb4c93865d08d5e3b768af616170c73e63b"
+  },
+  {
+    "path": "current/x6/display/direct/image.go",
+    "bytes": 3155,
+    "sha256": "6e896e21d041a7bc1e888c08334f2cb0ccb0bad4c56548d848a7f8a2bef36cae"
+  },
+  {
+    "path": "current/x6/display/direct/image_test.go",
+    "bytes": 1295,
+    "sha256": "397f807735fbbebb4ed24fed8d625f47c94177064574648321df724d66fb2468"
+  },
+  {
+    "path": "current/x6/display/direct/main.go",
+    "bytes": 11344,
+    "sha256": "82e3ea25b4e123ad13b088cc6d19740ad8ef0359661fa18b4bdcf1b8ef5eb269"
+  },
+  {
+    "path": "current/x6/display/direct/wire.go",
+    "bytes": 7782,
+    "sha256": "0f4f8bdd31c67c6bbe8e3e0c533ad074d39ae9a9acd8834f562b463c47d53983"
+  },
+  {
+    "path": "current/x6/display/direct/x6-capabilities.json",
+    "bytes": 18878,
+    "sha256": "e36583ebbc0d18b9882024c9599ecfa2f7d3c839630b0353a78872aec72cb257"
+  },
+  {
+    "path": "current/x6/display/direct/x6_description.go",
+    "bytes": 1252,
+    "sha256": "2e5591db11686172bce9a3675546389142b5fa861eeae50f4851516dd9481b3d"
+  },
+  {
+    "path": "current/x6/display/direct/x6_description_test.go",
+    "bytes": 1191,
+    "sha256": "20ff7e86defab64fad30a5500c4bc6d4631a320f6525cf689d3e80f1765d7260"
+  },
+  {
+    "path": "current/x6/display/java/cn/itoy/impo/tv/DeckCursor.java",
+    "bytes": 888,
+    "sha256": "b2d5ef72ef433d2d6840c2972159c93ff50b8cf6304761662ee5860827e98275"
+  },
+  {
+    "path": "current/x6/display/java/cn/itoy/impo/tv/Direct.java",
+    "bytes": 23859,
+    "sha256": "5764e01a5b5899e528b915c74b090bf32db57276ccf455b3b394a3774043f370"
+  },
+  {
+    "path": "current/x6/display/java/cn/itoy/impo/tv/FamilyContent.java",
+    "bytes": 18443,
+    "sha256": "8d4180cfbb8c33285c07243e37a2e2170ac226517c391b4f23b6534cdbc0c9b4"
+  },
+  {
+    "path": "current/x6/display/java/cn/itoy/impo/tv/HomeDefaults.java",
+    "bytes": 812,
+    "sha256": "49b232550b712a080c306c8d4b8b1b6f43889e6cd0170083816554963137abf4"
+  },
+  {
+    "path": "current/x6/display/java/cn/itoy/impo/tv/PictureLoader.java",
+    "bytes": 4051,
+    "sha256": "27a6f525a1de09181840acc3327878a12ffb82ede0095592b56a3309858b2e9d"
+  },
+  {
+    "path": "current/x6/display/java/cn/itoy/impo/tv/PlaybackState.java",
+    "bytes": 1434,
+    "sha256": "d5f0ff1fbeb82ccd77fc6d3fdbbe472a345b04c37f3c685f299cdfbc8e229aef"
+  },
+  {
+    "path": "current/x6/display/java/cn/itoy/impo/tv/ReceiverService.java",
+    "bytes": 6470,
+    "sha256": "ad404a577c780360dc23acb4345b5a775d371a5464d706ddcb39af87c4c69cae"
+  },
+  {
+    "path": "current/x6/display/java/cn/itoy/impo/tv/Screen.java",
+    "bytes": 26212,
+    "sha256": "5bc7420dbeab176f8ecb0dfa49792b52ab036c82808729bf07e0031dce31bf02"
+  },
+  {
+    "path": "current/x6/display/java/cn/itoy/impo/tv/SubtitleController.java",
+    "bytes": 7418,
+    "sha256": "da426959fdae6f2b9278e71f1d8ec98530c80ed4b24bf11270f2a84bef537deb"
+  },
+  {
+    "path": "current/x6/display/java/cn/itoy/impo/tv/SubtitlePages.java",
+    "bytes": 1288,
+    "sha256": "14f98ec2550c5d2c44875b6671af0d5c65fcdf808208ae019afb91bf5ed7a2e3"
+  },
+  {
+    "path": "current/x6/display/java/cn/itoy/impo/tv/VideoSession.java",
+    "bytes": 13534,
+    "sha256": "32ecb32764a5b5483d6c8dff23afefaa19059934d7004ebe3e19df10a6f79efa"
+  },
+  {
+    "path": "current/x6/display/source-baseline.json",
+    "bytes": 1974,
+    "sha256": "5f335cebeebf0bdf9bba48cd2323787d86272898498474418208c085c3b631c5"
+  },
+  {
+    "path": "current/x6/display/tests/SubtitlePagesTest.java",
+    "bytes": 1438,
+    "sha256": "6a8bf550c28e739d0e6c3adddd57533c97a1940d840f68d8a135b7d8723c9d8b"
+  },
+  {
+    "path": "current/x6/dist/SHA256SUMS.txt",
+    "bytes": 421,
+    "sha256": "ab4f0203049d3ad162faad0195f67e86e0a86cb41ba0eb3d55829f23e93aae72"
+  },
+  {
+    "path": "current/x6/gadget/build.gradle",
+    "bytes": 1413,
+    "sha256": "260b911d63b49134e241ee98121c00f9252a3480053f810059dd225121cf360a"
+  },
+  {
+    "path": "current/x6/gadget/settings.gradle",
+    "bytes": 249,
+    "sha256": "6549b9542c49fc5fc00731fe34ed8a0bcbf1863eaca354920b997a15536816aa"
+  },
+  {
+    "path": "current/x6/gadget/src/main/AndroidManifest.xml",
+    "bytes": 1653,
+    "sha256": "f93ad10fd5f92cb8fba68f5e250143203a5ad30f134381bfa4ef69a483196797"
+  },
+  {
+    "path": "current/x6/gadget/src/main/java/app/x6/gadget/DisplayUpgrade.java",
+    "bytes": 1076,
+    "sha256": "e558127842ad0fd738ad1ceb004f3aa6e50dbf7b2c765f399c700c70e3b4e57f"
+  },
+  {
+    "path": "current/x6/gadget/src/main/java/app/x6/gadget/GadgetActivity.java",
+    "bytes": 22243,
+    "sha256": "7978df2f4935f5bc01a62e374d72f19b43d29e884fc18fcd36bbf66395819a9a"
+  },
+  {
+    "path": "current/x6/gadget/src/main/java/app/x6/gadget/PairingFiles.java",
+    "bytes": 3223,
+    "sha256": "09913bc597a0723f903bed004ceb21af1ac99a29c08f860fbf2d0f6e12a83569"
+  },
+  {
+    "path": "current/x6/gadget/src/main/java/app/x6/gadget/PairingMigration.java",
+    "bytes": 2042,
+    "sha256": "23dcb32c9b7b0fcfdb1047da8f03435433aaf7af9838e4749b602f89a5bb3f57"
+  },
+  {
+    "path": "current/x6/gadget/src/main/java/app/x6/gadget/PairingRadio.java",
+    "bytes": 13013,
+    "sha256": "73331b640aaf8b52f4c6d7f15e2388d3424a46ce305a85a797619b1750d938db"
+  },
+  {
+    "path": "current/x6/gadget/src/main/java/app/x6/gadget/UsbPairingPicker.java",
+    "bytes": 4634,
+    "sha256": "c514a65665c732da010c019bd0b22f4e20b49a14c506d6ad5408d78af6af65ee"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/__init__.py",
+    "bytes": 647,
+    "sha256": "ca05f6c0625ebfb00053734dcaef8cbf00a4c499e962e6e8346c0aa9a2a3d6a9"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/ble_framing.py",
+    "bytes": 2987,
+    "sha256": "b788a4f1f5362a9dae2d2718f976f27d52508924015cb0c46e09be5efc780222"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/ble_setup.py",
+    "bytes": 12906,
+    "sha256": "745ce01dd68fa126579fa343c6c8b792400f4b1386ef32c1ca899bdefb6f014b"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/config.py",
+    "bytes": 3468,
+    "sha256": "d115ab13e512bdf1ad139d6cdbce1a14d9099250fe6c9c9a15be8c63f35a595e"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/identity.py",
+    "bytes": 2538,
+    "sha256": "42c5c4588c36a4340bcddfb345dbadf502311811f55c9189d2e3f0736656b54d"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/impo_api.py",
+    "bytes": 6151,
+    "sha256": "b807dcfc57a32005b2a27a6df666e3c55d243b6d694f4b96ae05c4b01ba446df"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/link_client.py",
+    "bytes": 15619,
+    "sha256": "0ea36512294aaf187a36c61d0f9695e0af064f75706c91b0be86354639704847"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/noise/__init__.py",
+    "bytes": 2133,
+    "sha256": "b7d46a042a6cff22cd4a75b114caf3e973073720c1ced9b263123951937246e2"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/noise/_proto.py",
+    "bytes": 5889,
+    "sha256": "dc523508f7363b276d4fde0513a8b5e7ac0bc2f56e736a3bacb2000af91cd8a3"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/noise/envelope.py",
+    "bytes": 15856,
+    "sha256": "fbc8ff41059e2dc2c53fdc4aa42087b12d0e6202d2cb3f27a08603b5c76228ba"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/noise/framing.py",
+    "bytes": 7915,
+    "sha256": "cf4d7e3f8478f917612aaecec80b207a56ba16bc98b4ed39549d56cdc1d3e986"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/noise/noise_xx.py",
+    "bytes": 17379,
+    "sha256": "e90e79cf87f8e44b3b6da095e70dbb1c66bd441eeef753cd1c426acecc7d5157"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/noise/transport.py",
+    "bytes": 8149,
+    "sha256": "1e105c6d81e855d4a53b95a9d697a204bfc5a90748d32520e0e6f2733973821b"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/impogadget/pairing.py",
+    "bytes": 18462,
+    "sha256": "10b910667445e718c4214bb64cdc9d3f71fbb677468953a091fab7e89ea33c8f"
+  },
+  {
+    "path": "current/x6/gadget/src/main/python/x6_gadget.py",
+    "bytes": 23256,
+    "sha256": "bdbdec19bb1b6ad8d03b0d5306d4be251fcb6421c3a34b35890d096adbf96433"
+  },
+  {
+    "path": "current/x6/gadget/src/main/res/drawable-nodpi/screen_banner.png",
+    "bytes": 6985,
+    "sha256": "a2168c1182837a67f80da467b0e34500dbc84724a21b4815154e4f81b737809b"
+  },
+  {
+    "path": "current/x6/gadget/src/main/res/drawable-nodpi/screen_icon.png",
+    "bytes": 4831,
+    "sha256": "552907ae23bbb939bc54957e9e939cdb345e11f6b6576a2e69f5cce3592089a9"
+  },
+  {
+    "path": "current/x6/legacy/build.gradle",
+    "bytes": 2854,
+    "sha256": "9063508e84b9b2c5fce38fef501767944f8a62561ed20864bbd3f003b477899e"
+  },
+  {
+    "path": "current/x6/legacy/local.properties",
+    "bytes": 39,
+    "sha256": "16b80e230f9a1b5b3c594d94c94b02f7697f9cb0ce9eb5ad497d50933787e6ea"
+  },
+  {
+    "path": "current/x6/legacy/settings.gradle",
+    "bytes": 249,
+    "sha256": "f0f430092bb54496ad0ac9d6111c14a180e34756e5a827db411adb0c979fc283"
+  },
+  {
+    "path": "current/x6/legacy/src/main/AndroidManifest.xml",
+    "bytes": 2198,
+    "sha256": "c5e84f7bed8db0a1850b21cbc6bb0c14e4a86354eb4a983f3ff11f583f57b479"
+  },
+  {
+    "path": "current/x6/legacy/src/main/assets/x6-ca.pem",
+    "bytes": 270954,
+    "sha256": "4f3975ff30abbf35443b486064ae8bcb41dff707ffdf576c76d292fb458aa0a9"
+  },
+  {
+    "path": "current/x6/legacy/src/main/java/app/x6/gadget/LegacyRadio.java",
+    "bytes": 589,
+    "sha256": "68716f06a2e1f9b0b04cbbc743f55b9455a5def80fe524c5707425c6b3beee81"
+  },
+  {
+    "path": "current/x6/tests/java/app/x6/gadget/PairingFilesTest.java",
+    "bytes": 2383,
+    "sha256": "e5ffabcde2b7e300cce86d5affab7d48b33b1fd3a6510d772c54a36e85c58816"
+  },
+  {
+    "path": "current/x6/tests/java/app/x6/gadget/PairingMigrationTest.java",
+    "bytes": 2242,
+    "sha256": "60b930f9ed44dbca1184d5e5883bb5ab87fdd6801baf270481cf16cfdadac85a"
+  },
+  {
+    "path": "current/x6/tests/test_cli_roundtrip.py",
+    "bytes": 3035,
+    "sha256": "721e936e039c58b7cd900486b7674489a9907177011bff26a8b1e9edc7f99e64"
+  },
+  {
+    "path": "current/x6/tests/test_gateway_route.py",
+    "bytes": 2228,
+    "sha256": "48c30c38d6f328463a57f7919b0c4d3d19204078df4c5ef8c32a2acc899fea2f"
+  },
+  {
+    "path": "current/x6/tests/test_x6_gadget.py",
+    "bytes": 13921,
+    "sha256": "32132fd008985a0f028813911e70bc607d31b87741be677af6986e545ecf8a8e"
+  },
+  {
+    "path": "current/x6/tests/upstream/test_ble_setup.py",
+    "bytes": 10170,
+    "sha256": "81c77afb605e55ed34dc882f43a404ae00fb7db79e48f74acefefa5bc9f79711"
+  },
+  {
+    "path": "current/x6/tests/upstream/test_link_client.py",
+    "bytes": 10940,
+    "sha256": "2905937bde15e34f6963ccf3a271f190be96cefaada9c1da87a233bcc05affc4"
+  },
+  {
+    "path": "current/x6/tests/upstream/test_pairing.py",
+    "bytes": 15352,
+    "sha256": "9fa106242889f107a7354bc3399bd322730a8b213f315f96a86b0dd4ea8048a3"
+  },
+  {
+    "path": "current/x6/tests/upstream/vectors/link_pairing_v5.json",
+    "bytes": 7920,
+    "sha256": "4fac87ed05ad0c9a76c198a92b95bb0c2a478629e2c986aad8231480841fa12c"
+  },
+  {
+    "path": "current/x6/third-party/impo/LICENSE",
+    "bytes": 1074,
+    "sha256": "5a37e5aedfabc086e0fe57d43fde46966e842a2a364c6dd37cd0860d7dcfa467"
+  },
+  {
+    "path": "current/x6/third-party/impo/LICENSE-APACHE",
+    "bytes": 11326,
+    "sha256": "0353a8ae950232a70f0379a4b8a10b661b2f3e3a598e9411332fc0d4f98947fa"
+  },
+  {
+    "path": "current/x6/third-party/impo/NOTICE",
+    "bytes": 1473,
+    "sha256": "f18fba848bf88a1daf51bfaeb544f0a54f8a030636e1aaa3379e1bed89f80ba4"
+  },
+  {
+    "path": "current/x6/tools/LICENSE",
+    "bytes": 1061,
+    "sha256": "83288d0d9aef586044ed13449c391f8bd302935db7761356df7b660ec7809057"
+  },
+  {
+    "path": "current/x6/tools/impo.py",
+    "bytes": 11793,
+    "sha256": "863cb64cf80d2f70ef794a2e034a04919100911ecc79304b7e1e516c34ae04a5"
+  },
+  {
+    "path": "current/deploy/ha/custom_components/impo_tuya/person_weights.npz",
+    "bytes": 251830,
+    "sha256": "aa421fdbb4f8f180809367c14f1706185449b8e02b25b8e8a38da318d5ae50ae"
+  },
+  {
+    "path": "docs/DEVICE_REPOSITORIES_20261214.md",
+    "bytes": 4965,
+    "sha256": "49e6539bfa8a6d73d6a298c7fad1fee5b89f03cba7b54d9147ffd90e24383f6d"
+  }
+]

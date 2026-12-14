@@ -1,0 +1,334 @@
+--- a/dance.py
++++ b/dance.py
+@@ -2,15 +2,21 @@
+ 
+ import asyncio
+ import logging
++import time
++import uuid
+ 
+ import numpy as np
+ from scipy.spatial.transform import Rotation, Slerp
++
++from .reachy_dance_catalogue import PHRASES, PHRASE_SECONDS, SHOWS, STAGE_BPM, catalogue
+ 
+ logger = logging.getLogger(__name__)
+ 
+ # Start with smooth moves; each complete trajectory is still checked by IK.
+ ROUTINES = ("routine", "routine_gentle", "routine_playful")
+ MOVES = ("pendulum_swing", "head_tilt_roll", "side_to_side_sway")
++AVAILABLE = (*ROUTINES, *MOVES, *SHOWS)
++PREPARABLES = (*ROUTINES, *MOVES, *PHRASES)
+ 
+ 
+ class DanceRoutine:
+@@ -43,6 +49,7 @@
+                 "head_tilt_roll",
+                 "side_to_side_sway",
+             ),
++            **PHRASES,
+         }.get(selected, (selected,))
+         self.segments = []
+         self.duration = 0.0
+@@ -50,11 +57,17 @@
+         previous = neutral
+         for name in names:
+             clip = factory(name)
+-            clip.default_bpm = 60
++            clip.default_bpm = STAGE_BPM if selected in PHRASES else 60
+             self._append(1.0, self._blend(previous, clip.evaluate(0)))
+             self._append(float(clip.duration), clip.evaluate)
+             previous = clip.evaluate(clip.duration)
+         self._append(1.0, self._blend(previous, neutral))
++        if selected in PHRASES:
++            remaining = PHRASE_SECONDS - self.duration
++            if remaining < -1e-6:
++                raise ValueError("Stage phrase exceeds its complete time slot")
++            if remaining > 1e-6:
++                self._append(remaining, lambda _t: neutral)
+ 
+     def _append(self, duration, evaluate):
+         self.segments.append((self.duration, duration, evaluate))
+@@ -95,7 +108,8 @@
+         self.task = None
+         self.warmup_task = None
+         self._started = asyncio.Event()
+-        self.status = {"state": "idle", "available_moves": [*ROUTINES, *MOVES]}
++        self.status = {"state": "idle", "available_moves": list(AVAILABLE),
++                       "programmes": catalogue()}
+ 
+     def start_warmup(self):
+         if self.warmup_task is None:
+@@ -135,9 +149,13 @@
+         if self.task and not self.task.done():
+             return {"status": "error", "error": "Dance already running; stop it first"}
+         name = args.get("name") or args.get("move", "random")
++        if not isinstance(name, str):
++            return {"status": "error", "error": "Invalid dance name"}
+         repeat = args.get("repeat", 1)
+         if type(repeat) is not int or not 1 <= repeat <= 3:
+             return {"status": "error", "error": "Invalid repeat"}
++        if name in SHOWS and repeat != 1:
++            return {"status": "error", "error": "Long dance programmes run once; repeat must be 1"}
+         item = None
+         try:
+             if hasattr(self.caps, "scenes"):
+@@ -147,29 +165,40 @@
+                     try:
+                         item = self.caps.scenes.choose("dance", name)
+                     except ValueError:
+-                        if name not in (*MOVES, *ROUTINES):
++                        if name not in AVAILABLE:
+                             raise
+             if item:
+                 name = item.get("dance", item["id"])
+             if item and "document" in item:
+-                clip = item["document"]
++                clips = [(name, item["document"])]
+             else:
+                 if name == "random":
+                     name = "routine"
+-                if name not in (*MOVES, *ROUTINES):
++                if name not in AVAILABLE:
+                     raise ValueError("Invalid dance")
+-                clip = DanceRoutine(name)
++                if name in SHOWS:
++                    clips = [(part, DanceRoutine(part)) for part in SHOWS[name]["phrases"]]
++                else:
++                    clips = [(name, DanceRoutine(name))]
+         except (ImportError, KeyError, ValueError, OSError) as exc:
+             return {"status": "error", "error": str(exc)}
+         self.status = {
+             "state": "starting",
+             "move": name,
+             "repeat": repeat,
+-            "available_moves": [*ROUTINES, *MOVES],
++            "dance_id": uuid.uuid4().hex,
++            "created_unix_ms": round(time.time() * 1000),
++            "available_moves": list(AVAILABLE),
++            "programmes": catalogue(),
++            "segments_total": len(clips) * repeat,
++            "segments_completed": 0,
++            "nominal_seconds": SHOWS[name]["seconds"] if name in SHOWS else None,
++            "audio_included": False,
+         }
+         self._started = asyncio.Event()
+-        self.task = asyncio.create_task(self._run(clip, name, repeat))
+-        return {"status": "accepted", "move": name, "repeat": repeat}
++        self.task = asyncio.create_task(self._run(clips, name, repeat))
++        return {"status": "accepted", "move": name, "repeat": repeat,
++                "dance_id": self.status["dance_id"]}
+ 
+     async def start_confirmed(self, args, *, timeout=45):
+         await self.stop_warmup()  # Foreground preparation gets the CPU first.
+@@ -202,26 +231,31 @@
+ 
+     def _confirm_started(self):
+         self.status["state"] = "running"
++        self.status.setdefault("started_unix_ms", round(time.time() * 1000))
+         self._started.set()
+         logger.info("DANCE_EXECUTION_STARTED move=%s", self.status.get("move"))
+ 
+-    async def _run(self, clip, name, repeat):
++    async def _run(self, clips, name, repeat):
+         try:
+             async with self.caps.pause_tracking():
+                 for _ in range(repeat):
+-                    if self.caps.posture != "awake" or self.caps._closed:
+-                        self.status["state"] = "cancelled"
+-                        return
+-                    if isinstance(clip, dict):
+-                        result = await self.caps.motion.play_choreography(clip, on_started=self._confirm_started)
+-                    else:
+-                        result = await self.caps.motion.play_recorded(
+-                            clip, name="dance:" + name, sound=False, on_started=self._confirm_started
+-                        )
+-                    self.status["result"] = result
+-                    if result.get("status") != "completed":
+-                        self.status["state"] = result.get("status", "error")
+-                        return
++                    for segment_name, clip in clips:
++                        if self.caps.posture != "awake" or self.caps._closed:
++                            self.status["state"] = "cancelled"
++                            return
++                        self.status.update(active_segment=segment_name,
++                                           segment_index=self.status["segments_completed"] + 1)
++                        if isinstance(clip, dict):
++                            result = await self.caps.motion.play_choreography(clip, on_started=self._confirm_started)
++                        else:
++                            result = await self.caps.motion.play_recorded(
++                                clip, name="dance:" + segment_name, sound=False, on_started=self._confirm_started
++                            )
++                        self.status["result"] = result
++                        if result.get("status") != "completed":
++                            self.status["state"] = result.get("status", "error")
++                            return
++                        self.status["segments_completed"] += 1
+                 self.status["state"] = "completed"
+         except asyncio.CancelledError:
+             self.status["state"] = "cancelled"
+@@ -229,6 +263,7 @@
+         except Exception as exc:  # noqa: BLE001 -- Report asynchronous task failures.
+             self.status.update(state="error", error=str(exc))
+         finally:
++            self.status["finished_unix_ms"] = round(time.time() * 1000)
+             logger.info("DANCE_EXECUTION_TERMINAL move=%s state=%s result=%s error=%s",
+                         name, self.status.get("state"), self.status.get("result"), self.status.get("error"))
+             self.caps.tracking.reset_target()
+--- a/dynamics.py
++++ b/dynamics.py
+@@ -0,0 +1,29 @@
++"""Additional continuity/velocity policy for the new stage phrases only.
++
++These are conservative programme limits, not claimed hardware maximums.
++Raise a distinct exception so IK fallback never bypasses this rejection.
++"""
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++from .reachy_dance_catalogue import PHRASES
++
++
++class StageDynamicsError(RuntimeError):
++    pass
++
++
++def validate(clip, heads, antennas, bodies, hz):
++    if clip.preparation_spec not in PHRASES:
++        return
++    rotations = Rotation.from_matrix(heads[:, :3, :3])
++    angular = np.degrees((rotations[1:] * rotations[:-1].inv()).magnitude()) * hz
++    linear = np.linalg.norm(np.diff(heads[:, :3, 3], axis=0), axis=1) * hz
++    antenna = np.abs(np.degrees(np.diff(antennas, axis=0))) * hz
++    body = np.abs(np.degrees(np.diff(bodies))) * hz
++    values = [angular, linear, antenna, body]
++    limits = [120., .18, 220., 45.]
++    names = ['head_rotation_deg_s', 'translation_m_s', 'antenna_deg_s', 'body_deg_s']
++    for name, values, limit in zip(names, values, limits):
++        if not np.isfinite(values).all() or np.any(values > limit + 1e-7):
++            raise StageDynamicsError('Stage source exceeds programme velocity policy: ' + name)
+--- a/reachy_dance_catalogue.py
++++ b/reachy_dance_catalogue.py
+@@ -0,0 +1,40 @@
++"""Finite stage programmes shared by the IMPO bridge and native dance owner.
++
++Only the native owner interprets these recipes. No hardware or I/O here.
++Every phrase stays within the existing 30-second recording limit.
++"""
++
++PHRASE_SECONDS = 15.0
++STAGE_BPM = 80
++PHRASES = {
++    'stage_pulse': ('head_tilt_roll', 'groovy_sway_and_roll', 'dizzy_spin'),
++    'stage_groove': ('groovy_sway_and_roll', 'dizzy_spin', 'pendulum_swing'),
++    'stage_orbit': ('dizzy_spin', 'head_tilt_roll', 'uh_huh_tilt'),
++    'stage_finale': ('interwoven_spirals', 'groovy_sway_and_roll'),
++}
++SHOWS = {
++    'energy_60': {
++        'name': '活力律动',
++        'seconds': 60,
++        'phrases': ('stage_pulse', 'stage_groove', 'stage_orbit', 'stage_finale'),
++    },
++    'disco_90': {
++        'name': '迪斯科串烧',
++        'seconds': 90,
++        'phrases': ('stage_groove', 'stage_orbit', 'stage_pulse',
++                    'stage_groove', 'stage_pulse', 'stage_finale'),
++    },
++    'showtime_120': {
++        'name': '派对大秀',
++        'seconds': 120,
++        'phrases': ('stage_pulse', 'stage_orbit', 'stage_groove', 'stage_pulse',
++                    'stage_groove', 'stage_orbit', 'stage_pulse', 'stage_finale'),
++    },
++}
++
++
++def catalogue():
++    return [{'id': key, 'name': item['name'], 'nominal_seconds': item['seconds'],
++             'segments': len(item['phrases']), 'bpm': STAGE_BPM,
++             'repeat_max': 1, 'audio_included': False}
++            for key, item in SHOWS.items()]
+--- a/dance_prepare.py
++++ b/dance_prepare.py
+@@ -7,7 +7,7 @@
+ 
+ 
+ def main():
+-    from .dance import MOVES, ROUTINES, DanceRoutine
++    from .dance import PREPARABLES, DanceRoutine
+     from .motion import MotionController
+ 
+     if "--warmup" in sys.argv:
+@@ -15,12 +15,12 @@
+         if hasattr(os, "nice"):
+             os.nice(10)
+         motion = MotionController(None)
+-        for name in (*ROUTINES, *MOVES):
++        for name in PREPARABLES:
+             source_samples(motion, DanceRoutine(name), build=True)
+         print("DANCE_SOURCE_CACHE_READY", flush=True)
+         return
+     data = json.load(sys.stdin)
+-    if data["name"] not in (*ROUTINES, *MOVES):
++    if data["name"] not in PREPARABLES:
+         raise ValueError("Unknown dance")
+     anchor = data["anchor"]
+     if (
+@@ -40,6 +40,9 @@
+     try:
+         prepared = prepare(motion, clip, build=True)
+     except (MotionError, OSError, ValueError):
++        from .reachy_dance_catalogue import PHRASES
++        if data["name"] in PHRASES:
++            raise  # Never bypass stage dynamics checks via a cache fallback.
+         prepared = motion._prepare_recording(clip)
+ 
+     json.dump(
+--- a/dance_cache.py
++++ b/dance_cache.py
+@@ -15,12 +15,13 @@
+ 
+ import numpy as np
+ from scipy.spatial.transform import Rotation
++from .dynamics import validate as validate_stage_dynamics
+ 
+ 
+ @lru_cache(maxsize=1)
+ def fingerprint():
+     digest = hashlib.sha256(b"dance-source-samples-v1")
+-    for name in ("dance.py", "motion.py", "dance_cache.py", "dance_prepare.py"):
++    for name in ("dance.py", "motion.py", "dance_cache.py", "dance_prepare.py", "reachy_dance_catalogue.py", "dynamics.py"):
+         digest.update(Path(__file__).with_name(name).read_bytes())
+     for package in ("numpy", "scipy", "reachy-mini", "reachy-mini-dances-library"):
+         dist = importlib.metadata.distribution(package)
+@@ -74,6 +75,7 @@
+                 for a in (heads, antennas, bodies)
+             ):
+                 raise ValueError("Invalid dance cache samples")
++            validate_stage_dynamics(clip, heads, antennas, bodies, motion.RECORDING_HZ)
+             return heads, antennas, bodies
+         except (OSError, ValueError, KeyError):
+             if not build:
+@@ -96,6 +98,7 @@
+     heads = np.asarray([f.head for f in frames], dtype=np.float64)
+     antennas = np.asarray([f.antennas for f in frames], dtype=np.float64)
+     bodies = np.asarray([f.body_yaw for f in frames], dtype=np.float64)
++    validate_stage_dynamics(clip, heads, antennas, bodies, motion.RECORDING_HZ)
+     checksum = hashlib.sha256(
+         heads.tobytes() + antennas.tobytes() + bodies.tobytes()
+     ).hexdigest()
+--- a/motion.py
++++ b/motion.py
+@@ -1085,7 +1085,9 @@
+                         abs(a - b)
+                         for a, b in zip(stable_antennas, measured["antennas"])
+                     )
+-                    <= 0.5
++                    # Stationary antenna feedback spans about 0.7 deg.
++                    # Match _settled_snapshot; target tolerance remains 7 deg.
++                    <= 1.0
+                 )
+             if still and body_yaw is not None:
+                 still = abs(stable_body - measured["body_yaw"]) <= 0.5

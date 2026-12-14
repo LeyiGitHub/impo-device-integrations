@@ -1,0 +1,27 @@
+{
+  "source": "/Users/wyg/工程/xiaoweisoul/firmware/apps/arcs-mini",
+  "purpose": "Existing Xiaowei standby bridge with post-TLS tick stamping; unchanged protocol and 2000ms command TTL",
+  "sha256": {
+    "network_wakeup.c": "da13c5f91e8ed53a24ac20cc5f2a8377199989275de7c533d86df1ad0ecc6133",
+    "network_wakeup_protocol.h": "24be5ef6a16bddd1f81e5e5a84ea603a27abb6f6fda5995236e1aee3d28735eb",
+    "network_wakeup_clock.h": "2f05e82b2504a74b04938ad62017fdc3ee262d145523c8a4f3a200d9a1c70058"
+  },
+  "candidate": {
+    "chip": "f17c0a1a5628d2ad",
+    "board": "arcs_mini",
+    "bytes": 3478160,
+    "sha256": "8eb52cab1ac62dd9561b71e2e707c17d16465ee03f1a6c68fe90cdaabdb1eebc",
+    "baseline_cp_sha256": "6a4b7b6c0ddbe498e9c1569dcfe60ee19137a00ca2bea2bb956fbee3cf464b6b",
+    "partition": "app",
+    "offset": 6291456,
+    "partition_end": 10485760,
+    "unchanged_ttl_ms": 2000,
+    "stamp_after_verified_tls": true
+  },
+  "validator_test": {
+    "source": "/Users/wyg/工程/xiaoweisoul/firmware/tools/test_xiaowei_network_wakeup.py",
+    "sha256": "fe08577c148ac8bcdaf14c4303120f23b9756660b1d7a41f74d201d851d8b224",
+    "result": "ASAN_UBSAN_PASS"
+  },
+  "installation_evidence": ".bridge/xiaowei-cloud-20261123/firmware-install.json"
+}

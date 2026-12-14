@@ -1,0 +1,355 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolume",
+      "metadata": {
+        "name": "impo-xiaowei-state"
+      },
+      "spec": {
+        "capacity": {
+          "storage": "1Gi"
+        },
+        "volumeMode": "Filesystem",
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "persistentVolumeReclaimPolicy": "Retain",
+        "storageClassName": "",
+        "hostPath": {
+          "path": "/var/lib/REPLACE_WITH_DEDICATED_XIAOWEI_STATE_DIRECTORY",
+          "type": "DirectoryOrCreate"
+        },
+        "nodeAffinity": {
+          "required": {
+            "nodeSelectorTerms": [
+              {
+                "matchExpressions": [
+                  {
+                    "key": "kubernetes.io/hostname",
+                    "operator": "In",
+                    "values": [
+                      "REPLACE_WITH_APPROVED_NODE"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "impo-xiaowei-state",
+        "namespace": "test"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "volumeName": "impo-xiaowei-state",
+        "storageClassName": "",
+        "resources": {
+          "requests": {
+            "storage": "1Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "impo-xiaowei",
+        "namespace": "test",
+        "labels": {
+          "app.kubernetes.io/name": "impo-xiaowei"
+        }
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "revisionHistoryLimit": 2,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "impo-xiaowei"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "impo-xiaowei"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "imagePullSecrets": [
+              {
+                "name": "acr-pull-secret"
+              }
+            ],
+            "nodeSelector": {
+              "kubernetes.io/hostname": "REPLACE_WITH_APPROVED_NODE"
+            },
+            "securityContext": {
+              "runAsUser": 10001,
+              "runAsGroup": 10001,
+              "fsGroup": 10001,
+              "runAsNonRoot": true,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "name": "bridge",
+                "image": "lifelikecloud-dev-acr-registry-vpc.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-xiaowei@sha256:REPLACE_WITH_VERIFIED_DIGEST",
+                "command": [
+                  "/bin/sh",
+                  "-c"
+                ],
+                "args": [
+                  "umask 077; while [ ! -f /var/lib/impo/activation-approved ]; do sleep 2; done; exec python -m impo_devices.xiaowei_service --config /var/lib/impo/service-config.json"
+                ],
+                "ports": [
+                  {
+                    "containerPort": 8767,
+                    "name": "broker"
+                  },
+                  {
+                    "containerPort": 8766,
+                    "name": "relay"
+                  }
+                ],
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "100m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "250m",
+                    "memory": "512Mi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "state",
+                    "mountPath": "/var/lib/impo"
+                  },
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/impo-xiaowei/healthz",
+                    "port": 8767,
+                    "scheme": "HTTPS"
+                  },
+                  "periodSeconds": 5,
+                  "timeoutSeconds": 2
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/impo-xiaowei/healthz",
+                    "port": 8766,
+                    "scheme": "HTTPS"
+                  },
+                  "initialDelaySeconds": 600,
+                  "periodSeconds": 15,
+                  "timeoutSeconds": 3
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "state",
+                "persistentVolumeClaim": {
+                  "claimName": "impo-xiaowei-state"
+                }
+              },
+              {
+                "name": "tmp",
+                "emptyDir": {
+                  "sizeLimit": "32Mi"
+                }
+              }
+            ],
+            "initContainers": [
+              {
+                "name": "state-owner",
+                "image": "lifelikecloud-dev-acr-registry-vpc.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-xiaowei@sha256:REPLACE_WITH_VERIFIED_DIGEST",
+                "command": [
+                  "python",
+                  "-c",
+                  "import os; os.chmod(\"/var/lib/impo\",0o700); os.chown(\"/var/lib/impo\",10001,10001)"
+                ],
+                "securityContext": {
+                  "runAsUser": 0,
+                  "runAsGroup": 0,
+                  "runAsNonRoot": false,
+                  "allowPrivilegeEscalation": false,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ],
+                    "add": [
+                      "CHOWN",
+                      "FOWNER"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "10m",
+                    "memory": "32Mi"
+                  },
+                  "limits": {
+                    "cpu": "100m",
+                    "memory": "64Mi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "state",
+                    "mountPath": "/var/lib/impo"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "impo-xiaowei",
+        "namespace": "test"
+      },
+      "spec": {
+        "selector": {
+          "app.kubernetes.io/name": "impo-xiaowei"
+        },
+        "ports": [
+          {
+            "port": 8767,
+            "targetPort": 8767,
+            "name": "broker"
+          },
+          {
+            "port": 8766,
+            "targetPort": 8766,
+            "name": "relay"
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "Ingress",
+      "metadata": {
+        "name": "impo-xiaowei",
+        "namespace": "test",
+        "annotations": {
+          "alb.ingress.kubernetes.io/listen-ports": "[{\"HTTP\":80},{\"HTTPS\":443}]",
+          "alb.ingress.kubernetes.io/ssl-redirect": "true",
+          "alb.ingress.kubernetes.io/order": "1",
+          "alb.ingress.kubernetes.io/healthcheck-enabled": "true",
+          "alb.ingress.kubernetes.io/healthcheck-path": "/impo-xiaowei/healthz",
+          "alb.ingress.kubernetes.io/healthcheck-httpcode": "http_2xx",
+          "alb.ingress.kubernetes.io/backend-protocol": "https",
+          "alb.ingress.kubernetes.io/healthcheck-protocol": "HTTPS",
+          "alb.ingress.kubernetes.io/healthcheck-connect-port": "8767",
+          "alb.ingress.kubernetes.io/healthcheck-method": "GET"
+        }
+      },
+      "spec": {
+        "ingressClassName": "alb",
+        "rules": [
+          {
+            "host": "gateway-test.dbpi.cloud",
+            "http": {
+              "paths": [
+                {
+                  "path": "/v1/device/session-token",
+                  "pathType": "Exact",
+                  "backend": {
+                    "service": {
+                      "name": "impo-xiaowei",
+                      "port": {
+                        "number": 8767
+                      }
+                    }
+                  }
+                },
+                {
+                  "path": "/v1/device/control",
+                  "pathType": "Exact",
+                  "backend": {
+                    "service": {
+                      "name": "impo-xiaowei",
+                      "port": {
+                        "number": 8767
+                      }
+                    }
+                  }
+                },
+                {
+                  "path": "/impo-xiaowei/healthz",
+                  "pathType": "Exact",
+                  "backend": {
+                    "service": {
+                      "name": "impo-xiaowei",
+                      "port": {
+                        "number": 8767
+                      }
+                    }
+                  }
+                },
+                {
+                  "path": "/impo-xiaowei/session",
+                  "pathType": "Exact",
+                  "backend": {
+                    "service": {
+                      "name": "impo-xiaowei",
+                      "port": {
+                        "number": 8766
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "tls": [
+          {
+            "hosts": [
+              "gateway-test.dbpi.cloud"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

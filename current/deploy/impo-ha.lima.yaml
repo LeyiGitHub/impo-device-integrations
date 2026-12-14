@@ -1,0 +1,43 @@
+# Isolated Apple Silicon Linux guest for HA; Lima 2.2.1, macOS VZ.
+# No host home-directory mounts, Docker socket sharing or LAN listeners.
+minimumLimaVersion: 2.2.1
+vmType: vz
+arch: aarch64
+cpus: 2
+memory: 3GiB
+disk: 16GiB
+images:
+  - location: https://cloud-images.ubuntu.com/releases/noble/release-20260926/ubuntu-24.04-server-cloudimg-arm64.img
+    arch: aarch64
+    digest: sha256:1d6bffe64b848468ac97f821d369a4846d983de1800ccf6b5ec8853e85cefc55
+mounts: []
+containerd:
+  system: false
+  user: false
+portForwards:
+  - guestIP: 127.0.0.1
+    guestPort: 8123
+    hostIP: 127.0.0.1
+    hostPort: 8123
+    static: true
+  - guestPortRange: [1, 65535]
+    guestIP: 0.0.0.0
+    proto: any
+    ignore: true
+provision:
+  - mode: system
+    script: |
+      #!/bin/sh
+      set -eu
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update
+      apt-get install -y docker.io docker-compose-v2
+      systemctl enable --now docker
+      install -d -m 0700 /var/lib/impo-home-assistant
+probes:
+  - script: |
+      #!/bin/sh
+      set -eu
+      sudo docker version --format '{{.Server.Version}}'
+      sudo docker compose version
+    hint: Inspect cloud-init-output.log inside this guest if Docker provisioning fails.

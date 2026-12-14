@@ -1,0 +1,145 @@
+球球（摩突突）接入记录 — 2026-12-07 Asia/Shanghai
+
+当前状态：球球原生 Wi-Fi 直连 IMPO（本节覆盖下方历史 USB 网关方案）
+已按用户明确要求停用并归档 Mac LaunchAgent，主配置和旧网关配置中 motutu 均禁用；
+旧 Mac 运行路径中的设备凭据已移入私有归档，防止重复身份连接。Mac 不再转发控制。
+球球自身连接 YXCJ，IP 192.168.31.196；同一节点保留用户现有 IMPO 会话。
+原生注册 platform=arcs、device_family=arcs、model_id=motutu-v2.1-native、version=0.1.0。
+产品 185cf36b-c812-4cc8-b082-7b373123ea84 已改名“球球（摩突突）原生直连”；
+按固件实际 C 命令表生成 19 个命令及 4 个事件，minFirmware=0.1.0 的 dev revision 1
+经官方预览、保存和独立读回核对。未发布 production。
+
+本次仅写 CP 应用分区，底层 ListenAI SDK 0.1.6，精确板型 arcs_mini_v2_1。
+原机 AP 与 smart-car 06cfa448 的 ap.bin 逐字节相同。80 组原动作关键帧全部一致。
+补回原始 131_music 资产、按 DAC 进度驱动的节拍动作，以及原舞蹈 RGB 灯效。
+原机唤醒模型 SHA256 44321bde7d0ac37326fe972fc5abbd6ffd72a680b5baa1dfb7be89f02b122444；
+wrap SHA256 ea480eb93e7c9c97365fdff5f02311c3e183bce544a2457e4e10c4954c1b2fad。
+模型只读保留，已在实机启动并处理音频。原 Wi-Fi、RGB 校准和资源分区保留。
+新版将原云端语音替换为 IMPO；旧云服务、旧自主闲置策略和完整离线语音行为
+不宣称等价迁移，PN532 底层保留但尚未扩展 NFC 云端工具。
+
+两次 CP 更新均独立读回镜像，并逐字节确认 CP 之前及之后全部闪存不变。
+当前镜像 2334872 字节，SHA256 b4ee53c0c1ceaf53cfdb8a61614cbb38f27df4703e9eefcf11228fc09a51494b。
+第二次修复维护用 ADB 命令缓冲，与运行时 Wi-Fi/IMPO 链路无关；用户设备凭据
+通过官方 pair 维护命令迁入同一实物的 MCU KV，开发者 API Key 未写入设备。
+
+验收：手机 IMPO 调用 dog.trick → 球球原生 idle_stretch → cycles_done=2、last_error=0，
+用户先确认“完整伸展了”，又在重启后拔掉 USB、改由电池供电，确认“拔掉 USB 后也完整伸展了”。
+原生独立控制的实物验收通过。两次动作均没有通过 Mac 执行。
+主机配对、语音格式、参数/策略、连接及机器狗逻辑测试全部通过，实物动作单独记录。
+语音首轮出现录音上传发送阻塞并重连；第二轮因诊断中误用 talk 被打断，已纠正。
+第三轮完整、不打断的本机喇叭→本机麦克风→IMPO只读 device.health 工具→回复→本机播放
+通过：valid_stages=0x7f、failed=0、PCM124160字节、录音丢帧0；回复播放软件完成。
+上传排队完成距录音结束约30.5秒，上传仍慢，长期稳定性和实际听感未验收。
+软重启后无需 Mac 运行进程：YXCJ自动关联、原有配对保留、原生 IMPO 自动上线、
+唤醒引擎正常、舵机保持关闭，未自行重放旧动作。随后用户完成独立电池控制验收。
+代码：firmware/motutu-native/；私有证据：.impo-devices/motutu-native-20261207/。
+
+以下为历史过程记录，涉及“USB 网关”“未刷机”“原固件仍运行”的表述仅对应当时。
+
+固件备份
+芯片 63180b1a4e31d59d；原固件 2.7.4-06cfa448。
+Recovery 原机确认 Flash 16MB；两次独立 ADB sync RECV 完整读取，逐字节一致。
+全片 SHA256: 1d224e4fa608f2c0cb396662a63c65865c55f618d647450e27c695008ba2774f
+工作备份：.impo-devices/motutu-20261207-4e31d59d/original-flash-read{1,2}.private.bin
+独立恢复材料：/Users/wyg/Documents/ChatGPT/device-inspections/motutu-63180b1a4e31d59d/original-backup/
+原 CP 长度 3088824，另保存 original-cp.private.bin。备份含设备配置，按私有文件保存。
+本次没有 Flash 写入；已从 Recovery 软重启，重新确认原固件与芯片身份。恢复写入未演练。
+
+源码
+完整本地仓库：/Users/wyg/工程/xiaoweisoul/references/smart-car
+包含实机尾号对应提交：06cfa44878d754959defbb79723cccc326678a91。
+此提交 version 文件为 2.7.3，实机为 2.7.4，未证明精确构建复现。
+旧 mtt1.1-itoy@48a611fe 的 61 文件快照也已重新核对，所有 Git blob/SHA256 一致；它并非本机当前精确固件。
+关键原始动作、驱动和 shell 已从 06cfa448 私存到本轮 source-reference/ 并记录哈希。
+
+IMPO 接入
+采用原固件 USB 网关，不替换球球硬件程序。
+独立产品 QiuQiu Motutu Original USB；product 185cf36b-c812-4cc8-b082-7b373123ea84。
+设备名 球球（摩突突）；独立节点与配对保存在 .impo-devices/motutu/。
+开发清单 revision 1 经官方预览、保存及独立读取核对；未发布到 production。
+已提供 device.health、robot.status、robot.action、robot.stop、robot.set_light、robot.release_light、speaker.set_volume。
+robot.action 沿用原生步态动作，最多4周期，翻滚最多2周期；不提供连续运动、原始舵机脉宽、校准、刷机或任意 shell。
+动作返回 device_received 只表示原生命令受理，没有伪造到位或执行终态。超时/断线结果未知时，原请求编号不重复派发。
+原生 RGB、触摸、IMU、NFC、离线行为、校准、配网和语音程序均保留。IMPO 麦克风上行和 TTS 下行未接入，球球现有语音仍由原程序负责。
+Mac、USB 和网络必须在线。WebSocket 使用本机现有 SOCKS5 代理 127.0.0.1:7897；代理停止会影响 IMPO 连接。
+后台 LaunchAgent：~/Library/LaunchAgents/ai.impo.motutu-usb.plist
+配置：.impo-devices/motutu/devices.json；主 impo-devices.local.json 仅更新 motutu 条目，原文件已私存。
+日志：.impo-devices/motutu/gateway.log；实时连接状态：.impo-devices/motutu/link-state.json。
+
+验证
+36 项相关测试通过，另5个子测试。覆盖身份/版本不符不动作、非法参数、有限周期、受理不冒充完成、失联后相同请求不重放。
+实机 USB 状态查询通过：V2.1、5颗 RGB、触摸两路、IMU/姿态、原生 gait、电池和持久音量。
+实际 IMPO 只读请求 -> robot.status -> 球球 USB 本体 -> IMPO 回复闭环通过，操作编号 0c4bb8b7-30ca-4031-8f43-8ea82c03534f。
+IMPO 回复：球球电量90%（充电中），步态状态stop，不忙。
+未触发行走、翻滚、跳跃或音量修改。原生动作实际运动、灯光实物变化、声音和长期连接稳定性尚未验收。
+
+后续原生直连接入
+如需脱离 Mac 并由球球麦克风直接与 IMPO 对话，需要继续进行固件移植。现成官方机器狗适配删除了部分原厂音乐/灯效/离线逻辑，因此本轮没有直接覆盖。应先逐项补齐原生行为和音频，再只考虑 CP 应用更新，并独立核对 AP/资源兼容。
+
+网络配置补充：YXCJ（2.4GHz / WPA2 / 信道6）和用户指定密码已在原机持久存储独立读回，并在软重启后复核一致。仅对本网络清理PMK缓存、明确WPA2；未改固件/云绑定。电脑及球球BLE扫描均可见热点（球球约-75dBm）；原固件仍未成功关联和取得IP，网络接入验收未通过。证据：.impo-devices/motutu-20261207-4e31d59d/wifi-YXCJ-final.private.json。密码不写入本说明。
+
+2026-12-07 网络复查（重新接回电脑后）：同芯片/原固件2.7.4-06cfa448。当前已关联、DHCP成功，IP192.168.31.196；设备SNTP成功并报告internet_ready，配网热点已退出。4次独立状态读取、跨度约30秒均在线，RSSI约-53dBm。此前保存的YXCJ/WPA2配置仍在，PMK现已重新生成。本轮未修改网络配置或固件。上次关联失败的确切原因未复现，不能认定是某一项修改修复；原生语音和长期稳定性未重新验收。证据：.impo-devices/motutu-network-20261207-resume/network-recovery-verified.private.json。
+
+2026-12-07 动作控制复查：原机stretch请求已到本体但返回-13（EACCES），对应原厂开机后需要本地唤醒的动作保护。状态可读不等于动作已解锁。此前末次health失败是网络采样占用USB时的device_busy，并非断线；旧网关错误白名单遗漏，输出reason_unavailable导致误判。现保留原生错误码、区分local_wake_required与usb_busy，并补齐pushup/backflip的周期约束；36项测试及9个子测试通过。个人dev清单revision2已预览/保存/独立读回。用户短按主功能键后，经真实IMPO新请求只发送一次stretch，原生idle_stretch完成2段、last_error=0，用户确认看到完整伸展。未刷机、未绕过原厂保护、未重放旧请求。常驻网关恢复。每次新开机先在本体完成本地唤醒；更深入的纯远程开机动作能力需要另行设计原生入口。证据：.impo-devices/motutu-control-20261207/acceptance.private.json。
+
+2026-12-07 18:34起，IMPO控制连接修复：截图18:26的跳舞请求未进入本机操作账本，USB本体仍可达、Wi-Fi仍在线。旧Mac网关通过本地SOCKS访问海外入口并多次超时/重置，未对加密控制通道做应用级探测。本轮对球球专用进程采用官方国内TLS透传入口gadget.itoy.cn:9443，TLS证书名及HTTP Host为gw.itoy.cn；证书与主机名校验保留。复用固定SDK的设备API、token刷新、Noise及命令处理，仅替换传输；凭据/配对和节点不换，不重放旧动作。按官方country判断及连接失败回退策略选择线路。增加15秒间隔的加密GET /identity检查、失败时重连，以及每次调用/写回时点记录。已不依赖本机127.0.0.1:7897代理（前文旧代理描述为历史）。63项相关检查通过、2项跳过、21个子测试通过，包括真实Noise模拟探测不派发硬件命令、TLS校验、API/刷新协议不变、POST不重放。实机新网关已注册且连续加密通道检查成功；当前用户原对话状态查询待核对，不把单次注册视为长期稳定性结论。证据目录：.impo-devices/motutu-cloud-link-20261207/。
+
+
+2026-12-08 行走中掉线复查：用户报告未按键、未手动重开机。USB 接回后，首次
+健康读取 uptime=185秒、当前 gait=stop/awake=0/cycles_done=0，提示发生过新开机，
+但该启动对应原掉线时刻还是之后的供电恢复，尚未获得明确复位源。
+当前 YXCJ、IP192.168.31.196，RSSI约-61dBm、电池4130mV/85%（已接USB充电）。
+本次启动的早期 ADB 日志标注丢失106条，没有捕获明确异常/看门狗复位记录。
+未重启、未刷机；旧动作未重放。用户确认空旷地面后，分别下发一次新的本地
+chassis.move 3000ms和10000ms诊断：完成5/16周期，均last_error=0，同一Wi-Fi与
+IMPO会话持续在线，设备运行时间未归零。采样电池范围分别4110–4155mV和
+4097–4147mV（约0.55秒采样，不能排除毫秒级压降）。这只能证明USB供电条件下
+未复现，不足以判定电池、看门狗或软件崩溃的确切原因。电池供电对照待用户反馈。
+证据：.impo-devices/motutu-drop-20261208/inspection-summary.json 及对应私有日志。
+
+
+2026-12-09 IMPO离线复查：实物已接Mac，通过ADB transport10读取同一原生节点。
+初读Wi-Fi associated=1但IP=0.0.0.0、last_reason=15；IMPO state=idle、sessions=0，
+paired=1。日志明确记录AP发送deauth reason15，SDK定义为四次握手超时。
+YXCJ信号约-54至-61dBm，当前信道11（此前记录信道6）；不能据此认定信道变化致故障。
+自动重试后已取得192.168.31.196，但VM列表请求TLS握手连续超时、EOF或连接重置，
+IMPO仍处于fetching。设备校时正常、原配对保留，尚无云端身份被拒的证据。
+另一路只读gw.itoy.cn HTTPS测试也失败；Mac通过国内TLS透传入口可完成TLS并得HTTP404，
+但Mac在192.168.5.x，与球球192.168.31.x不同网，不能据此排除YXCJ出口问题。
+本轮未重启、未改配对/网络、未刷机、未触发动作。等待同一YXCJ网络的手机上网对照，
+尚不能宣称网络稳定或IMPO已恢复在线。证据：.impo-devices/motutu-offline-20261209/。
+
+12-09补充：用户确认YXCJ为路由器，同网手机能正常上网，不能据此排除设备专属链路。
+临时执行wake off（不写KV）做并发对照，随后恢复wake on/ enabled=1。期间VM列表
+请求返回HTTP200，识别到原账号VM；实时控制TLS仍发生连接重置，未恢复online。
+这一对照不能证明唤醒音频是根因。当前需同一球球换2.4GHz热点比较，已请求测试网络。
+截至本记录，没有重启设备、改配对或刷机，也没有让Mac承担运行时控制转发。
+
+12-09恢复验收：经用户提供测试网络，球球原生切入JH-AI-304，DHCP为172.16.10.3，
+TLS、WebSocket、Noise均成功。最初两次控制会话仍经历静默/重连，所以不能将
+客户端第一次online标记视作恢复完成。后续第3次会话连续在线超过203秒，期间
+持续有服务端RX；用户在原群聊查询球球状态，确认返回设备状态和电量。
+标准device.health由SDK内置处理，不增加板级g.invokes计数，不能因invokes=0
+就否定真实健康查询。现暂留JH-AI-304，原YXCJ记录保留；原配对和0.1.0固件不变，
+唤醒enabled=1；Mac桥接、自启动和旧配置仍禁用。未执行所考虑的传输分块固件对照，
+本轮无刷机、无重启、无动作测试。YXCJ的具体兼容/传输触发因素仍未定，尚未回切验收。
+最终证据：.impo-devices/motutu-offline-20261209/diagnosis.json、final-readback*。
+
+2026-12-10 个人空间恢复验收：用户改为先恢复个人空间，iPhone在美景科技和个人
+均卡在“正在准备小设备”；换蜂窝数据仍复现。现场已看到真实手机完成BLE v5
+加密握手及Wi-Fi扫描，也捕获到0x0008蓝牙超时；未把超时或手机出口认定为唯一根因。
+未刷机、未恢复出厂、未执行动作。经同一账号开发者API核对球球产品UUID，
+以幂等请求39727d6f-0fcf-4b7b-9a13-0569d894d372创建个人绑定，经官方设备token
+refresh携同一node_id关联身份，再由维护USB将设备凭据写入MCU KV并重新连接。
+个人新pairing_id为98201f1c-33ea-80eb-ac68-114ab05f23ec；随后用户在iPhone确认
+“已连接，能返回设备状态和电量”。仍使用JH-AI-304自身Wi-Fi直连，Mac桥接保持禁用，
+固件0.1.0及原生能力未改动。美景科技迁移暂缓；手机配对卡住的准确根因仍未闭环。
+证据及最新私有凭据：.impo-devices/motutu-pairing-20261210/（勿提交）。
+
+2026-12-11 离线显示复查：同一原生节点、同一pairing_id，已从桌面UI核实位于
+美景科技，名称“萌宠球球”。ADB只读：paired=1、原生link online、服务端近期有RX，
+JH-AI-304/IP172.16.10.3，电量84%/充电中。群组列表起初显示离线，打开同一pairing
+详情即显示已连接；点击刷新后返回列表，列表亦显示已连接。本次确认状态显示存在
+延迟，不能据此证明之前始终在线或还原早先断线原因。未重启/解绑/刷机/改KV/执行动作。
+证据：.impo-devices/motutu-offline-20261211/。

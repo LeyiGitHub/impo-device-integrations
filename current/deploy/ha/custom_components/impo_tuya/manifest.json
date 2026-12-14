@@ -1,0 +1,1 @@
+{"domain":"impo_tuya","name":"IMPO 涂鸦客厅摄像机","version":"1.0.0","dependencies":["camera","tuya"],"documentation":"https://www.home-assistant.io/integrations/tuya/","codeowners":[],"iot_class":"cloud_push"}

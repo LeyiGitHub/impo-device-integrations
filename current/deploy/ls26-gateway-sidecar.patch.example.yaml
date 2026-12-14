@@ -1,0 +1,95 @@
+# STRATEGIC MERGE PATCH FOR REVIEW ONLY. Not applied.
+# Target: test/device-gateway. Apply ONLY after reviewing the single existing
+# Gateway restart/connection impact and proving the old Mac identity has stopped.
+# maxSurge=0 preserves the existing business rollout policy; it is NOT fencing.
+# RollingUpdate can overlap terminating old/new Pods. Before this patch and every
+# later identity update, stop intake, explicitly scale to 0, verify old Pods and
+# processes/connections have exited, prove source fencing, then start exactly 1.
+# Shared-PVC runtime flock is a local defense, not a cross-node lease.
+# It preserves the gateway container, its env/config/mTLS/OTA mounts, pod SA,
+# fsGroup=101 and all existing volumes. New volumes mount ONLY in this adapter.
+# Do not use this as a full Deployment replacement or a JSON merge patch.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: device-gateway
+  namespace: test
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  template:
+    metadata:
+      annotations:
+        impo.ai/ls26-sidecar-review: "old-source-stop-and-latest-state-required-before-patching"
+    spec:
+      # Inherit the existing Gateway Pod's acr-pull-secret reference unchanged.
+      # No additional registry Secret is required or copied for this same-ACR image.
+      containers:
+        - name: impo-ls26-adapter
+          image: lifelikecloud-dev-acr-registry-vpc.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-ls26-adapter@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: IfNotPresent
+          workingDir: /opt/impo-ls26/app
+          # Do not override image ENTRYPOINT: root supplies the reviewed state
+          # permission/activation wrapper. It must accept these CLI arguments,
+          # restrict itself to /var/lib/impo-ls26/state, require UID10001 ownership
+          # and regular files, restore 0700/0600, then exec impo_devices.
+          # Marker: /etc/impo-ls26/activation-approved, exact text
+          # source-stopped-and-state-verified. No chown or fsGroup modification.
+          args: [--config, /etc/impo-ls26/device.json, run, arcs-mini]
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: HOME
+              value: /tmp
+            - name: REPLACE_WITH_PRIVATE_CREDENTIAL
+              valueFrom:
+                secretKeyRef:
+                  name: ls26-network-grant
+                  key: token
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+              ephemeral-storage: 32Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+              ephemeral-storage: 128Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: impo-ls26-config
+              mountPath: /etc/impo-ls26
+              readOnly: true
+            - name: impo-ls26-state
+              mountPath: /var/lib/impo-ls26/state
+            - name: impo-ls26-tmp
+              mountPath: /tmp
+      volumes:
+        - name: impo-ls26-config
+          configMap:
+            # Prepared separately from the reviewed single-device network config:
+            # base_url http://127.0.0.1:18080; health only; writes_enabled false;
+            # original product/node/owner/physical mappings; activation-approved
+            # exact value source-stopped-and-state-verified after human review.
+            name: impo-ls26-sidecar-config
+        - name: impo-ls26-state
+          persistentVolumeClaim:
+            claimName: impo-ls26-state
+        - name: impo-ls26-tmp
+          emptyDir:
+            sizeLimit: 32Mi

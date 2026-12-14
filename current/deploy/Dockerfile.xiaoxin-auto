@@ -1,0 +1,10 @@
+# Source-only context plus explicitly selected public ASR model/wheels.
+FROM lifelikecloud-dev-acr-registry.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-xiaoxin@sha256:09af2d86b27ff68a1d32f6924275c987095bcd752c5722a4b852ba6b74520b2b
+USER 0:0
+COPY asr-wheels /tmp/asr-wheels
+RUN pip install --no-index --find-links=/tmp/asr-wheels sherpa-onnx==2.0.4 numpy==2.2.6 pypinyin==0.55.0 && rm -rf /tmp/asr-wheels
+COPY asr-model /opt/impo/models/xiaoxin-asr
+COPY impo_devices /opt/impo/impo_devices
+COPY reachy_impo_voice.py /opt/impo/reachy_impo_voice.py
+RUN chmod -R a+rX /opt/impo && python -m impo_devices.xiaoxin_service check && python -c 'import sherpa_onnx, numpy, pypinyin; print("ASR and phonetic routing dependencies imported; inference acceptance runs on ACK amd64")'
+USER 10001:10001

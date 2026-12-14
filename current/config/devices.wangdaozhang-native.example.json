@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "state_dir": "/var/lib/impo/state",
+  "devices": [
+    {
+      "id": "ls26-office",
+      "owner_ref": "REPLACE_WITH_THIS_DEVICE_OWNER_REF",
+      "physical_device_id": "REPLACE_WITH_INSPECTED_16_HEX_CHIP_ID",
+      "product_id": "REPLACE_WITH_VERIFIED_PRODUCT_UUID",
+      "display_name": "王道长盒子",
+      "aliases": [
+        "王道长盒子",
+        "王道长",
+        "办公室聆思盒子"
+      ],
+      "enabled": false,
+      "route": "wangdaozhang_native",
+      "commands": [
+        "device.health",
+        "speaker.set_volume",
+        "speaker.say",
+        "speaker.stop",
+        "speaker.playback_status",
+        "story.publish",
+        "story.status",
+        "story.read",
+        "story.play",
+        "story.pause",
+        "story.resume",
+        "story.stop",
+        "story.playback_status"
+      ],
+      "allowed_targets": [],
+      "service": {
+        "transport": "https_outbound",
+        "listen_host": "0.0.0.0",
+        "listen_port": 8771,
+        "media_origin": "https://gateway-test.dbpi.cloud/impo-wangdaozhang/media",
+        "network_token_file": "REPLACE_WITH_PRIVATE_CREDENTIAL"
+      }
+    }
+  ]
+}

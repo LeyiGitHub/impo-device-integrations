@@ -1,0 +1,16 @@
+# Historical Mac preparation only; not the supported deployment route.
+# Official Linux Container guide requires Docker Engine >=23, not Desktop.
+# Prefer home-assistant.linux.compose.yaml on an existing accessible Linux host.
+# Downloaded official arm64 Core 2026.10.4 on 2026-11-02. Startup not verified.
+# After installation, verify this image and provide a trusted
+# HTTPS/VPN endpoint reachable by the target iPhone over cellular.
+services:
+  home-assistant:
+    image: ghcr.io/home-assistant/home-assistant@sha256:23f4dfbb69ce76315dbc4de7915504f1c2dcecd7ca2648113a493a385972e133
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8123:8123"
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - ./home-assistant-data:/config

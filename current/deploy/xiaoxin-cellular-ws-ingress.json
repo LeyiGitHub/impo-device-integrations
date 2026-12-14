@@ -1,0 +1,47 @@
+{
+  "apiVersion": "networking.k8s.io/v1",
+  "kind": "Ingress",
+  "metadata": {
+    "name": "impo-xiaoxin-cellular-ws",
+    "labels": {
+      "app.kubernetes.io/name": "impo-xiaoxin"
+    },
+    "namespace": "test",
+    "annotations": {
+      "alb.ingress.kubernetes.io/backend-protocol": "https",
+      "alb.ingress.kubernetes.io/healthcheck-connect-port": "8770",
+      "alb.ingress.kubernetes.io/healthcheck-enabled": "true",
+      "alb.ingress.kubernetes.io/healthcheck-httpcode": "http_2xx",
+      "alb.ingress.kubernetes.io/healthcheck-method": "GET",
+      "alb.ingress.kubernetes.io/healthcheck-path": "/impo-xiaoxin/healthz",
+      "alb.ingress.kubernetes.io/healthcheck-protocol": "HTTPS",
+      "alb.ingress.kubernetes.io/listen-ports": "[{\"HTTP\":80}]",
+      "alb.ingress.kubernetes.io/order": "1",
+      "alb.ingress.kubernetes.io/ssl-redirect": "false"
+    }
+  },
+  "spec": {
+    "ingressClassName": "alb",
+    "rules": [
+      {
+        "host": "gateway-test.dbpi.cloud",
+        "http": {
+          "paths": [
+            {
+              "path": "/impo-xiaoxin/media/",
+              "pathType": "Prefix",
+              "backend": {
+                "service": {
+                  "name": "impo-xiaoxin",
+                  "port": {
+                    "number": 8770
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

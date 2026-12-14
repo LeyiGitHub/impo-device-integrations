@@ -1,0 +1,133 @@
+{
+  "product": "b5332294-328c-4703-ba04-aac239c2a421",
+  "minFirmware": "0.3.1",
+  "systemPrompt": "个人 HA 家庭事件网关连接客厅小米和涂鸦摄像机。明确指名涂鸦时使用 camera.capture(camera=tuya)、tuya.move、tuya.observations。未指名的旧客厅拍照请求沿用小米，涉及两台设备的含糊控制请求先确认目标。人员观测来自画面变化窗口内的本地人形分类，不能据此识别身份、计数、判定行走方向或持续占用。只按观测记录与时间回答。小米找物可用 camera.move 配合逐步拍照。自动聊天通知暂停。",
+  "commands": [
+    {
+      "name": "device.health",
+      "description": "Read this HA event bridge connection health. Registration and message acceptance do not prove that the user saw a notification.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "home.events_recent",
+      "description": "Read the latest ten allowlisted home observations and their delivery states. Person detection is not identity recognition or continuous occupancy.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "camera.status",
+      "description": "Read readiness of the living-room Xiaomi snapshot source. Does not start a camera stream or take a picture.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "camera.capture",
+      "description": "Return one current JPEG. Set camera=tuya for the Tuya camera; omit camera for the existing Xiaomi camera. Read the observation image and deliver it as an image attachment when requested.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "camera": {
+            "type": "string",
+            "enum": [
+              "xiaomi",
+              "tuya"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "camera.move",
+      "description": "Request one short pan or tilt of the living-room camera. After moving, inspect a fresh camera.capture before choosing the next direction. On an uncertain outcome, stop the search.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "direction"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tuya.move",
+      "description": "Move the living-room Tuya camera one short step, or stop it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "left",
+              "right",
+              "stop"
+            ]
+          }
+        },
+        "required": [
+          "direction"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "tuya.observations",
+      "description": "Read Tuya vision monitor health, last frame time and recent scene changes and person observations.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "events": [],
+  "scenarios": [
+    {
+      "name": "查看和控制涂鸦摄像机",
+      "when": "用户要求涂鸦摄像机拍照、转动、停止或查询人员与画面变化。",
+      "instructions": "拍照实际调用 camera.capture(camera=tuya)，打开本次图像，用户要求看图时作为图片附件交付。转动使用 tuya.move，一次短步或显式 stop；需要确认转动时比较前后照片。查询时调用 tuya.observations；分别说明 scene_change 与 person_in_motion_scene 的观测时间，留意最后收帧时间与监测状态。"
+    },
+    {
+      "name": "在客厅寻找物品",
+      "when": "用户要求在客厅寻找物品、看看某物在哪里。",
+      "instructions": "先 camera.capture 并用 read_file 打开本次照片。已经看清目标就直接描述它与周围物品的相对位置。未见目标时，根据构图或相邻未查看区域选择 left/right/up/down，单独调用一次 camera.move，然后再拍一张并打开，与上一张比较。串行执行，找到即停。最多转动六次；收到停止请求、指令或取图失败、画面没有移动或重复时提前结束。只报告实际看过的位置和可见证据；看不清或在已查看范围未见目标时如实说明。用户要求照片时交付有对应证据的图片附件。"
+    },
+    {
+      "name": "按需查看客厅画面",
+      "when": "用户明确要求拍一张、查看客厅摄像头当前画面或描述当前画面时。",
+      "instructions": "实际调用一次 camera.capture。成功后先用 read_file 打开工具返回的内部 observation 图片再作视觉回答；内部图片通常在 /workspace/observations/。用户要求看照片时，把实际返回的图片复制到 /workspace/outputs/ 后作为可显示的图片附件交付，不能只回复已拍摄，不能虚构文件路径，也不要把原始 base64 或内网URL当作图片交付。说明仅是本次单张视野，时间按 frame_received_at 的网关收帧时间解释。若失败，报告失败原因，不补拍、不轮询、不启动人员提醒，不移动镜头。"
+    },
+    {
+      "name": "查询网关和历史事件",
+      "when": "用户查询网关状态或最近人员检测记录时。",
+      "instructions": "使用 device.health、camera.status 或 home.events_recent 的实际结果。历史事件不是当前占用证明；区分 accepted、unknown、expired、suppressed 和用户已看到消息。人员事件转发保持暂停，不能为查询或截图重新启用。"
+    }
+  ]
+}

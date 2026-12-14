@@ -1,0 +1,25 @@
+LanderPi 转向链路实机对照，2026-12-11
+
+已重新连接并核对 machine-id。底盘运行参数为 LanderPi_Mecanum，源码回调不经 App 的 0.2 rad/s 限速入口；动作发布在 /controller/cmd_vel。
+本轮仅更新只读采样器 capture_scans.py，备份 /var/backups/landerpi-capture-toLCYy.py；未重启服务，未改运动速度、防撞阈值或遮挡模型。
+
+同速度对照，角速度请求均为 -0.45 rad/s：
+请求5°：返回 motion_pulse_finished；odom_raw（指令积分）约 -3.57°，融合 odom 约 -0.011°，IMU姿态约 -0.019°。没有 guard_stop。
+请求10°：返回 motion_pulse_finished；odom_raw 约 -10.42°，融合 odom 约 -5.73°，IMU姿态约 -5.73°。前后相机画面可见转动，没有 guard_stop。
+四轮目标转速主题均出现约 -0.310 rps 的请求，两次最后均收到四轮零目标。它是目标转速，不是电机编码器实测，也不能单独证明控制板串口收包。
+电量遥测约7.35～7.37V。未收到 /odom_rf2o；odom_raw 是速度指令积分，融合 odom 和 imu 也不构成两个独立的角度测量。原始 IMU 的 orientation 不可用于本次姿态验收，使用的是角速度响应。
+
+结论及限制
+本轮已将近回波拦截和未被拦截时转角不足区分开。转向仍为速度乘时间的开环估算，存在短脉冲响应不稳定和幅度偏差；不能把一组数据直接转换成固定补偿系数，也不能报告实物已准确转到目标角度。
+下一步改进方向是用新鲜且有效的 IMU 反馈控制转向完成，同时保留避障、急停、超时及无反馈时停车。该闭环控制本轮尚未实现或部署。
+近回波来源的右侧部件仍待雷达/后壳近照核验，未扩大遮罩。
+
+证据
+.impo-devices/landerpi/trace-static.json
+.impo-devices/landerpi/trace-turn5.json
+.impo-devices/landerpi/trace-turn10.json
+.impo-devices/landerpi/trace-comparison-summary.json
+.impo-devices/landerpi/photo_before-turn10.jpg
+.impo-devices/landerpi/photo_after-turn10.jpg
+.impo-devices/landerpi/controller-dec11-live.txt
+.impo-devices/landerpi/trace-board-source.txt

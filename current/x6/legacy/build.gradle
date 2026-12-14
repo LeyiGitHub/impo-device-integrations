@@ -1,0 +1,73 @@
+plugins {
+    id 'com.android.application' version '7.2.2'
+    id 'com.chaquo.python' version '12.0.1'
+}
+android {
+    namespace 'app.x6.gadget'
+    compileSdk 34
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'app.x6.gadget'
+        minSdk 19
+        targetSdk 28
+        versionCode 6
+        versionName '0.2.1'
+        ndk { abiFilters 'armeabi-v7a' }
+        python {
+            buildPython System.getenv('X6_BUILD_PYTHON')
+            pip {
+                if (System.getenv('X6_BUILD_PROXY')) options '--proxy', System.getenv('X6_BUILD_PROXY')
+                install 'cryptography==3.4.8'
+                install 'cffi==1.13.2'
+                install 'pycparser==2.22'
+                install 'websockets==13.1'
+                install 'certifi==2026.1.4'
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes {
+        pilot {
+            initWith release
+            debuggable false
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
+        }
+    }
+    // Sideloaded onto a verified API 19 box; API 28 retains its USB file picker behavior.
+    lint { disable 'ExpiredTargetSdkVersion' }
+    sourceSets.main {
+        java.srcDirs = ['src/main/java', 'build/generated/shared-java', '../display/java']
+        jniLibs.srcDir 'build/generated/x6-native'
+        python.srcDir '../gadget/src/main/python'
+        res.srcDir '../gadget/src/main/res'
+        assets.srcDir '../third-party'
+    }
+}
+
+// Copy just the shared Activity. Lint 7.2 scans excluded files in source roots,
+// so the modern BLE implementation must not be a legacy source root at all.
+def sharedActivity = tasks.register('syncLegacyActivity', Sync) {
+    from('../gadget/src/main/java') { include '**/GadgetActivity.java', '**/PairingFiles.java', '**/UsbPairingPicker.java', '**/DisplayUpgrade.java', '**/PairingMigration.java' }
+    into('build/generated/shared-java')
+}
+tasks.configureEach {
+    if (name == 'preBuild' || name.startsWith('lint')) dependsOn(sharedActivity)
+}
+
+def x6Worker = tasks.register('buildX6Worker', Exec) {
+    workingDir '../display/direct'
+    environment 'CGO_ENABLED', '0'
+    environment 'GOOS', 'linux'
+    environment 'GOARCH', 'arm'
+    environment 'GOARM', '7'
+    inputs.files(fileTree('../display/direct') { include '*.go', '*.json', 'go.mod', 'go.sum' })
+    outputs.file(layout.buildDirectory.file('generated/x6-native/armeabi-v7a/libimpo_tv.so'))
+    doFirst { file('build/generated/x6-native/armeabi-v7a').mkdirs() }
+    commandLine 'go', 'build', '-trimpath', '-ldflags=-s -w', '-o', file('build/generated/x6-native/armeabi-v7a/libimpo_tv.so').absolutePath, '.'
+}
+tasks.named('preBuild') { dependsOn(x6Worker) }

@@ -1,0 +1,219 @@
+# REVIEW ONLY. No resources have been created. Do not apply before quota,
+# dedicated storage, amd64 image, private Gateway TLS and stopped-source review.
+# One replica; scheduling gate blocks scheduling pending manual stop verification.
+# Neither that marker, Recreate nor RWO proves cross-host fencing; verify old
+# Pods/processes/connections have exited before every identity activation/update.
+# This file NEVER creates credentials, cloud disks, a public Service or Ingress.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: impo-ls26-network
+  namespace: test
+  labels:
+    app.kubernetes.io/name: impo-ls26-network
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: impo-ls26-state
+  namespace: test
+  annotations:
+    impo.ai/retention: "Keep this PVC and the latest operations/tokens on rollback; never start the old Mac DB"
+spec:
+  # Explicit static binding: this example cannot silently provision a paid disk.
+  # A dedicated approved PV is a prerequisite. Never reuse test-infra-data.
+  storageClassName: ""
+  volumeName: replace-with-approved-dedicated-ls26-pv
+  accessModes: [ReadWriteOnce]
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: impo-ls26-network-config
+  namespace: test
+data:
+  # Deliberately not approved; same image entrypoint contract as sidecar plan B.
+  activation-approved: "not-approved"
+  device.json: |
+    {
+      "version": 1,
+      "state_dir": "/var/lib/impo-ls26/state",
+      "devices": [{
+        "id": "arcs-mini",
+        "owner_ref": "REPLACE_FROM_VERIFIED_DEVICE_MAP",
+        "physical_device_id": "",
+        "node_id": "",
+        "product_id": "",
+        "display_name": "LS26 USB",
+        "aliases": [],
+        "enabled": false,
+        "route": "lifelike_network",
+        "commands": ["device.health"],
+        "allowed_targets": [],
+        "service": {
+          "base_url": "https://ls26-gateway-private.test.svc.cluster.local:18443",
+          "token_env": "REPLACE_WITH_PRIVATE_CREDENTIAL",
+          "user_id": "",
+          "tenant_id": "",
+          "product_id": "",
+          "device_id": "",
+          "robot_device_id": "",
+          "writes_enabled": false,
+          "status_max_age_seconds": 90,
+          "request_timeout_seconds": 8,
+          "recovery_timeout_seconds": 2
+        }
+      }]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: impo-ls26-network
+  namespace: test
+  labels:
+    app.kubernetes.io/name: impo-ls26-network
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  revisionHistoryLimit: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: impo-ls26-network
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: impo-ls26-network
+    spec:
+      schedulingGates:
+        - name: impo.ai/ls26-source-stop-verified
+      serviceAccountName: impo-ls26-network
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+      imagePullSecrets:
+        - name: ls26-network-acr-pull # new dedicated Secret; no existing values copied
+      terminationGracePeriodSeconds: 90
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: adapter
+          # Publish/review a dedicated amd64 image first, then replace the digest.
+          # The all-zero digest is deliberately not a usable existing image.
+          image: lifelikecloud-dev-acr-registry-vpc.cn-hangzhou.cr.aliyuncs.com/lifelikecloud-dev/impo-ls26-adapter@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          imagePullPolicy: IfNotPresent
+          workingDir: /opt/impo-ls26/app
+          # Keep the reviewed image ENTRYPOINT (container_entrypoint) in both plans.
+          # It validates activation/state/UID and repairs only its own PVC modes.
+          args: [--config, /etc/impo-ls26/device.json, run, arcs-mini]
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: HOME
+              value: /tmp
+            - name: SSL_CERT_FILE
+              # Combined public system roots + reviewed private Gateway CA.
+              value: /etc/impo-ls26-trust/ca-bundle.pem
+            - name: REPLACE_WITH_PRIVATE_CREDENTIAL
+              valueFrom:
+                secretKeyRef:
+                  name: ls26-network-grant
+                  key: token
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+              ephemeral-storage: 32Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+              ephemeral-storage: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: configuration
+              mountPath: /etc/impo-ls26
+              readOnly: true
+            - name: state
+              mountPath: /var/lib/impo-ls26/state
+            - name: trust
+              mountPath: /etc/impo-ls26-trust
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: configuration
+          configMap:
+            name: impo-ls26-network-config
+        - name: state
+          persistentVolumeClaim:
+            claimName: impo-ls26-state
+        - name: trust
+          secret:
+            secretName: ls26-gateway-private-ca
+            defaultMode: 0444 # public CA bundle only; no private key in this Secret
+        - name: tmp
+          emptyDir:
+            sizeLimit: 32Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: impo-ls26-network
+  namespace: test
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: impo-ls26-network
+  policyTypes: [Ingress, Egress]
+  ingress: [] # adapter has no inbound application listener or public exposure
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: test
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: device-gateway
+      ports:
+        - protocol: TCP
+          port: 18443 # proposed PRIVATE TLS sidecar/listener; not present today
+    - to:
+        # DNS observed from test/turn-detector-service on 2026-11-02.
+        # These Cloudflare addresses may rotate. Reverify before activation;
+        # native NetworkPolicy is not a hostname policy or permanent allowlist.
+        - ipBlock: {cidr: 172.66.44.246/32} # impo.ai
+        - ipBlock: {cidr: 172.66.47.10/32}  # impo.ai
+        - ipBlock: {cidr: 104.21.12.79/32}  # gadgets.impo.ai
+        - ipBlock: {cidr: 172.67.151.233/32} # gadgets.impo.ai
+      ports:
+        - protocol: TCP
+          port: 443
