@@ -1,0 +1,274 @@
+diff --git a/arcs/gadget/gadget_core.c b/arcs/gadget/gadget_core.c
+index ae0ce15..b512fd0 100644
+--- a/arcs/gadget/gadget_core.c
++++ b/arcs/gadget/gadget_core.c
+@@ -26,6 +26,7 @@
+ #include "impo_link.h"
+ #include "mbedtls/base64.h"
+ #include "impo_arcs_camera.h"
++#include "impo_arcs_wifi.h"
+ 
+ #define TAG "gadget"
+ #include "lisa_log.h"
+@@ -118,6 +119,7 @@ static cJSON *cmd_health(const cJSON *params)
+     if (ssid[0] != '\0') {
+         cJSON_AddStringToObject(p, "network_ssid", ssid);
+     }
++    impo_arcs_wifi_add_status(p);
+     cJSON_AddStringToObject(p, "version", plat_firmware_version());
+     return gadget_command_ok_payload(p);
+ }
+@@ -139,12 +141,20 @@ static cJSON *cmd_set_name(const cJSON *params)
+ static const gadget_command_t s_standard[] = {
+     { "device.health",
+       "How the gadget is doing: overall state, uptime, free memory, battery level and charging, "
+-      "the Wi-Fi network it is on, and its firmware version.",
++      "Wi-Fi SSID, association/DHCP status, IP, signal strength, channel and firmware version. Wi-Fi connected does not prove Internet/Impo reachability.",
+       NULL, NULL, cmd_health },
+     { "device.set_name",
+       "Rename the gadget. It reconnects under the new name and the gadget list shows it from then on.",
+       "{\"name\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":32,\"description\":\"The new name, 1 to 32 characters.\"}}",
+       NULL, cmd_set_name },
++    { "wifi.status",
++      "Read live Wi-Fi SSID, association/DHCP state, IP, BSSID, channel, RSSI and last disconnect reason, plus the latest Wi-Fi operation in this boot. Never returns passwords. Connected means DHCP, not Internet or Impo. Match boot_id and operation_id after wifi.set; a lost receipt or changed boot is unknown, never success.",
++      NULL,
++      "{\"operation_id\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":4294967295},\"boot_id\":{\"type\":\"string\",\"maxLength\":16}}", impo_arcs_wifi_status },
++    { "wifi.set",
++      "Set 2.4 GHz Wi-Fi through an online Impo link. SSID: 1..32 UTF-8 bytes; password: 8..63 bytes, or empty for open Wi-Fi. Returns accepted with boot_id/operation_id before switching; not proof of joining. May disconnect Impo. After reconnect, query wifi.status for that pair. Never retry automatically after a lost reply. Saves preference after verified DHCP on the target SSID; keeps older saved networks on failure. All networks unavailable: use USB/BLE provisioning. Never returns passwords.",
++      "{\"ssid\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":32},\"password\":{\"type\":\"string\",\"maxLength\":63}}",
++      NULL, impo_arcs_wifi_set },
+ };
+ 
+ #define STANDARD_COUNT (int)(sizeof(s_standard) / sizeof(s_standard[0]))
+diff --git a/arcs/link/impo_link_glue.c b/arcs/link/impo_link_glue.c
+index c1d816c..cf78f56 100644
+--- a/arcs/link/impo_link_glue.c
++++ b/arcs/link/impo_link_glue.c
+@@ -34,6 +34,7 @@
+ #include "gadget_core.h"
+ #include "gadget_board.h"
+ #include "link_camera.h"
++#include "impo_arcs_wifi.h"
+ #include "impo_link.h"
+ #include "impo_link_internal.h"
+ #include "link_creds.h"
+@@ -130,6 +131,8 @@ static cJSON *on_command(const char *command, cJSON *params, const char *request
+     if (!strcmp(command,"camera.capture") && gadget_board_get()->camera_capture)
+         return link_camera_invoke(params,request_id,session_generation);
+     cJSON *r = gadget_run_command(command, params);
++    if (!strcmp(command,"wifi.set"))
++        impo_arcs_wifi_result_pending(r,session_generation,request_id);
+     link_result_to_upstream(r);
+     return r;
+ }
+@@ -415,6 +418,8 @@ int impo_link_start(void)
+     noise_ctrl_init(gadget_node_id(), gadget_display_name(), on_status);
+     noise_ctrl_set_display_name(gadget_display_name());
+     noise_ctrl_set_command_cb(on_command);
++    noise_ctrl_set_result_sent_cb(impo_arcs_wifi_result_sent);
++    noise_ctrl_use_command_cb_for_health(true);
+     noise_ctrl_set_host(CONFIG_GADGET_NOISE_HOST);
+     impo_link_streams_init();
+     return xTaskCreate(keeper_task, "impo_link", KEEPER_STACK_BYTES / sizeof(StackType_t), NULL, 4, NULL) == pdPASS
+diff --git a/arcs/platform/arcs/net_wifi.c b/arcs/platform/arcs/net_wifi.c
+index 82ddf6c..9e9471e 100644
+--- a/arcs/platform/arcs/net_wifi.c
++++ b/arcs/platform/arcs/net_wifi.c
+@@ -258,6 +258,7 @@ int plat_wifi_get_mac(uint8_t mac[6])
+ int plat_wifi_get_ssid(char *out, size_t cap)
+ {
+     wifi_mgr_sta_config_t cur = {0};
++    if (!out || !cap) return -1;
+     out[0] = '\0';
+     if (s_wifi.ip == 0 || wifi_mgr_sta_get_connected_info(&cur) != 0) {
+         return -1;
+@@ -266,6 +267,35 @@ int plat_wifi_get_ssid(char *out, size_t cap)
+     return 0;
+ }
+ 
++void plat_wifi_snapshot(plat_wifi_status_t *out)
++{
++    if (!out) return;
++    memset(out, 0, sizeof(*out));
++    out->ready = s_wifi.ready;
++    out->associated = s_wifi.associated;
++    uint32_t ip = s_wifi.ip;
++    out->connected = out->associated && ip != 0;
++    out->last_disconnect_reason = s_wifi.last_reason;
++    if (!out->associated) return;
++    wifi_mgr_sta_config_t cur = {0};
++    if (wifi_mgr_sta_get_connected_info(&cur) == 0)
++        snprintf(out->ssid, sizeof(out->ssid), "%.*s", 32, cur.ssid);
++    /* Do not let a local credential copy linger after a read-only query. */
++    volatile unsigned char *secret = (volatile unsigned char *)cur.pwd;
++    for (size_t i=0; i<sizeof(cur.pwd); i++) secret[i]=0;
++    if (out->connected)
++        snprintf(out->ip, sizeof(out->ip), "%u.%u.%u.%u",
++                 ip&255, (ip>>8)&255, (ip>>16)&255, ip>>24);
++    struct wifi_link_status ls = {0};
++    if (wifi_get_link_status(&ls) == LS_OK) {
++        out->radio_valid = true;
++        out->channel = ls.channel;
++        out->rssi_dbm = ls.rssi;
++        snprintf(out->bssid, sizeof(out->bssid), "%02x:%02x:%02x:%02x:%02x:%02x",
++                 ls.bssid[0],ls.bssid[1],ls.bssid[2],ls.bssid[3],ls.bssid[4],ls.bssid[5]);
++    }
++}
++
+ int plat_wifi_scan(plat_wifi_ap_t *aps, int max)
+ {
+     enum { SCAN_MAX = 24 };
+@@ -308,15 +338,14 @@ int plat_wifi_scan(plat_wifi_ap_t *aps, int max)
+ 
+ int plat_wifi_join(const char *ssid, const char *password, uint32_t timeout_ms)
+ {
+-    if (!s_wifi.ready || strlen(ssid) > 32 || strlen(password) > 63) {
++    if (!s_wifi.ready || !ssid || !password || !*ssid || strlen(ssid) > 32 || strlen(password) > 63) {
+         return -1;
+     }
+     wifi_mgr_sta_config_t cur = {0};
+     if (s_wifi.ip != 0 && wifi_mgr_sta_get_connected_info(&cur) == 0 && strncmp(cur.ssid, ssid, 32) == 0 &&
+         strcmp(cur.pwd, password) == 0) {
+         LISA_LOGI(TAG, "join %s: already connected", ssid);
+-        lisa_kv_set_string(KV_PREFERRED_WIFI, ssid);
+-        return 0;
++        return lisa_kv_set_string(KV_PREFERRED_WIFI, ssid) == 0 ? 0 : -2;
+     }
+ 
+     wifi_mgr_auto_connect_stop();
+@@ -338,14 +367,17 @@ int plat_wifi_join(const char *ssid, const char *password, uint32_t timeout_ms)
+     wifi_mgr_sta_config_t verified = {0};
+     bool ok = s_wifi.ip != 0 && wifi_mgr_sta_get_connected_info(&verified) == 0 &&
+               strncmp(verified.ssid, ssid, 32) == 0;
++    bool saved = false;
+     if (ok) {
+-        wifi_mgr_storage_save_ap(&cfg);
+-        lisa_kv_set_string(KV_PREFERRED_WIFI, ssid);
++        saved = wifi_mgr_storage_save_ap(&cfg) == 0 &&
++                lisa_kv_set_string(KV_PREFERRED_WIFI, ssid) == 0;
+     }
++    volatile unsigned char *secret = (volatile unsigned char *)cfg.pwd;
++    for (size_t i=0; i<sizeof(cfg.pwd); i++) secret[i]=0;
+     wifi_mgr_autoconn_config_t autoconn = { .interval_ms = AUTO_CONNECT_INTERVAL_MS };
+     wifi_mgr_auto_connect_start(&autoconn);
+     LISA_LOGI(TAG, "join %s: %s", ssid, ok ? "ok" : "failed");
+-    return ok ? 0 : -1;
++    return ok ? (saved ? 0 : -2) : -1;
+ }
+ 
+ static int wifi_cmd(int argc, char **argv)
+diff --git a/arcs/platform/arcs/platform_arcs.h b/arcs/platform/arcs/platform_arcs.h
+index b2cc597..b0a3395 100644
+--- a/arcs/platform/arcs/platform_arcs.h
++++ b/arcs/platform/arcs/platform_arcs.h
+@@ -24,6 +24,13 @@ int plat_wifi_start(void);
+ bool plat_wifi_has_ip(void);
+ int plat_wifi_get_mac(uint8_t mac[6]);
+ int plat_wifi_get_ssid(char *out, size_t cap);   /* -1 when not connected */
++/* Credential-free snapshot; disconnected fields are cleared, not cached. */
++typedef struct {
++    bool ready, associated, connected, radio_valid;
++    char ssid[33], ip[16], bssid[18];
++    int channel, rssi_dbm, last_disconnect_reason;
++} plat_wifi_status_t;
++void plat_wifi_snapshot(plat_wifi_status_t *out);
+ /* Radio power save. Off while online, as impo-gadget-sdk wifi_mgr.c (WIFI_PS_NONE): a dozing
+  * station can lose its NAT/AP state and the link gets reset. Call from a task, not a callback. */
+ int plat_wifi_power_save(bool on);
+@@ -37,7 +44,7 @@ typedef struct {
+ } plat_wifi_ap_t;
+ /* Blocking scan; returns unique visible networks. */
+ int plat_wifi_scan(plat_wifi_ap_t *aps, int max);
+-/* Join a network and wait for DHCP. Saves it on success. 0 when an IP is up. */
++/* Join and wait for DHCP. 0 = joined and saved; -2 = joined but save failed; -1 = join failed. */
+ int plat_wifi_join(const char *ssid, const char *password, uint32_t timeout_ms);
+ 
+ const char *plat_firmware_version(void);
+diff --git a/esp32/main/noise_control.cpp b/esp32/main/noise_control.cpp
+index 836c67b..87ca4ff 100644
+--- a/esp32/main/noise_control.cpp
++++ b/esp32/main/noise_control.cpp
+@@ -188,6 +188,8 @@ static char s_display_name[64];
+ static char s_wifi_ssid[33];
+ static noise_ctrl_status_cb s_status_cb = nullptr;
+ static noise_ctrl_command_cb s_command_cb = nullptr;
++static noise_ctrl_result_sent_cb s_result_sent_cb = nullptr;
++static bool s_health_command_cb = false;
+ static noise_ctrl_agent_name_cb s_agent_name_cb = nullptr;
+ 
+ static char s_vm_id[128];
+@@ -870,10 +872,12 @@ struct pending_json_body {
+     noise_ctrl_session_generation_t session_generation = 0;
+     bool is_registration = false;
+     bool is_heartbeat = false;
++    char *request_id = nullptr;  // owned until full send or cancellation
+ };
+ 
+ static void clear_pending_json_body(pending_json_body &body) {
+     free(body.json);
++    free(body.request_id);
+     body = {};
+ }
+ 
+@@ -1653,7 +1657,7 @@ static void handle_invoke_request(
+             cJSON_AddItemToObject(result, "error", error);
+             queue_result(session_generation, request_id, result);
+         }
+-    } else if (strcmp(command, "device.health") == 0) {
++    } else if (strcmp(command, "device.health") == 0 && !s_health_command_cb) {
+         send_device_health(session_generation, request_id);
+     } else if (s_command_cb) {
+         cJSON *result = s_command_cb(command, cmd_params, request_id,
+@@ -2231,9 +2235,11 @@ static session_result_t run_session(stack_monitor_t *stack) {
+             // wrap_result_json consumes the result tree. Retain its output
+             // directly; there is no second whole-message allocation/copy.
+             char *json = wrap_result_json(pr.request_id, pr.result);
+-            free(pr.request_id);
+             if (json) {
+                 control_tx = {json, strlen(json), 0, false, session_generation};
++                control_tx.request_id = pr.request_id;
++            } else {
++                free(pr.request_id);
+             }
+         }
+         if (control_tx.json) {
+@@ -2263,6 +2269,8 @@ static session_result_t run_session(stack_monitor_t *stack) {
+                          control_tx.is_registration ? "link.register" :
+                          control_tx.is_heartbeat ? "link.heartbeat" : "control message",
+                          (unsigned)control_tx.json_len);
++                if (control_tx.request_id && s_result_sent_cb)
++                    s_result_sent_cb(session_generation, control_tx.request_id);
+                 clear_pending_json_body(control_tx);
+             }
+         }
+@@ -2421,6 +2429,12 @@ extern "C" void noise_ctrl_set_agent_name_cb(noise_ctrl_agent_name_cb cb) {
+ extern "C" void noise_ctrl_set_command_cb(noise_ctrl_command_cb cb) {
+     s_command_cb = cb;
+ }
++extern "C" void noise_ctrl_set_result_sent_cb(noise_ctrl_result_sent_cb cb) {
++    s_result_sent_cb = cb;
++}
++extern "C" void noise_ctrl_use_command_cb_for_health(bool enabled) {
++    s_health_command_cb = enabled;
++}
+ 
+ extern "C" void noise_ctrl_set_power_save(bool on) {
+     s_power_save = on;
+diff --git a/esp32/main/noise_control.h b/esp32/main/noise_control.h
+index 7f0fcba..eb42e35 100644
+--- a/esp32/main/noise_control.h
++++ b/esp32/main/noise_control.h
+@@ -60,6 +60,13 @@ void noise_ctrl_init(const char *node_id, const char *display_name,
+                      noise_ctrl_status_cb on_status);
+ 
+ void noise_ctrl_set_command_cb(noise_ctrl_command_cb cb);
++// Session task: called only after the entire matching link.result is written.
++// This confirms local transport output, not a server/application acknowledgement.
++// Keep callbacks nonblocking. A failed/dropped/stale result never calls this.
++typedef void (*noise_ctrl_result_sent_cb)(noise_ctrl_session_generation_t generation, const char *request_id);
++void noise_ctrl_set_result_sent_cb(noise_ctrl_result_sent_cb cb);
++// Opt in to platform-specific device.health; existing platforms keep the default.
++void noise_ctrl_use_command_cb_for_health(bool enabled);
+ 
+ // Called from the session task with the agent's name (GET /identity) once per
+ // Noise session, shortly after the device registers.

@@ -3371,7 +3371,1457 @@
   },
   {
     "path": "docs/DEVICE_REPOSITORIES_20261214.md",
-    "bytes": 4965,
-    "sha256": "49e6539bfa8a6d73d6a298c7fad1fee5b89f03cba7b54d9147ffd90e24383f6d"
+    "bytes": 5093,
+    "sha256": "ed14282a2e0566131ec040b183a8989dbdcc7b450ab472af993d1b01940abc09"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/.gitattributes",
+    "bytes": 220,
+    "sha256": "2d517372233d3f744839859171bd6cf1b0280c1f4eae723a2c83c296031dbb1a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/.github/workflows/host.yml",
+    "bytes": 831,
+    "sha256": "db98e4bd0c296b0b4346683862e5d32f1544201ce812803abaa96f5a97c1aeb7"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/.gitignore",
+    "bytes": 108,
+    "sha256": "a0141244073ee43d22ad7d94a387761e34051aaeb028a2b1a8d9141619b02d8d"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/LICENSE",
+    "bytes": 1074,
+    "sha256": "5a37e5aedfabc086e0fe57d43fde46966e842a2a364c6dd37cd0860d7dcfa467"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/LICENSE-APACHE",
+    "bytes": 11324,
+    "sha256": "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/LICENSE-OFL",
+    "bytes": 4388,
+    "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/NOTICE",
+    "bytes": 1263,
+    "sha256": "3488a4779e67e47c6b3284e00b6d785c49d264750988171b9052bc2e56692cd0"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/README.md",
+    "bytes": 12788,
+    "sha256": "26ba5350742d03578e696e063a60636cf84e390bdaaa612351e6507d87f9bf34"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/configs/yunbao.conf",
+    "bytes": 287,
+    "sha256": "4769e9c86810c196c92ec4d6a71c1c3fef6938ff38b5530e0a7235b1eaf69a62"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/dependencies.lock.json",
+    "bytes": 848,
+    "sha256": "54465e4da37ff1c16499fda041293969a9d120c721f01d6b6f58d791889907ec"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/CAMERA.md",
+    "bytes": 7451,
+    "sha256": "bfa8f671961314ccfaeb2b0b4d19f78da7867bc7072f3ae7f5cd9fc4369ad273"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/CHINA_ROUTE.md",
+    "bytes": 5739,
+    "sha256": "0099ad954f6300ac076eac27ea5ebb1d361fa5e7c7cc72b628e0870499b7736e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/CLOUD_STREAMING_INPUT_AUDIT_20261125.md",
+    "bytes": 14358,
+    "sha256": "f47bfdea9bc302ea5ba2ce078302ab0ff98f576fb0a496cc3bf431f9baeef270"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/COMPANION_CAPABILITIES.md",
+    "bytes": 14597,
+    "sha256": "e000bd7632b7be4838234a8a92a468793e67916491bcb08f5ddc3d8dbd5bf85f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/FLASHING.md",
+    "bytes": 7217,
+    "sha256": "34cffaf9a21276cdc35534669533a9dad237dbdaea706725d4b89d3beac39931"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/HEAP_RESTART_INVESTIGATION_20261126.md",
+    "bytes": 8801,
+    "sha256": "0399ab281e705e2cf4e2bfa88858a0d547396cfe16112dc61f99e3bd458e848b"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/IMPO_CLOUD_OPTIMIZATION_20261126.md",
+    "bytes": 16943,
+    "sha256": "ad4508de0d9fe00f21ee76e224c1980d836862d8369b9cd475bbe54383e4461a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/INCREMENTAL_REPLY_20261125.md",
+    "bytes": 9654,
+    "sha256": "40975190338e98404a671536143d8885393c626a7fa0caa7902dda041f863701"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/INCREMENTAL_REPLY_VALIDATION_20261125.md",
+    "bytes": 5411,
+    "sha256": "9c6d176639c23b6b97e671b69e61457872928829185d69babb49b70494cd61f8"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/PLAYBACK_OPTIMIZATION.md",
+    "bytes": 13138,
+    "sha256": "d611ed3f98ce1ddae34ec8be6ecb1aebaec8e69f9958d210ba771f894d1a92f9"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/SCREEN.md",
+    "bytes": 13805,
+    "sha256": "e371e8549797b398eedf03b479cf53e953327c007274eddb81deed2f3d536596"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/SDK.md",
+    "bytes": 19642,
+    "sha256": "612b8b32d8071687d1bac8e15c006dc0bd7fbb20093c730f1cbc078cafad3d69"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/SDK_VERSIONS.md",
+    "bytes": 5333,
+    "sha256": "b800092f40a055c7674a19623a9c4dc57e7e7072c93a8f493c2280b04e0b0ff7"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/VALIDATION.md",
+    "bytes": 39757,
+    "sha256": "94fe4cf4619476e26be909811d33af7f7a98d34f4580bf71f93b08df8b2fd479"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/VOICE_FULL_CHAIN_ANALYSIS_20261125.md",
+    "bytes": 13464,
+    "sha256": "091c401c61dfc12a3343bca3fbb2c769f4135d79b591ba5b48491fad0c700c5a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/VOICE_LATENCY_BENCH.md",
+    "bytes": 5727,
+    "sha256": "f2f343b38cd41d7901d4ca835608d317e75a7336d713a29707ec2bd63cbec4c2"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/VOICE_LATENCY_DESIGN.md",
+    "bytes": 27212,
+    "sha256": "f4006aa61021eb74223b34fcae5da76e8f5b2e57f4c097ebd1e71797ccfab77f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/VOICE_LATENCY_IMPLEMENTATION.md",
+    "bytes": 6607,
+    "sha256": "1d3884c1023adfa6e77ffb54bfb23036dfff8a5283bc221962dc6be0588367a4"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/VOICE_LATENCY_PROGRESS_20261125.md",
+    "bytes": 9666,
+    "sha256": "10c302454856c80cae7aa2a0bca3875c56cb549b1fe84277105efd2045799f85"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/VOICE_LATENCY_VALIDATION.md",
+    "bytes": 23857,
+    "sha256": "f3ee1e70070a8c7262fe72c8d013c3458b191cbb30f51fddda1bc80074f48118"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/VOICE_OPTIMIZATION_REVIEW_20261125.md",
+    "bytes": 15041,
+    "sha256": "6970e85ebe99f0352ec251f340899396edddfd45d36fe92389c2f423e431f6a6"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/WAKE_DIALOGUE.md",
+    "bytes": 3772,
+    "sha256": "952ccef882be29e31d1c3fdd79c99654403942fde480699b34b9a62fb220c2f5"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/WIFI.md",
+    "bytes": 3696,
+    "sha256": "0c8af7c48a15b8b660c7ee5201d055fbd79118c617b28741b0a181a0ce152c97"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/README.md",
+    "bytes": 12809,
+    "sha256": "c90421b7d1792bb4c6075a26d7d8a0f7e5c3d510f7b7990bbe574182d13104f6"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/cloud-streaming-input-audit-20261125.json",
+    "bytes": 12673,
+    "sha256": "9a9b2aa9c4b26662b49bbda58dd726e02587f43b7311b74f296b1dff621810db"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/cross-device-latency-attribution-20261125.json",
+    "bytes": 10934,
+    "sha256": "5c9ae6105bfb24fd91255e7b3c1d6e97d07f086f86d085ab8172639f7a6f1879"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/impo-cloud-optimization-20261126.json",
+    "bytes": 11014,
+    "sha256": "54bfe74d29cc2ca33a2b6bb127506b5d524e2bdd37f9ab22c4573325c3fa37c2"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/playback-20261125-exploration-9.json",
+    "bytes": 9051,
+    "sha256": "33bec0e645085e871d490cd4c8dc43d40ae0a471b59116378627503742983883"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/playback-20261125-final-acceptance.json",
+    "bytes": 2148,
+    "sha256": "7a95f1dd0179ad687851f20a1fae9cd8ebcc762b56f0c65b927a06c11c3d67cd"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/playback-20261125-matched-30.json",
+    "bytes": 27884,
+    "sha256": "6dae01936e920d5bea2c933dff115fbba88d2d998bde05f36742a952ce1e8fc0"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/playback-20261125-release-matched-20.json",
+    "bytes": 18382,
+    "sha256": "2a44431da72809c127a697c9a41526714936c72b3dc00f4cc3a4a155af168287"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/playback-20261125-release-short-8.json",
+    "bytes": 7868,
+    "sha256": "85f74af30c2d9a033b7024ca4539cd749f44c24b3a952dcc1b5572069e6b4842"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/playback-20261125-short-6.json",
+    "bytes": 6114,
+    "sha256": "13927b0cd1655b69bf59cbf2383bdda1ccb5d494b95e66a9d23abdc73c142450"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/reply-probe-20261125-explain-1.json",
+    "bytes": 1284,
+    "sha256": "604bc38a5b1cad37e53d8df7f3df50fb432bed338a65c2cb9222bc32f4977bf1"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/reply-probe-20261125-short-1.json",
+    "bytes": 1287,
+    "sha256": "cfeaa37c42c50d36b447f0ea7e3ca78f05268181b6afceecad0d776b23ec1250"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/reply-probe-20261125-story-1.json",
+    "bytes": 1284,
+    "sha256": "e9bd831b7e2a094726c772830d8f6eb3e45adc704c72cf869469bdd80c7d078b"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/reply-stream-20261125-coalesced-validation.json",
+    "bytes": 16159,
+    "sha256": "37027748fe7ef55c9db90c3801ca319b4f5eb9c77ae612fc4c5154bcc1af6a7b"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/reply-stream-20261125-exploration-8.json",
+    "bytes": 12899,
+    "sha256": "ee37d95476d1c6db46dcdb173187a90aeea4ae3dccb7f8434b740711299fe4ec"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/reply-stream-20261125-final-acceptance.json",
+    "bytes": 1727,
+    "sha256": "ed60d3fc463d5fcad6c4206c0278d2384c807c958594b67500a4af792b956f9a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-full-chain-20261125-analysis.json",
+    "bytes": 5110,
+    "sha256": "6ef9690f8a12e0d7bb8b0c1e294d966eecfdda769f74ebf528749425f28b759b"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261124-medium-stopped-3.json",
+    "bytes": 2691,
+    "sha256": "484e2cdf65836322c943b33ad1b1edcab2dc7964b19497dadcdb705a7c3656e7"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261124-short-60.json",
+    "bytes": 37858,
+    "sha256": "8bc5540486329ecab3fafd2787d958583182e9fd66a853e8522d59834f6dfeaf"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261124-short-repeat-8.json",
+    "bytes": 6698,
+    "sha256": "b2d718266bd52ff62c191c9aac7b85ea43f410ef6346027769eec65d3e93184f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261125-bio-batch-2.json",
+    "bytes": 2973,
+    "sha256": "377e41d1227dfbc3a90f05233a8025e8eb7031d83072002883b96f224f66049c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261125-medium-8.json",
+    "bytes": 8757,
+    "sha256": "544a6301f551195ee23a4204904c6b916c6ddfa4c348ba07f02f30cc7bfaa172"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261125-playback-recovery-2.json",
+    "bytes": 2936,
+    "sha256": "d17e914ca727b263bd2a96aa325e0206b4f76c6222aa8643a1b36c52ee94b9c1"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261125-playback-timeout-1.json",
+    "bytes": 1155,
+    "sha256": "d3a9b83d11577d5fbf0297f38235797b08e17859d7364ad39adf4bf556bbec0f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261125-short-stopped-3.json",
+    "bytes": 4205,
+    "sha256": "b04f66bc51c2afad01a8091d771adfcafb0c8b5e05148e911e6d6f41e662d01d"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261125-tls-medium-stopped-2.json",
+    "bytes": 2770,
+    "sha256": "d35d0bc5bde2eacc1c7823edd30f8bc1ace935627fd006c731682226c31da927"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261125-tls-pause900-4.json",
+    "bytes": 5296,
+    "sha256": "1dbed2c17ea68adc6a0ce7553d18e8bb91fdf6832e7ae1151266bf381c9affea"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261125-writeguard-medium-4.json",
+    "bytes": 5292,
+    "sha256": "212facc1753aac39eb2fc4529f1b56db0f9a083daa01982bf1aae155b6325657"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-latency-20261125-writeguard-short-unknown-1.json",
+    "bytes": 1194,
+    "sha256": "d0010cd61af9f51d7bb8a522f8f77bd60ffebad3ed2014fd47d894b3923714eb"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/docs/data/voice-optimization-review-20261125.json",
+    "bytes": 1693,
+    "sha256": "0720749c9ab288782ec84115faddaee6b5c856c1a09a73f31f156a98490d9b02"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/examples/button_companion/CMakeLists.txt",
+    "bytes": 114,
+    "sha256": "ba69c84920b982db9f107b814faa443490b097f213ecbff05ae10b2906f05af5"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/examples/button_companion/app.c",
+    "bytes": 991,
+    "sha256": "68a8b1b6000f25a52b60f01686a714d0e19d35453c48f63623cde478886824b7"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/examples/button_companion/product.json",
+    "bytes": 246,
+    "sha256": "1d72b98e4deb2ebf48c0e6ffb687aee2b3751e3068dd3da5cc77d9f43c237599"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/examples/voice_companion/CMakeLists.txt",
+    "bytes": 120,
+    "sha256": "3d7053c02c5829803b97281b30c71b1112660c155baa2352c2048e0af12f4dac"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/examples/voice_companion/README.md",
+    "bytes": 1809,
+    "sha256": "1b917dd62d4d0c3d44f4b9eae14cd6a5ffb870fcf4cf383f0df159a37780465d"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/examples/voice_companion/app.c",
+    "bytes": 1508,
+    "sha256": "d9ff02adc04c9229246f31d97ee110dee063dde9b3cefe4235631d7fef61857e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/examples/voice_companion/product.json",
+    "bytes": 314,
+    "sha256": "1ecde129575408ae32957d7ae35f78b250a69100c3eb9d67db160fdb9f8f4dbb"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/examples/voice_latency_probe/CMakeLists.txt",
+    "bytes": 161,
+    "sha256": "18392a83f46b668976a143988f2be9b7310aa73b5f1957cb0d3a743c68f89527"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/examples/voice_latency_probe/README.md",
+    "bytes": 1932,
+    "sha256": "34db0fc0a0ce5b1f7276b50c5a28bf3a55b44242744e68be1fa12ceb7e3e9430"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/examples/voice_latency_probe/app.c",
+    "bytes": 6555,
+    "sha256": "336b432c8d01f2a092dfe7d385c888f2de78597d5957c06f693cabcca390605a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/CMakeLists.txt",
+    "bytes": 244,
+    "sha256": "59f83a6bc3853b69269458eaed04abca9884e8b4afe5bed016f0baea137b9f0e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/Kconfig",
+    "bytes": 371,
+    "sha256": "7f4045bf65be7393d96c658d2c219b13f5e9f7246ecf6be39fab76ef344c4ccf"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/board.c",
+    "bytes": 118,
+    "sha256": "07fb19d1401591d2ab6518d7532cad70deda4a3209e951363eae496bbf6b23e5"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/board.h",
+    "bytes": 1308,
+    "sha256": "69db36514cdacca6ed6fe259b9b5d3bee7d6d78a341a6e4dddf28c41fa32989a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/CMakeLists.txt",
+    "bytes": 391,
+    "sha256": "f273985fb2e6d692ce4bbefcc463d8b0337f2f028389a0b79f99b8deba095fb4"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/board_yunbao.c",
+    "bytes": 3799,
+    "sha256": "8f0a36c02ff49969d206cbbdd4bea3feed7ef94582b67db6e6ac32ba0fa9c9b7"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/camera_driver.cmake",
+    "bytes": 3915,
+    "sha256": "069973be3218906ff3a3ae8a2dac019da3e2cd4f76b956ba0b8968c11ea709ce"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_button.c",
+    "bytes": 730,
+    "sha256": "f54d578895981a85f54e8a6ba451065a176a4cd1e368ec64dbab2327aaaf026e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_button.h",
+    "bytes": 358,
+    "sha256": "0a63208deb5c333d44905bab482d8a4c4d056aabe31f5bb232d16f7d22da2bf2"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_camera.c",
+    "bytes": 6652,
+    "sha256": "7ca6eef050e45d5ef69e9bacb608827a19e5ad8dd71cad75835aa242ebf62bae"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_camera.h",
+    "bytes": 277,
+    "sha256": "7e2abdf20060ec651e90737cc71df8f7e29944a0979ad38d93638cd628402d7e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_display.c",
+    "bytes": 5919,
+    "sha256": "870af7dcb37bd491747f310e010efa119760cdaf940af7c24e073f89f1d10c79"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_display.h",
+    "bytes": 191,
+    "sha256": "eeac5378473858eb7822b6e582886e82eb813d73e7d38b70680138930f5301ed"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_font.h",
+    "bytes": 16823,
+    "sha256": "e8f8f19adb3ca0d4908977c2b1ba5466da907a3ea815fce1d365ef0547401b8d"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_screen_ui.c",
+    "bytes": 9295,
+    "sha256": "d44453b1184848b5bd792ed7f740d850b2b6416beda562fef9d8d5e91bf5793c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_screen_ui.h",
+    "bytes": 926,
+    "sha256": "25739f4fc77ad1f9c9b1de7993d16c304c61c4c9086d17298ff055870442003d"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_wake.c",
+    "bytes": 8969,
+    "sha256": "d7e26433fb9755bd52186604a5e1518c0161a9d15b4fc0cc5ed27cf527e2aacb"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_wake.h",
+    "bytes": 142,
+    "sha256": "b5189d3ab6dbd328386bf55a0fe073161c030166f16ba52df0767b4ab79b8e58"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/gadget/yunbao_wake_policy.h",
+    "bytes": 455,
+    "sha256": "b091aa9b50c170b1bd8400a3c29e6f710ffa2a58e6274d55b3963f58fadb9781"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/overlay.conf",
+    "bytes": 1247,
+    "sha256": "6b0b4923eb26f219e26f8ce272016873e038fcd2fd12ffe21a4bf60ed301b5b1"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/pinmux.c",
+    "bytes": 1730,
+    "sha256": "e90b87a98d98637e8e580051801aa0aed39b256b0a699e818439b49669eca81e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/firmware/boards/arcs_mini_yunbao/pinmux.h",
+    "bytes": 876,
+    "sha256": "57f912082d1b0c7d9f4dbe8d718550131e3ca6ffa26d0c46aa3c6d1d0e37b960"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/manifests/companion.manifest.json",
+    "bytes": 22792,
+    "sha256": "6addaaaa85d1dd2648081d128f50ebee1f8a0a45a46d64f2f063cd9688d100a5"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0001-buffer-network-speech.patch",
+    "bytes": 7254,
+    "sha256": "2f7bda9ec2afe8cbcd07d871acb60d2db685a5b72765713eb3206b52f6ce2b6e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0002-bound-tls-reads.patch",
+    "bytes": 1478,
+    "sha256": "632981cb14105460b33ddbdafe265a99b689ae141691e014d0c0b57b88f49d7c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0003-reduce-small-record-delay.patch",
+    "bytes": 2719,
+    "sha256": "064db15be700ec39332043d44ea4cc635ea95f184a9740fb00b7a01f1012db1e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0004-capture-voice-before-upload.patch",
+    "bytes": 8305,
+    "sha256": "3640ef068167233a738f53e4862ef0c864eac82b7237d26eb398d594ce177067"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0005-wake-and-continuous-dialogue.patch",
+    "bytes": 11679,
+    "sha256": "46344b6ef21299cd7dffc7e9137c4ea614ec03a95478d8a0629c8b604dc172b7"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0006-remember-selected-network.patch",
+    "bytes": 3674,
+    "sha256": "0b945dc001de8616565ac58cde1d913bbd08da8e2bb2bd533e5e59f9ef05b9ed"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0007-official-china-route.patch",
+    "bytes": 13041,
+    "sha256": "d9c3a9a7bd723c008a753cf6b971f6b703fb96722ad2faa5a4ed3e5e1fbb6a73"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0008-preferred-wifi-startup-budget.patch",
+    "bytes": 1385,
+    "sha256": "7affe166c9007c9175ec3aaf01142b9c35c49b638f3e7e3a0fc3be09f958ea16"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0011-official-relay-trust-root.patch",
+    "bytes": 1616,
+    "sha256": "5acd1dfde2504ae657d45dcf249c7f2f8578c2b7e269cd7efa74f0c503683aae"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0012-listenai-sdk-018-ipc.patch",
+    "bytes": 2797,
+    "sha256": "6a97fb2d0a105a3eb38d51dd2e917476ffad10780bda3cb2f594ef8720ab17f3"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0013-listenai-sdk-018-psram-contract.patch",
+    "bytes": 674,
+    "sha256": "6e3de4edbe00f16c965228772c0988ecbde0da562d6e86a779a54c7c170ca18f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0014-nonblocking-tls-receive-bio.patch",
+    "bytes": 1185,
+    "sha256": "7b474cf0ab4850b524d4a568c6d1786cf46854a88468b854826ba98e67703796"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0015-wake-interrupt-with-hardware-reference.patch",
+    "bytes": 11908,
+    "sha256": "3c3aa2dc4e044fc7bfe418da4c524c93a03ae5f7435d00681ac07b1686509680"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0016-normalize-hardware-reference-sample-count.patch",
+    "bytes": 1325,
+    "sha256": "202e23e5586dca0e19c75b472f298ed96ce04e0076b0c5c102ce0af3624a5aa8"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0017-overlap-voice-upload-and-turn-metrics.patch",
+    "bytes": 38555,
+    "sha256": "f7b74a490aacb03399b4d839bf86634796d5c30a579d956ecb7b7a2ae7575b1c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0018-audio-start-timings.patch",
+    "bytes": 2352,
+    "sha256": "3f33e15de09548d941d9ed949c6b3520c527461ff78c2bdd591d87d880ed8cc3"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0019-reply-association-and-reset-diagnostics.patch",
+    "bytes": 11155,
+    "sha256": "b81a1d124590a3747a040de3e8a74019c6e1a4a46de4b241303268110a5739c9"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0020-tls-peer-alert-diagnostics.patch",
+    "bytes": 2597,
+    "sha256": "7d26038cc8f997e7e3b767ba0cb0e51862aa0b96b594a9c8455428bd32235bfc"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0021-tls-zero-progress-fail-closed.patch",
+    "bytes": 1622,
+    "sha256": "1ed63a2a4ca29ef81e38dbd57736de6f2f2dc3582ce3fb7f3abcf22f158bd2b8"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0022-playback-pipeline.patch",
+    "bytes": 30499,
+    "sha256": "13a1cc867cc11462f63109bd3ca0a0dccbd761debc4e7015178efa2c8b371f6a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0023-observe-actual-reply-deltas.patch",
+    "bytes": 2286,
+    "sha256": "213adcefd088bc0dccb5d4615f8f94da6d641c6a179cd5af749c0ba335a00ef5"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0024-incremental-reply-queue.patch",
+    "bytes": 13083,
+    "sha256": "8f4bfd12fa57e9f7b2fed409fd4b0831953595feefef85cbb846dd608707ceed"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0025-coalesce-short-incremental-replies.patch",
+    "bytes": 1925,
+    "sha256": "bd6a94124d912ea252c0be99a6ce3e62648f5a15509a4069c36f8c0ad5270c99"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0026-companion-capabilities.patch",
+    "bytes": 20010,
+    "sha256": "536cbd737a02222eaa386b643bdbac893629e98551f6587fde9fda8e9de30b2a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0027-gadget-console-output-diagnostic.patch",
+    "bytes": 1583,
+    "sha256": "6743204082d6e55b256403f84dc86df83d6032c337b240833f9cf7b927167bc9"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0028-exception-hook-without-isr-api.patch",
+    "bytes": 861,
+    "sha256": "4a016c92e06cb2f46a2a4b3880693e2e3918b5b770f4f3910ac68e88fbf08257"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0029-camera-capture-cloud.patch",
+    "bytes": 8673,
+    "sha256": "b1602032925aefc1ec7f88ddcf204b7e39e6b63f92a0fc6c700eed0fec47bf81"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0030-coalesce-websocket-writes.patch",
+    "bytes": 4368,
+    "sha256": "9ef7170fb35abb1ec7817b9a3712f405230512c3b13ed774f7f270b33a5da630"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0031-batch-voice-tail-margin.patch",
+    "bytes": 4225,
+    "sha256": "f638d4205a97fb1d910a760224b157f404ba04424845bb77b9ba7b5d8aa7dd97"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0032-bound-tts-segments.patch",
+    "bytes": 5693,
+    "sha256": "9e415e38d496f399fd980139402ad436e1b3b22af16fef6d17e97784e78a94f9"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0033-robin-psram-grids.patch",
+    "bytes": 1957,
+    "sha256": "7027f72a0615e8bdf075fb6857910630da2ef4f98783a9cb450718629a141177"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/0034-wifi-tools.patch",
+    "bytes": 13357,
+    "sha256": "effadd5cc23ba45c40b92adac120311ccdd815de116b2b161e510c0a9824034b"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/patches/README.md",
+    "bytes": 4492,
+    "sha256": "c043ef12ca9b9bc11faf2c2fe549fc2ab3cf44df071729dcb00502694a96a4ea"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/products/arcs-mini2-latency-batch.json",
+    "bytes": 405,
+    "sha256": "5add4d791a5208346fb2d749cf08d5e8818b2e40a894af3c74d1a794811b7fdc"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/products/arcs-mini2-latency-overlap.json",
+    "bytes": 409,
+    "sha256": "d6aa6cb3b28a1fef10d11d0372c6512ce243e5191c79ddb8373f3a08a05489e9"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/products/arcs-mini2-latency-probe.json",
+    "bytes": 405,
+    "sha256": "35c3b6584b11155df116ed425c384cc280941fdf9ac21ca5b168be4faff3edbc"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/products/arcs-mini2-playback.json",
+    "bytes": 495,
+    "sha256": "90a00f740990150c6890bdaf3266dea3258e643be17bc25c26d347dbb21064b2"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/products/arcs-mini2-xiaoling.json",
+    "bytes": 334,
+    "sha256": "bdd36ae2f8bf71e6f9f04038d2c7849e75e52eb9362eb02550ae8d64f0a3b9a4"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/products/companion-instructions.txt",
+    "bytes": 3986,
+    "sha256": "cbd7d0ccef04eb27275879465bccb35a57170b5d19ff386eec07c19e03d42dea"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/products/companion-scenarios.json",
+    "bytes": 3071,
+    "sha256": "b93b2b2331b69397d4831a20928b83e6f9de120d58efdd7ac4317656d4a5334b"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/products/yunbao.json",
+    "bytes": 291,
+    "sha256": "127d9271659aeb363f61f814b8f49957b1584843bc4fb9089e7aca44002958d8"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/requirements-tools.txt",
+    "bytes": 73,
+    "sha256": "6a274488c4796b0681c47d0aad832bb0dfc115d0762ddecbd9c82fb121b2833d"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/resources/wake/xiaoling-preserved.json",
+    "bytes": 377,
+    "sha256": "9e47f6b55e3d88adc2bd100195519859922bf42513e54c571ef7cc2c010666a0"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/resources/wake/xiaozhou-preserved.json",
+    "bytes": 404,
+    "sha256": "fffa60f707a204b5e346fcadd7e1b1f5790f31ca5def2888d012413b18d5e7d2"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/resources/wake/yunbao-preserved.json",
+    "bytes": 370,
+    "sha256": "5910d2e629fbc4ef37a4774516220821a55be0bc44cddb38dbe6e28a1848abd3"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/CMakeLists.txt",
+    "bytes": 3620,
+    "sha256": "d3ed65bf819d77336bdf8d13dabcbaf03f0ed49382355ed155af91547a656ca3"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/include/impo_arcs_avatar.h",
+    "bytes": 966,
+    "sha256": "901a2fa4ef4cbf8aea3e4f834ff38ceaae0d3a72ddf8c876692e697810dbcfb3"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/include/impo_arcs_camera.h",
+    "bytes": 589,
+    "sha256": "a09ded89efdfd46734f2217d0038ed6e1bf67a7b97e53927ff2fbdf35e759a22"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/include/impo_arcs_companion.h",
+    "bytes": 784,
+    "sha256": "2c972ba7dc7eebba9666023c515bf93f619793ac6a7012023234c45460bed785"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/include/impo_arcs_image.h",
+    "bytes": 1262,
+    "sha256": "605f4983a6092bc2ea93912b6ca186a9db3a73e0bcf81850c6a81d435c9ce5a4"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/include/impo_arcs_mini.h",
+    "bytes": 2225,
+    "sha256": "2a75dc2bcefb1847f1aa8d6e9ea2fc052ab3294f8b52c479a779cf3db6cc7098"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/include/impo_arcs_playback.h",
+    "bytes": 1249,
+    "sha256": "b1357eb82eb359ef38b223bda95520c820250d731205b55e7532a46032b87177"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/include/impo_arcs_receipt.h",
+    "bytes": 1141,
+    "sha256": "a92afbbff3227b8525eeca94f64d81e5006538ddcf15cb682919f557ed4e2d05"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/include/impo_arcs_reply_probe.h",
+    "bytes": 1461,
+    "sha256": "9b5d63520bed944fd6b61645db698f99473af09cbc72b2382c35c9531c447e9b"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/include/impo_arcs_voice.h",
+    "bytes": 2658,
+    "sha256": "9527887346548695956e5d4b489d7db2f815c3a207cff14a8992b9b27c4d769d"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/include/impo_arcs_wake.h",
+    "bytes": 904,
+    "sha256": "4b004c953004b31421e76d6d6c8e745273da087dbfeb69e696d496e4ca31ae69"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/include/impo_arcs_wifi.h",
+    "bytes": 782,
+    "sha256": "22fccd686f2aa96b084c7cdb6252eaad14c8cdcf7258cb7206c04967dbdbaba2"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/profiles/listenai-0.1.6.conf",
+    "bytes": 82,
+    "sha256": "e5e466a6e624cc787a37e629b0228aeb16a758d9a265d7e6d6d2364857c61145"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/profiles/listenai-0.1.8.conf",
+    "bytes": 146,
+    "sha256": "0b9857f744b27c15252dd2e356d79a275daff248d4a5625014e239e55e07fc5d"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/default_app.c",
+    "bytes": 187,
+    "sha256": "19d7722da793addb4a1eada54ab615893dfb457bbcb561cbb7368ec80f039be1"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_avatar.c",
+    "bytes": 1493,
+    "sha256": "feb713f813bc0308f7e8f663c419c6dcd83632132cb9b590fad8d3886134eaae"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_boot_handoff.c",
+    "bytes": 1572,
+    "sha256": "2efe0f23b0f906fc3c4f96953ff8c4148354262c58c7a69286ffdcc57a928aae"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_camera_encode.c",
+    "bytes": 3068,
+    "sha256": "d4bdca3375373cdb1bc6447b42b12d9bf0e696e1ffcbf5cb872b06f90a5f7478"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_companion.c",
+    "bytes": 20413,
+    "sha256": "56997e89a0a132dd3addbe85142f24cf17f7c57dd3735ae8f4b237b79abd3fee"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_firmware_compat.c",
+    "bytes": 701,
+    "sha256": "e9e4d1c3b692d83bfbc5ef3e43348ee327254a76343c62a4e3b9fd9a5b22b162"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_image.c",
+    "bytes": 5294,
+    "sha256": "cc5895eadccce7ef4b3c8710e6835c525b7cdac746af0ef1ba25270243dff39f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_image_decode.c",
+    "bytes": 3447,
+    "sha256": "7afa8345b6891328d457e08e0a5bf558bd7e7eb72affe851f34ad88fd864d45c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_mini.c",
+    "bytes": 2648,
+    "sha256": "4987142cd5c0915a5e58ffb079476c3b25a4bd244172236db693a42979002a06"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_receipt.c",
+    "bytes": 1919,
+    "sha256": "f0841647c984e0e58d0a60d73d52d9a6db151aea22815d8638973089c3e21c01"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_reply_probe.c",
+    "bytes": 7453,
+    "sha256": "c422d5c36a6c887da295df48594fa935042eb014595fe664b6d4132405f6ec69"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_voice_shell.c",
+    "bytes": 7385,
+    "sha256": "ba41e28684b1e665d2264e72b61bcc824947965759682da7ad92cad97c06cc15"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_wake_resources.c",
+    "bytes": 3594,
+    "sha256": "a2a3dd8595e47ac5075bd0700ad88f7a63ef6fa74dfaeb56392b88dfefdb31b8"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/src/impo_arcs_wifi.c",
+    "bytes": 6922,
+    "sha256": "6b668646bb713ec753dd9512ed00e1d49b4aee1cb6cd4b2e8ff10f844e4037b7"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/third_party/README.md",
+    "bytes": 434,
+    "sha256": "90c2fde682e194bfa91d33980401752dcf3129c3b7a648ada84964637fc4775c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/third_party/stb_image.h",
+    "bytes": 278442,
+    "sha256": "dfc2aadda6295f67f677587773f25e5bf8c8ad427ed0db7c518525c91e72e020"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/sdk/tools/redact_wifi_logs.py",
+    "bytes": 863,
+    "sha256": "b8694eada0c3a510cbefe385defeb6ffb6df11afa69ad292d97e0e20723afe4f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/FreeRTOS.h",
+    "bytes": 226,
+    "sha256": "356eaad018e74b768a5f7b48efeeaba3c20f15ea0077b62163d0d9a6bcf1e81f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/cJSON.h",
+    "bytes": 41,
+    "sha256": "e62527cd81437dc1444661fedb63ca515b042d13ac8198815487026c2846de31"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/lisa_audio.h",
+    "bytes": 1239,
+    "sha256": "45ab10c4ddd968f71719be74e9feed3d3820b343f1c409ae378f28cb1b1d5a47"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/lisa_device.h",
+    "bytes": 195,
+    "sha256": "f83cc94894af99edff15a1e185f9defa42e187a7fb02e85639d45a069b0ed40f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/lisa_kv.h",
+    "bytes": 95,
+    "sha256": "976ba2ffd827349aee6a4b5883cb566c4e8ae5e5eeaa88624f82f7962f867e24"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/lisa_log.h",
+    "bytes": 148,
+    "sha256": "a39c20ecf2ca1ae2c400d35241a56f1465d59cd0cdae534ce91c5537da758c5a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/lwip/sockets.h",
+    "bytes": 86,
+    "sha256": "6750aeabe04653d4b545dd86817b802104b31263aeea956e9e54e9b75439f465"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/platform_arcs.h",
+    "bytes": 425,
+    "sha256": "54abc479a2b5e7ede2f3b8b14d025b83e9b4e807d1ae77ad28d7b4b533de3c0e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/queue.h",
+    "bytes": 267,
+    "sha256": "f6ec31b8cb354902a8d9463aa91f633cea5ebcc9d962a18714391d5cfd24d96c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/sal_socket.h",
+    "bytes": 123,
+    "sha256": "44dd91af93babfd5b0abe50786666c12123dacdb537fc8454b216fff791b0fb0"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/semphr.h",
+    "bytes": 303,
+    "sha256": "7bafda6cea7b0c41f8fe0f29e4567afa21ced0d17164c1d39da1a748cd5e3bd8"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/stream_buffer.h",
+    "bytes": 332,
+    "sha256": "923449756f1db7e4f612de780f5249f736290a486b3bbae652e4e1dbff0253a7"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/audio_stubs/task.h",
+    "bytes": 284,
+    "sha256": "e1d8b50bc1f67f85e22f4f9ffc4e088e0e841ab54c5ae850eabb0b17614812eb"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_async_stubs/FreeRTOS.h",
+    "bytes": 178,
+    "sha256": "bdf618252357721cbbce5e120b51fead95f79c3fcaed1db2689455da1dd1e93e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_async_stubs/gadget_core.h",
+    "bytes": 143,
+    "sha256": "4c51e51cdb38f7dfb98260022458899f4d22f9543306fcfca59e564da88b7201"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_async_stubs/noise_control.h",
+    "bytes": 217,
+    "sha256": "88445597f12a885fea8a466d51ca51ee13fb6db3011d897671e7e07235341808"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_async_stubs/task.h",
+    "bytes": 159,
+    "sha256": "ebae47525f2e063db0bedb978cd308b1714192ffd297b6140bb40a2c8c09d910"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_control_stubs/FreeRTOS.h",
+    "bytes": 90,
+    "sha256": "1b8a833ad81e2d8942cc74d073defa8d943e88139a54db7d2e3fe877b40c7e6f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_control_stubs/IOMuxManager.h",
+    "bytes": 39,
+    "sha256": "b274975d913c081fba66800284a7624181cc735961c8e20ae0ac09afa5617594"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_control_stubs/shell.h",
+    "bytes": 155,
+    "sha256": "1cdd6cde355627be0667787691d0b1dfc56cf4ace424a16d42257cc6950c5640"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_control_stubs/task.h",
+    "bytes": 13,
+    "sha256": "b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_stubs/board.h",
+    "bytes": 13,
+    "sha256": "b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_stubs/lisa_camera.h",
+    "bytes": 1015,
+    "sha256": "4bdbfb70a4d45a6f6bb9e677b5f96246cb196bdd46a594b3ca1fd5ab4ec4f173"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_stubs/lisa_dvp.h",
+    "bytes": 1136,
+    "sha256": "b4d6b10c12cd0df64e43a00a2033f7ac223c858e1aed88b70ce82681168153f1"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/camera_stubs/lisa_log.h",
+    "bytes": 125,
+    "sha256": "f09437c78d77831aa883d10ca164ca91aa67e3c1312a97bf705a00f4d94ec245"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/cloud_stubs/autoconf.h",
+    "bytes": 13,
+    "sha256": "b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/cloud_stubs/critical.h",
+    "bytes": 77,
+    "sha256": "dbb386d86bd98662147605867878a5c80885e68b6ebb45bfba249be13658a390"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/cloud_stubs/esp_err.h",
+    "bytes": 138,
+    "sha256": "c0a696d6f131b40b32dc9b23a5166c200fe390eb5beacd365410b34506f7ccf6"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/cloud_stubs/lisa_log.h",
+    "bytes": 175,
+    "sha256": "b516c3244e2bff359ce6004a2adc91b87e38d41d14017fae3c2ee8264f00aef4"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/cloud_stubs/sysutils.h",
+    "bytes": 35,
+    "sha256": "7eed0cedc7f5b5025f48f458aaf18cc121de37e1c330509ce4cff0ae15733a8a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/crash_stubs/core_feature_base.h",
+    "bytes": 141,
+    "sha256": "16ba3780e2057028db9e4af858a1578f4eb73d7b153b259e146f45a54c2e616e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/host_sha256_config.h",
+    "bytes": 38,
+    "sha256": "9ef083f414e8e2885a4fcc828174de0cd7c6e5aba3c2594d0032d9a3da843a58"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/host_tls_config.h",
+    "bytes": 1225,
+    "sha256": "3cd133da00fa3919aea32c460a1604146e4f8c4332751bdc665c197030d32281"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/run.sh",
+    "bytes": 1963,
+    "sha256": "3e0176cdd8c4efeb5c9643a98ffe58e4d347483a9e98e19a0d5546cfaf8aa8d7"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/run_camera_cloud.sh",
+    "bytes": 1251,
+    "sha256": "d9a960c72cf1f799a27dcafb7f3a5c05acf8dc4e0780728a5039f3e5ca8d8730"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/run_camera_control.sh",
+    "bytes": 569,
+    "sha256": "f7f260ef4fea896e6117e106ccf0a6a760e8549e1f5d7d37d224ce90c68f24ea"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/run_cloud.sh",
+    "bytes": 560,
+    "sha256": "f6d1d97a66bd5e12d46dabf7d969d1012b8389c56403026239df48446b808044"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/run_companion.sh",
+    "bytes": 835,
+    "sha256": "76ef0db90212665f34cc116018c738574f2460af7fbf97294e1d7339518f0577"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/run_image.sh",
+    "bytes": 473,
+    "sha256": "c7de754c3c2245c533be78b2ea4279d8b4962c80f837ac67239b7e12a17836b2"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/run_sdk.sh",
+    "bytes": 1126,
+    "sha256": "96db20b43e85d5bf0651cfc1c53448f1a441118bfe6ed8c49e942f1f4171b11c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/run_tls.sh",
+    "bytes": 563,
+    "sha256": "1434cdeb364f2a1c53f6dac483921db2c58075295611d41e459784d7006c6002"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/run_voice.sh",
+    "bytes": 2485,
+    "sha256": "229bd8ba3b613b700f8ea710025a8813eb9dc54e6b84a3de997d0396f04aa222"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/run_wifi.sh",
+    "bytes": 265,
+    "sha256": "7e7309cec401997a29fe2aa9e4e68efbea2f570f9775701d34c2667bd9212801"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/run_wifi_tools.sh",
+    "bytes": 471,
+    "sha256": "f42fc873ce13218152d7cf77a5865510244348c74e4a4f02dd4c4fc001b3a540"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_arcs_sdk.py",
+    "bytes": 2651,
+    "sha256": "644f3a5b253c7616b28cd9502ddba613fda1798080af4e52ef2d7bb3f13add4a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_avatar.c",
+    "bytes": 1773,
+    "sha256": "8699d8ce7eeb76e210412ce58a6f9917066efa04577cbb25a4acc23d9ae36722"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_camera_async.c",
+    "bytes": 2217,
+    "sha256": "f88cb96bbb883bd3874a2684b4287a38c73ab5782eea824b0a1eb0f02ad0b265"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_camera_driver_compat.py",
+    "bytes": 3243,
+    "sha256": "8fc64889a89152f4f510c0a659313575f3cc950e775a936ac6ebcb7200152e36"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_camera_dvp_owner.c",
+    "bytes": 2490,
+    "sha256": "834ac4719290d266526f282cf6303e026c6fad8441ff17b56a35caa8156b1f0a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_camera_encode.c",
+    "bytes": 1641,
+    "sha256": "74bd82b0813dd5e1eb2153ba274c907e92c9fa38aa117db6b1c61120aa1cc58e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_cloud_transport.c",
+    "bytes": 5112,
+    "sha256": "568eabfcc6801b495989911b1b393f38b69582a5a6e5effd6560fe63137e088e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_companion.c",
+    "bytes": 6924,
+    "sha256": "49b29a8d9422a256b89a8941659978a1988fb7814a0ad16e3013d4757cce9c44"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_companion_manifest.py",
+    "bytes": 1894,
+    "sha256": "726ad0640f3a919cb26886bd8172af5d71a2a6162b58d48905d1785e95234eca"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_crash_record.c",
+    "bytes": 2299,
+    "sha256": "7db268a73a01f869e4034909f0fecd2131776968b2f82305bf3d545d6c21099d"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_image.c",
+    "bytes": 4951,
+    "sha256": "52ed2e460c67a20d7f7631ef1bc74eedd987757862e9ec5664c32390419a06c5"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_link_streams.c",
+    "bytes": 3610,
+    "sha256": "8ebbb65bd68c4164fcc6de83f329643351bd78bc170d3d42f31db6f25882341b"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_mic_ownership.c",
+    "bytes": 4428,
+    "sha256": "e36b1044723c461ed3baac79ce9fa7ea776db940f1daf9a3d59915c191fad41f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_playback_bench.py",
+    "bytes": 3111,
+    "sha256": "6bda32195b84fb7ece62f9b5318f8fc8186884368bcb87318a9640d90fbd97b7"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_playback_pipeline.c",
+    "bytes": 12141,
+    "sha256": "0949430fe7f99346e86b1e3411ab6facc6cfc99ea52e0cebf5f67011f48c0bfc"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_product.py",
+    "bytes": 8601,
+    "sha256": "9cc6c182bae01f3b70451e7d046bd7a9c11907833a288c69844b41fdb9b3665e"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_receipt.c",
+    "bytes": 1414,
+    "sha256": "5e8fd3e73a52cf1f0da86fc71ef3a3fd69b1916c655e3e288e50519163f3d6e0"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_reply_probe.c",
+    "bytes": 5395,
+    "sha256": "05aa85fa904d00b847151fdb29584c00b6dd1fccddcb2a904468fcdab554e0b7"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_reply_probe_export.py",
+    "bytes": 3208,
+    "sha256": "f2a6c8ccd7f2cecb1a7a755306c9dd159447f9f221aa5697d8fcecb121e9b9d4"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_sdk_api.c",
+    "bytes": 3426,
+    "sha256": "5a7c6becc2bfe8fd783b23babefdecbcd74a21acffcd11c2157a5e9e9f7e92ce"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_sound_buffer.c",
+    "bytes": 4173,
+    "sha256": "a5d7449e9c324781e15f1e93846a6dbb8cb5e29b3659ad0c4ff7cd1a84f9c4b0"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_speech_cancel.c",
+    "bytes": 1885,
+    "sha256": "762074d835b4267a7101045567c1535a855dade562c2933eb28dde78a78c3e3c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_tls_reads.c",
+    "bytes": 10613,
+    "sha256": "07ba44b3b67154be64354bb5fbccbe6c8f83d48746b0107c5c9e73a9f3d5e2af"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_tls_wire.h",
+    "bytes": 5467,
+    "sha256": "ba751902e76246e1aaefffd2dc3528c6de34669cc473b222f432b6e83a61984f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_voice_bench_analysis.py",
+    "bytes": 2182,
+    "sha256": "dc34eae2a49b0e41a208b7b7607d137f3556d1a58fcc42969a0d1987cb359648"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_voice_bench_export.py",
+    "bytes": 2117,
+    "sha256": "1ebb8c776192494a2951ca252004a2d2c77f555db763661c85f5865807fbd5e9"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_voice_bench_schedule.py",
+    "bytes": 3326,
+    "sha256": "5a95a0ba79b5d97ee67b1d464992cad2d22b9e8b1dffb79e13b0cb6f39cef957"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_voice_capture.c",
+    "bytes": 14783,
+    "sha256": "cc8159eecaf2d0c947c9a2794520966410a67802d0cdc464c06745daf69d5c18"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_voice_reply_association.c",
+    "bytes": 2580,
+    "sha256": "2118297af1ff8dd22857590602c9381c21e4fc5d8d02dcfc411024df82c72267"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_wake_policy.c",
+    "bytes": 899,
+    "sha256": "6121b50012f3ea7dc53e97b5a092812a9644141b2957e80a75baa90557769309"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_wake_resources.c",
+    "bytes": 3902,
+    "sha256": "bae1ac513ca5bcb05a1180bd3a26ee1f6d2b5d1898c1e292cc88185d99331f4c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_wifi_preference.c",
+    "bytes": 6358,
+    "sha256": "5bea8cfd93ac81ca9e0e253d2ec5247b75cba0d34587ebd4f1a1959a36b84378"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_wifi_tools.c",
+    "bytes": 4505,
+    "sha256": "20b3993f3b2757978d9f231e345f65b71c15e13bc2a23b82f90bf48655604961"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_wifi_transport.py",
+    "bytes": 2966,
+    "sha256": "37fc8abcb15ba944edacae87ae14bdd94ebe9530e69bc25d952a7a9302491380"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_ws_coalescing.py",
+    "bytes": 4787,
+    "sha256": "5a771148a180c47107a1e64becd537531d8b12b103aaa2f6453b2118f1182ccb"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_yunbao_button.c",
+    "bytes": 1299,
+    "sha256": "4035e33082ba2827998b619a0c944e230c4e9bc49cde52276a048bf66a4fa209"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_yunbao_camera.c",
+    "bytes": 7442,
+    "sha256": "a2ad28b4a8e0ca254310f8a2e7a7248c3a3b979ed991b1399b0ee655f2ed99ea"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/test_yunbao_screen.c",
+    "bytes": 5473,
+    "sha256": "3a840817348ba056013d423c382a353f8847a46d9407fefd335aa962863b0c5a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/voice_stubs/noise_control.h",
+    "bytes": 430,
+    "sha256": "993c6d0223332718f583dd43f3cd119b32d47fe00e70e1702880c004eb36ad63"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/voice_stubs/semphr.h",
+    "bytes": 487,
+    "sha256": "f545ffd19920df8269eb9fcbf1a8d9d5e1e883463a216dd4f2d54f1c68b7975b"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/impo_cloud_route.h",
+    "bytes": 48,
+    "sha256": "7eb70c7852c19d5cb6fb2a52d7cf1a64b316666b96b9148ea99cf885346e9c41"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/lisa_kv.h",
+    "bytes": 25,
+    "sha256": "8092949e494e0b3502c531ede7725b1a6c624e7a7cb08feb93e29fc6d3b7ed82"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/lisa_wifi.h",
+    "bytes": 25,
+    "sha256": "8092949e494e0b3502c531ede7725b1a6c624e7a7cb08feb93e29fc6d3b7ed82"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/mac_manager.h",
+    "bytes": 25,
+    "sha256": "8092949e494e0b3502c531ede7725b1a6c624e7a7cb08feb93e29fc6d3b7ed82"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/mac_manager_ops.h",
+    "bytes": 25,
+    "sha256": "8092949e494e0b3502c531ede7725b1a6c624e7a7cb08feb93e29fc6d3b7ed82"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/net_al.h",
+    "bytes": 25,
+    "sha256": "8092949e494e0b3502c531ede7725b1a6c624e7a7cb08feb93e29fc6d3b7ed82"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/net_def.h",
+    "bytes": 25,
+    "sha256": "8092949e494e0b3502c531ede7725b1a6c624e7a7cb08feb93e29fc6d3b7ed82"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/netdev.h",
+    "bytes": 25,
+    "sha256": "8092949e494e0b3502c531ede7725b1a6c624e7a7cb08feb93e29fc6d3b7ed82"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/shell.h",
+    "bytes": 197,
+    "sha256": "6a82939ea7ef7e5eb730659ab5d590f62e21afbb89991faf68482adf8af4bd2f"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/wifi_api.h",
+    "bytes": 25,
+    "sha256": "8092949e494e0b3502c531ede7725b1a6c624e7a7cb08feb93e29fc6d3b7ed82"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/wifi_common.h",
+    "bytes": 2789,
+    "sha256": "38ddb59e2d46e0aa34ae687bca6bd98a6804dc11c87a289c3edf4861e4e95f9b"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_stubs/wifi_manager/wifi_manager.h",
+    "bytes": 25,
+    "sha256": "8092949e494e0b3502c531ede7725b1a6c624e7a7cb08feb93e29fc6d3b7ed82"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_tools_stubs/FreeRTOS.h",
+    "bytes": 127,
+    "sha256": "8365f358f016bec484ce56f32024e8f55ba98396464505e327b2dafd552655c2"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tests/wifi_tools_stubs/platform_arcs.h",
+    "bytes": 74,
+    "sha256": "c5c5747e0c3645306f370afa9ced3a896850a1961254b544af15a793c8c49d4a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/analyze_playback_bench.py",
+    "bytes": 3703,
+    "sha256": "3acde3577b75c761c865324b5a458e99385ecf41e1cddc80838a60feddf81adb"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/analyze_reply_probe.py",
+    "bytes": 3944,
+    "sha256": "756f1458f9b2132d3dc4a3026fce555511bad85a24bfcd0b6a541ca812b0058d"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/analyze_reply_stream.py",
+    "bytes": 6877,
+    "sha256": "86cbbce2ee4c97fb531d3acb84adc56bebb7a74fcae91354c4ab91079f47ad0a"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/analyze_voice_bench.py",
+    "bytes": 8897,
+    "sha256": "ec01c4d92b200177b47173d94ba6de0eff9982f8a79b382bfe4fc22907d3478c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/arcs_sdk.py",
+    "bytes": 1143,
+    "sha256": "7c4f8e34ec609441cb3354e2ab9ecb5ab4dfaed50ecffd86ff3d425e10bb5345"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/build.py",
+    "bytes": 4589,
+    "sha256": "fd6119e5e5a66ec8afcae22f8567ef00c95e5b1fd0b613335659e7beafa6f887"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/check_image.py",
+    "bytes": 4559,
+    "sha256": "506340ec55bcf09860c86c2cc612046576cf42a44d6f3dcd6a3399974a493aba"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/export_voice_bench.py",
+    "bytes": 3568,
+    "sha256": "ca2f279e633b3189248516f64c9e905e658c492c45350be4199f139e8c37bb3c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/gen_manifest.py",
+    "bytes": 3076,
+    "sha256": "d526a89975b4d5163eb2295b31278116d5ed4defd22668d40ba54b9d7ea67b9c"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/gen_screen_font.py",
+    "bytes": 2332,
+    "sha256": "cdc2f7c287a47dd8430b5a1645d75937553a65c04d43d05667839fc65ad89210"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/legacy_overlay_sha256.json",
+    "bytes": 2428,
+    "sha256": "d3be30ef779fa4a0911db826ecfb44cba74a61e9fba942ac9ff0a70a5042a302"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/macos_voice_capture.swift",
+    "bytes": 1055,
+    "sha256": "94ebba49dfd5de6a205ef8d0de452ea4c81d78eb603c4cb4eff6b949b8795076"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/package_sdk.py",
+    "bytes": 1808,
+    "sha256": "c2ea434442523efe295e40d1977210ceb2e50b9e8f168a5e7916733253ff2e59"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/playback_bench.py",
+    "bytes": 7646,
+    "sha256": "0e6d4848e96adbf8e00b6f9f27a46b41ffb6ae897fdd00d54ddaf475387e824b"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/prepare_sdk.py",
+    "bytes": 4935,
+    "sha256": "3e8366907219dad1f4665d2bbaf7e68abf71e748aea6775a5de54f110ecd51fb"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/product.py",
+    "bytes": 11068,
+    "sha256": "cd4d0abb9e466b0283b4355c871b9b91bf5b779ca9df2c347ee5f66bff7169bc"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/voice_endpoint_check.py",
+    "bytes": 5427,
+    "sha256": "f708789c1fbadc75279f0aff14820e8a8131a4daa82740b36ca6c955fd186bcc"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/voice_latency_bench.py",
+    "bytes": 25468,
+    "sha256": "503cea875f00252879c79c11828eca22d901db6e7d41ac12e1d457e193eb8e79"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/tools/wake_bundle.py",
+    "bytes": 2278,
+    "sha256": "c4b2406c1edc3d6b953d0ceb2ef7b426912da0a7813d4cd645c7eeec0e3dbcc5"
+  },
+  {
+    "path": "current/impo-arcs-mini-firmware/ARCHIVE_STATUS_20261214.md",
+    "bytes": 425,
+    "sha256": "6b274c8ea021f10e2c319acf2885c81a5c08b9c868cb3269e5470cf165bccb69"
   }
 ]

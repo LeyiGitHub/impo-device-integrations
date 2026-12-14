@@ -10,7 +10,7 @@
 | Reachy Mini / 瑞奇 | [综合仓库 current/](../current/)，入口 [reachy_gadget.py](../current/reachy_gadget.py)、[说明](../current/REACHY_MOBILE.md) | 已补传当前桥接、动作、语音、媒体与部署源码 |
 | LanderPi 小车 | [landerpi-impo](https://github.com/LeyiGitHub/landerpi-impo)；[综合仓库适配器](../current/impo_devices/landerpi.py) | 独立仓库已存在，本次也归档共用工程中的适配代码 |
 | ESP32 小蜘蛛 | [impo-esp32-spider](https://github.com/LeyiGitHub/impo-esp32-spider) | 原固件网关及原生固件，main 与 codex/spider-native 均已存在 |
-| 云宝 / ARCS Mini | [impo-arcs-mini-firmware](https://github.com/LeyiGitHub/impo-arcs-mini-firmware) | 可复用 SDK、产品配置、板级及语音固件 |
+| 云宝 / ARCS Mini | [impo-arcs-mini-firmware](https://github.com/LeyiGitHub/impo-arcs-mini-firmware) | 可复用 SDK、产品配置、板级及语音固件；[最新本地开发快照](../current/impo-arcs-mini-firmware/) 包含尚未提交的 Wi-Fi 工具，未作新增固件验收 |
 | 小聆 / ARCS Mini2 | [同一 ARCS 固件仓库](https://github.com/LeyiGitHub/impo-arcs-mini-firmware)；[Mini2 SDK 分支](https://github.com/LeyiGitHub/impo-gadget-sdk/tree/codex/arcs-mini2-sdk-robin) | 区分底层 ListenAI 0.1.6 / 0.1.8，按设备 AP 选版 |
 | SenseCAP Watcher | [impo-gadget-sdk 三分钟录音分支](https://github.com/LeyiGitHub/impo-gadget-sdk/tree/codex/watcher-ptt-3min-20261204)；[构建与移植入口](../current/firmware/watcher/) | 三分钟 PTT 分支已上传，保留旧 0.1.1 分支 |
 | EchoEar-2ST / 喵伴 | [综合仓库 current/firmware/echoear/](../current/firmware/echoear/) | 本次补传板级、显示、触摸配对、唤醒及温湿度转发适配 |
