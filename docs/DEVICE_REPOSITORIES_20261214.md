@@ -22,11 +22,12 @@
 | OnePlus 家庭显示屏 | [同一 tv 工程](../current/tv/)、[实现说明](../current/docs/ONEPLUS_HOME_IMPLEMENTATION.md) | 与小米电视共享工程，独立配置及身份 |
 | X6 / 客厅盒子 | [综合仓库 current/x6/](../current/x6/) | 本次补传 Android Gadget、显示层与工具源码 |
 | Home Assistant / 摄像机 / 米家温湿度计 | [HA 适配器](../current/impo_devices/ha_camera.py)、[HA 自定义组件](../current/deploy/ha/)、[EchoEar MiBeacon 组件](../current/deploy/echoear_mibeacon/) | 摄像机为网关集成，厂商闭源固件不在仓库 |
-| 家庭日历 | [综合仓库 current/impo_devices/family_calendar.py](../current/impo_devices/family_calendar.py)、[MCP](../current/impo_devices/calendar_mcp.py) | 服务集成代码，与设备共享工程 |
 | LifeLike LS26 | [综合仓库 current/impo_devices/](../current/impo_devices/)，入口 [lifelike_network.py](../current/impo_devices/lifelike_network.py) | USB、网络、语音与任务适配 |
 | 星智 Cube / ML307 小智 | [综合仓库 current/firmware/xiaozhi/](../current/firmware/xiaozhi/) | 历史接入与蜂窝实验代码；有恢复原固件记录，勿理解为当前在线 |
 
 **仅作源码参考，未确认接入 IMPO：** [StackChan 定制源码](../esp32/stackchan/source/)。现有材料仅证明源码、官方演示固件和备份已保存；未找到 IMPO 配对、注册或控制闭环证据，不计入已接入设备。
+
+**未接入 IMPO：** 家庭日历。仓库中虽保留 family_calendar.py / calendar_mcp.py 等代码，但不能据此列为已接入项目。
 
 源码入库与设备验收分开：本表证明代码位置和上传，不表示所有设备当前在线或已通过现场验收。实机边界见各设备 README 与 current/docs/。
 
