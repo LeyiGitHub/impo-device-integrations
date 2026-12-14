@@ -24,8 +24,9 @@
 | Home Assistant / 摄像机 / 米家温湿度计 | [HA 适配器](../current/impo_devices/ha_camera.py)、[HA 自定义组件](../current/deploy/ha/)、[EchoEar MiBeacon 组件](../current/deploy/echoear_mibeacon/) | 摄像机为网关集成，厂商闭源固件不在仓库 |
 | 家庭日历 | [综合仓库 current/impo_devices/family_calendar.py](../current/impo_devices/family_calendar.py)、[MCP](../current/impo_devices/calendar_mcp.py) | 服务集成代码，与设备共享工程 |
 | LifeLike LS26 | [综合仓库 current/impo_devices/](../current/impo_devices/)，入口 [lifelike_network.py](../current/impo_devices/lifelike_network.py) | USB、网络、语音与任务适配 |
-| StackChan | [综合仓库 esp32/stackchan/source/](../esp32/stackchan/source/) | 原有源码归档已存在 |
 | 星智 Cube / ML307 小智 | [综合仓库 current/firmware/xiaozhi/](../current/firmware/xiaozhi/) | 历史接入与蜂窝实验代码；有恢复原固件记录，勿理解为当前在线 |
+
+**仅作源码参考，未确认接入 IMPO：** [StackChan 定制源码](../esp32/stackchan/source/)。现有材料仅证明源码、官方演示固件和备份已保存；未找到 IMPO 配对、注册或控制闭环证据，不计入已接入设备。
 
 源码入库与设备验收分开：本表证明代码位置和上传，不表示所有设备当前在线或已通过现场验收。实机边界见各设备 README 与 current/docs/。
 
